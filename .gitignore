@@ -1,0 +1,11 @@
+.venv/
+.venv-video/
+prototype/models/
+prototype/.gradio-cache/
+prototype/samples/originals/
+prototype/samples/clips/
+prototype/samples/contact.jpg
+__pycache__/
+*.pyc
+.mplconfig/
+prototype/outputs/
