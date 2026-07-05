@@ -1,0 +1,6 @@
+mediapipe==1.0.1
+gradio==6.29.1
+opencv-contrib-python==5.0.0.93
+imageio-ffmpeg==0.6.0
+scipy==1.18.1
+matplotlib==3.11.2
