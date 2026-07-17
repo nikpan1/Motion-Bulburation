@@ -1,0 +1,46 @@
+[
+  {
+    "id": "squat_weighted",
+    "title": "Squat - exercise demonstration video.webm",
+    "author": "FitnessScape",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Squat_-_exercise_demonstration_video.webm",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Squat_-_exercise_demonstration_video.webm",
+    "sha256": "2440985661c3533a4ce78472b0f4577dbdf023aff3f8f9a225bbb5ff8071b1e9",
+    "original_file": "originals\\squat_weighted.webm"
+  },
+  {
+    "id": "squat_bodyweight",
+    "title": "Squats Wikipedia.webm",
+    "author": "CRiles23",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Squats_Wikipedia.webm",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Squats_Wikipedia.webm",
+    "sha256": "d37c07d2ae87af305a7e74ad0dc41f71281e20a0eac5a15247e792d1d56a4b32",
+    "original_file": "originals\\squat_bodyweight.webm"
+  },
+  {
+    "id": "squat_single_leg",
+    "title": "Basic single leg squat.webm",
+    "author": "RickyBennison",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Basic_single_leg_squat.webm",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Basic_single_leg_squat.webm",
+    "sha256": "ab4602823ad00de3409eb50d2c65c6b1ce5566c5dca6753555ff2b19107db88e",
+    "original_file": "originals\\squat_single_leg.webm"
+  },
+  {
+    "id": "pushups",
+    "title": "Muscle Strengthening at Home - Push-ups.webm",
+    "author": "Centers for Disease Control and Prevention",
+    "license": "Public domain (US federal government work)",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-USGov-HHS-CDC",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Muscle_Strengthening_at_Home_-_Push-ups.webm",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_Home_-_Push-ups.webm",
+    "sha256": "829b88e24298123845dc024ac4cc03904d669fc91043463ea387a61316d10a4e",
+    "original_file": "originals\\pushups.webm"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "pair": "squat_weighted",
+    "status": "ok",
+    "result_folder": "C:\\Users\\nikod\\Documents\\GitHub\\phd\\prototype\\outputs\\video\\20261003-203253-600036a3",
+    "difference_deg": 2.9435537516861894,
+    "coverage": 0.844
+  },
+  {
+    "pair": "squat_single",
+    "status": "ok",
+    "result_folder": "C:\\Users\\nikod\\Documents\\GitHub\\phd\\prototype\\outputs\\video\\20261003-203256-d2470b7b",
+    "difference_deg": 16.728976712773417,
+    "coverage": 0.9684210526315787
+  },
+  {
+    "pair": "pushups",
+    "status": "ok",
+    "result_folder": "C:\\Users\\nikod\\Documents\\GitHub\\phd\\prototype\\outputs\\video\\20261003-203300-2cb1e3f1",
+    "difference_deg": 9.058942038350073,
+    "coverage": 0.9950617283950617
+  }
+]
