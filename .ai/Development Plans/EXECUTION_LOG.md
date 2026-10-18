@@ -89,3 +89,25 @@ Acceptance criteria: Comparison matrix and access/license caveats present.
 Limitations / blockers: Full MV-EQA article/code and external model weights remain unverified; this is a later baseline/novelty dependency.  
 Checkpoint action: Checked P1-03; the requirement permits explicit unresolved access.  
 Next action: Revisit source access before a faithful comparison in Plan 3.
+
+## 2026-10-18 — P1-04 versioned contracts
+
+Checkpoint ID: P1-04  
+State: completed  
+Execution date/time: 2026-10-18T19:04:47Z  
+Executor: contracts subagent; root verification  
+Code revision: baseline `abfc5e4`; contract patch committed subsequently  
+Input/configuration IDs: Schema `1.0.0`; illustrative `configs/contracts/examples/contracts-v1.json`
+
+Work performed: Implemented six validated dataclass contracts and cross-object pair validation with original source seconds, skeleton/joint order, representation/frame/units, visibility and provenance. Serialized illustrative reference/execution objects.
+
+Verification actually executed: `.venv/bin/python -m pytest tests/contracts -q` (root exit 0, `15 passed in 0.03s`); `.venv/bin/python -m compileall -q src/phaselens` (exit 0). The subagent also ran its contract suite and checked the example round-trip.
+
+Observed result: Contradictory units, joint order mismatches, non-monotone timestamps, invalid intervals/paths, and malformed run metadata raise `ContractError`. Unavailable joints/depth are null rather than zero.
+
+Evidence: `src/phaselens/contracts.py`, `configs/contracts/examples/contracts-v1.json`, `docs/phaselens/contracts.md`, `docs/phaselens/evidence/P1-04-contracts.md`.
+
+Acceptance criteria: All specified structural validity and rejection cases verified.  
+Limitations / blockers: Geometric accuracy and legal video use are outside structural contract validation.  
+Checkpoint action: Checked P1-04.  
+Next action: Use RunManifest in reproducibility capture and wire the data audit.

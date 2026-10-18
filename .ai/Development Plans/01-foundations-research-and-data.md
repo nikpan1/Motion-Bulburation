@@ -45,7 +45,7 @@ The first baseline may use a restricted same-view 2D representation if clearly l
 
   **Evidence:** `docs/phaselens/related-work-matrix.md`, with source URLs and verified versions.
 
-- [ ] **P1-04 — Specify versioned data and result contracts.**
+- [x] **P1-04 — Specify versioned data and result contracts.**
 
   Define contracts for `VideoAsset`, `PoseSequence`, `PairSpec`, `AlignmentResult`, `DifferenceEvent`, and `RunManifest`. Include original timestamps, skeleton definition, coordinate frame, units, visibility, representation type, reference/execution IDs, and provenance. Define `ok`, `insufficient_observation`, `ambiguous_alignment`, `unsupported_input`, and technical failure semantics.
 

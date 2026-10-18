@@ -1,0 +1,310 @@
+{
+  "video_asset": {
+    "asset_id": "ref-video-v1",
+    "source_uri": "example://synthetic/reference",
+    "source_id": "synthetic-example",
+    "task_id": "task-demo",
+    "exercise_family_id": "family-demo",
+    "modality": "rgb",
+    "source_interval_s": [
+      0.0,
+      2.0
+    ],
+    "license_id": "CC0-1.0",
+    "permitted_uses": [
+      "contract_test"
+    ],
+    "subject_id": "synthetic-person-A",
+    "session_id": "synthetic-session-1",
+    "duration_s": 2,
+    "original_frame_timestamps_s": [
+      0.0,
+      1.0,
+      2.0
+    ],
+    "sha256": "9a83753ec0ff122d63dcce338e10077e7298495104cf069ad24134df8ebcbb6c",
+    "provenance": {
+      "origin": "illustrative contract fixture; no RGB file implied"
+    },
+    "schema_version": "1.0.0"
+  },
+  "execution_video_asset": {
+    "asset_id": "exec-video-v1",
+    "source_uri": "example://synthetic/execution",
+    "source_id": "synthetic-example",
+    "task_id": "task-demo",
+    "exercise_family_id": "family-demo",
+    "modality": "rgb",
+    "source_interval_s": [
+      0.0,
+      4.0
+    ],
+    "license_id": "CC0-1.0",
+    "permitted_uses": [
+      "contract_test"
+    ],
+    "subject_id": "synthetic-person-B",
+    "session_id": "synthetic-session-2",
+    "duration_s": 4,
+    "original_frame_timestamps_s": [
+      0.0,
+      2.0,
+      4.0
+    ],
+    "sha256": "0dfa734402fee0f223bc43edd7ddcc9edc8ead86df8c1197b4a30be7b83b042a",
+    "provenance": {
+      "origin": "illustrative contract fixture; no RGB file implied"
+    },
+    "schema_version": "1.0.0"
+  },
+  "reference_pose": {
+    "sequence_id": "ref-pose-v1",
+    "video_asset_id": "ref-video-v1",
+    "skeleton_id": "demo-two-joint-v1",
+    "joint_names": [
+      "shoulder_l",
+      "wrist_l"
+    ],
+    "representation_type": "image_2d",
+    "coordinate_frame": "image_pixels",
+    "units": "pixels",
+    "timestamps_s": [
+      0.0,
+      1.0,
+      2.0
+    ],
+    "positions": [
+      [
+        [
+          100.0,
+          100.0
+        ],
+        [
+          110.0,
+          120.0
+        ]
+      ],
+      [
+        [
+          101.0,
+          101.0
+        ],
+        [
+          115.0,
+          125.0
+        ]
+      ],
+      [
+        [
+          102.0,
+          102.0
+        ],
+        null
+      ]
+    ],
+    "visibility": [
+      [
+        0.99,
+        0.9
+      ],
+      [
+        0.98,
+        0.85
+      ],
+      [
+        0.97,
+        null
+      ]
+    ],
+    "source_interval_s": [
+      0.0,
+      2.0
+    ],
+    "provenance": {
+      "extractor": "example only"
+    },
+    "schema_version": "1.0.0"
+  },
+  "execution_pose": {
+    "sequence_id": "exec-pose-v1",
+    "video_asset_id": "exec-video-v1",
+    "skeleton_id": "demo-two-joint-v1",
+    "joint_names": [
+      "shoulder_l",
+      "wrist_l"
+    ],
+    "representation_type": "image_2d",
+    "coordinate_frame": "image_pixels",
+    "units": "pixels",
+    "timestamps_s": [
+      0.0,
+      2.0,
+      4.0
+    ],
+    "positions": [
+      [
+        [
+          100.0,
+          100.0
+        ],
+        [
+          109.0,
+          122.0
+        ]
+      ],
+      [
+        [
+          101.0,
+          101.0
+        ],
+        [
+          119.0,
+          130.0
+        ]
+      ],
+      [
+        [
+          102.0,
+          102.0
+        ],
+        null
+      ]
+    ],
+    "visibility": [
+      [
+        0.99,
+        0.9
+      ],
+      [
+        0.98,
+        0.85
+      ],
+      [
+        0.97,
+        null
+      ]
+    ],
+    "source_interval_s": [
+      0.0,
+      4.0
+    ],
+    "provenance": {
+      "extractor": "example only"
+    },
+    "schema_version": "1.0.0"
+  },
+  "pair": {
+    "pair_id": "pair-demo-v1",
+    "reference_asset_id": "ref-video-v1",
+    "execution_asset_id": "exec-video-v1",
+    "reference_sequence_id": "ref-pose-v1",
+    "execution_sequence_id": "exec-pose-v1",
+    "task_id": "task-demo",
+    "reference_interval_s": [
+      0.0,
+      2.0
+    ],
+    "execution_interval_s": [
+      0.0,
+      4.0
+    ],
+    "provenance": {
+      "reference_role": "intended exemplar, not clinical ground truth"
+    },
+    "schema_version": "1.0.0"
+  },
+  "alignment": {
+    "alignment_id": "alignment-demo-v1",
+    "pair_id": "pair-demo-v1",
+    "reference_sequence_id": "ref-pose-v1",
+    "execution_sequence_id": "exec-pose-v1",
+    "status": "ok",
+    "correspondences_s": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        2.0,
+        4.0
+      ]
+    ],
+    "reference_interval_s": [
+      0.0,
+      2.0
+    ],
+    "execution_interval_s": [
+      0.0,
+      4.0
+    ],
+    "reason_codes": [],
+    "ambiguity_score": null,
+    "method_id": "example-manual-path",
+    "provenance": {
+      "origin": "illustrative correspondence"
+    },
+    "schema_version": "1.0.0"
+  },
+  "difference_event": {
+    "event_id": "event-demo-v1",
+    "pair_id": "pair-demo-v1",
+    "alignment_id": "alignment-demo-v1",
+    "body_region": "left_arm",
+    "observed_feature": "wrist_trajectory",
+    "reference_interval_s": [
+      0.6,
+      1.4
+    ],
+    "execution_interval_s": [
+      1.2,
+      2.8
+    ],
+    "confidence": 0.8,
+    "task_relevance": "unknown",
+    "explanation": "Illustrative displacement; task relevance unknown.",
+    "provenance": {
+      "origin": "illustrative contract fixture"
+    },
+    "schema_version": "1.0.0"
+  },
+  "run_manifest": {
+    "run_id": "run-demo-v1",
+    "created_at_utc": "2026-10-18T12:00:00Z",
+    "status": "ok",
+    "random_seed": 42,
+    "config_sha256": "b79606fb3afea5bd1609ed40b622142f1c98125abcfe89a76a661b0e8e343910",
+    "data_manifest_sha256": "3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7",
+    "split_manifest_sha256": "ad1a64057f9ab34fecfe3f4ee78660bb0316dbda9370581ffbeb1e8bddf3d598",
+    "input_artifacts": [
+      {
+        "artifact_id": "ref-video-v1",
+        "artifact_type": "VideoAsset"
+      },
+      {
+        "artifact_id": "exec-video-v1",
+        "artifact_type": "VideoAsset"
+      }
+    ],
+    "output_ids": [
+      "alignment-demo-v1",
+      "event-demo-v1"
+    ],
+    "environment": {
+      "python": "3.12",
+      "platform": "illustrative"
+    },
+    "code_revision": null,
+    "code_dirty": false,
+    "model_sha256": null,
+    "semantic_output_sha256": "d142bc9f7d20a6d4c27e7e5b4ad1a496d4b3dfa11959b2917ec813d1082e334c",
+    "reason_codes": [],
+    "provenance": {
+      "origin": "illustrative; not a completed research run"
+    },
+    "schema_version": "1.0.0"
+  }
+}
