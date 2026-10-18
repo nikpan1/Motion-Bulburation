@@ -1,0 +1,181 @@
+{
+  "channels": [
+    "trunk",
+    "left_upper_limb",
+    "right_upper_limb",
+    "left_lower_limb",
+    "right_lower_limb"
+  ],
+  "clinical_ground_truth": false,
+  "coordinate_frame": "synthetic_unit_square",
+  "coordinate_units": "arbitrary_normalized_units",
+  "measurement_noise_sd": 0.001,
+  "reference_duration_s": 4.0,
+  "representation": "abstract_normalized_2d_channels",
+  "samples_per_sequence": 101,
+  "schema_version": "phaselens.synthetic-fixture.v1",
+  "seed": 20261018,
+  "specifications": [
+    {
+      "affected_execution_intervals_s": [
+        [
+          0.0,
+          2.8
+        ]
+      ],
+      "affected_regions": [
+        "whole_body"
+      ],
+      "expected_correspondence": "monotone",
+      "fixture_id": "global_speed",
+      "interpretation": "Timing difference is observable; acceptability depends on the prescribed cadence.",
+      "observed_class": "task_dependent",
+      "realism_limit": "A globally rescaled idealized 2D signal cannot represent inertia or muscle loading.",
+      "reference_interval_phase": [
+        0.0,
+        1.0
+      ],
+      "transformation": "Uniformly shorten execution from 4.0 to 2.8 s without changing its phase path."
+    },
+    {
+      "affected_execution_intervals_s": [
+        [
+          0.0,
+          0.6
+        ]
+      ],
+      "affected_regions": [
+        "whole_body"
+      ],
+      "expected_correspondence": "partial_monotone",
+      "fixture_id": "start_offset",
+      "interpretation": "The leading idle interval has no exercise-phase correspondence and is not a form deviation.",
+      "observed_class": "nuisance",
+      "realism_limit": "The idle signal is exact and lacks natural preparation movements.",
+      "reference_interval_phase": null,
+      "transformation": "Insert 0.6 s of neutral pose before the otherwise unchanged 4.0 s motion."
+    },
+    {
+      "affected_execution_intervals_s": [
+        [
+          1.8,
+          2.8
+        ]
+      ],
+      "affected_regions": [
+        "right_upper_limb"
+      ],
+      "expected_correspondence": "monotone",
+      "fixture_id": "local_deviation",
+      "interpretation": "A visible regional motion difference is known; its task relevance remains unlabelled.",
+      "observed_class": "observed_difference",
+      "realism_limit": "Additive displacement does not obey skeletal lengths or dynamics.",
+      "reference_interval_phase": [
+        0.45,
+        0.7
+      ],
+      "transformation": "Add a localized right-upper-limb displacement during reference phase 0.45\u20130.70."
+    },
+    {
+      "affected_execution_intervals_s": [
+        [
+          1.0,
+          1.32
+        ]
+      ],
+      "affected_regions": [
+        "whole_body"
+      ],
+      "expected_correspondence": "monotone",
+      "fixture_id": "shortened_hold",
+      "interpretation": "The hold duration differs, but only a task prescription can classify it as an error.",
+      "observed_class": "observed_difference",
+      "realism_limit": "An exact plateau omits sway, fatigue, and uncertain phase boundaries.",
+      "reference_interval_phase": [
+        0.25,
+        0.45
+      ],
+      "transformation": "Compress the 0.25\u20130.45 reference hold from 0.8 to 0.32 s."
+    },
+    {
+      "affected_execution_intervals_s": [],
+      "affected_regions": [
+        "whole_body"
+      ],
+      "expected_correspondence": "partial_monotone",
+      "fixture_id": "omitted_phase",
+      "interpretation": "No execution frames correspond to the omitted interval; do not hallucinate a match.",
+      "observed_class": "observed_difference",
+      "realism_limit": "The stitched motion may jump discontinuously and is not physically validated.",
+      "reference_interval_phase": [
+        0.45,
+        0.7
+      ],
+      "transformation": "Skip reference phase 0.45\u20130.70 and join the retained portions."
+    },
+    {
+      "affected_execution_intervals_s": [
+        [
+          0.0,
+          2.8
+        ]
+      ],
+      "affected_regions": [
+        "whole_body"
+      ],
+      "expected_correspondence": "non_monotone",
+      "fixture_id": "reordered_movements",
+      "interpretation": "The generating correspondence reverses order and cannot be represented by monotone DTW.",
+      "observed_class": "observed_difference",
+      "realism_limit": "Stitching idealized segments can create discontinuities; no biomechanics are simulated.",
+      "reference_interval_phase": [
+        0.0,
+        0.7
+      ],
+      "transformation": "Present reference intervals 0.45\u20130.70 and 0.00\u20130.25 in reverse order."
+    },
+    {
+      "affected_execution_intervals_s": [
+        [
+          1.6,
+          2.4
+        ]
+      ],
+      "affected_regions": [
+        "right_upper_limb"
+      ],
+      "expected_correspondence": "monotone",
+      "fixture_id": "occlusion",
+      "interpretation": "Missing observation is not evidence of a motion deviation; regional assessment should abstain.",
+      "observed_class": "observation_gap",
+      "realism_limit": "Visibility is an exact mask rather than camera- and model-dependent uncertainty.",
+      "reference_interval_phase": [
+        0.4,
+        0.6
+      ],
+      "transformation": "Hide the right-upper-limb channel over reference phase 0.40\u20130.60."
+    },
+    {
+      "affected_execution_intervals_s": [
+        [
+          0.0,
+          4.0
+        ]
+      ],
+      "affected_regions": [
+        "whole_body"
+      ],
+      "expected_correspondence": "locally_ambiguous",
+      "fixture_id": "repeated_ambiguous_pose",
+      "interpretation": "Locally identical poses do not uniquely identify the first or second occurrence.",
+      "observed_class": "alignment_ambiguity",
+      "realism_limit": "Exact repeated cycles exaggerate ambiguity and omit natural between-cycle variation.",
+      "reference_interval_phase": [
+        0.0,
+        1.0
+      ],
+      "transformation": "Repeat an identical abstract motion cycle twice within one repetition."
+    }
+  ],
+  "time_units": "seconds"
+}

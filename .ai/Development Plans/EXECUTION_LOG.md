@@ -111,3 +111,25 @@ Acceptance criteria: All specified structural validity and rejection cases verif
 Limitations / blockers: Geometric accuracy and legal video use are outside structural contract validation.  
 Checkpoint action: Checked P1-04.  
 Next action: Use RunManifest in reproducibility capture and wire the data audit.
+
+## 2026-10-18 — P1-07 controlled synthetic fixtures
+
+Checkpoint ID: P1-07  
+State: completed  
+Execution date/time: 2026-10-18T19:07:11Z  
+Executor: fixtures subagent; root verification  
+Code revision: baseline `c1576c3`; fixture patch committed subsequently  
+Input/configuration IDs: `configs/fixtures/manifest.json`, seed 20261018, 101 frames/sequence
+
+Work performed: Added a deterministic abstract 2D generator and machine-readable oracle for eight speed, offset, movement, hold, omission, ordering, occlusion and repeated-pose scenarios. Marked task-dependent cadence and missing visibility separately from observed movement differences.
+
+Verification actually executed: `.venv/bin/python -m phaselens.fixtures --out .artifacts/fixtures --seed 20261018` (exit 0; eight cases plus manifest); `.venv/bin/python -m pytest tests/fixtures -q` (exit 0, 12 passed, 8 subtests); `sha256sum configs/fixtures/manifest.json .artifacts/fixtures/manifest.json` (identical `e524a2944e1509e96b1b008c799a6ea828cd5ca2aa95ab508beb6b29d0b5c169`).
+
+Observed result: All eight case JSON files were generated in ignored storage; regenerated manifest matches tracked specification byte for byte. The subagent inspected 101 frames per sequence in each case.
+
+Evidence: `src/phaselens/fixtures.py`, `configs/fixtures/manifest.json`, `docs/phaselens/fixtures.md`, `docs/phaselens/evidence/P1-07-fixtures.md`.
+
+Acceptance criteria: Known transformation, oracle correspondence where defined, affected region/time, task-dependent timing and realism limits present.  
+Limitations / blockers: Abstract channels are not anatomy or RGB video; they provide software controls, not expert labels.  
+Checkpoint action: Checked P1-07.  
+Next action: Use fixtures as deterministic replay input for P1-10 and later alignment regression.

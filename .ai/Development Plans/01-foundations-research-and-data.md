@@ -69,7 +69,7 @@ The first baseline may use a restricted same-view 2D representation if clearly l
 
   **Evidence:** Split manifests, leakage report, and partition rationale in the experiment protocol.
 
-- [ ] **P1-07 — Build a controlled fixture specification.**
+- [x] **P1-07 — Build a controlled fixture specification.**
 
   Extend the existing synthetic scenario design to include global speed changes, start offsets, local movement deviations, shortened holds, omitted phases, swapped movement order, occlusion, and ambiguous repeated poses. Keep nuisance-only and meaningful-change cases distinct.
 
