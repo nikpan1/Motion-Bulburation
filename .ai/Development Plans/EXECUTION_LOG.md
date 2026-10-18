@@ -45,3 +45,25 @@ Next action:
 ```
 
 A completed command is not sufficient when the checkpoint also requires semantic inspection, expert annotations, or held-out evaluation. Keep model failures and inconclusive research outcomes visible even when the associated evaluation checkpoint is complete.
+
+## 2026-10-18 — P1-01 project skeleton
+
+Checkpoint ID: P1-01  
+State: completed  
+Execution date/time: 2026-10-18T19:03:33Z  
+Executor: root AI agent  
+Code revision: baseline `f19694c`; implementation in the subsequently committed working-tree patch  
+Input/configuration IDs: Python 3.12.14; phaselens 0.1.0; pytest 9.1.1
+
+Work performed: Added a `src`-layout installable package, minimal standard-library configuration loader, CLI entry point, optional test dependency, and isolated environment instructions.
+
+Verification actually executed: `python -m venv .venv`; `.venv/bin/python -m pip install -e '.[dev]'` (exit 0 with network enabled after an initial proxy failure); `.venv/bin/python -m phaselens --help` (exit 0); `.venv/bin/python -c 'import phaselens; print(phaselens.__version__)'` (exit 0); `.venv/bin/python -m pytest tests/test_project_setup.py -q` (exit 0).
+
+Observed result: Editable install succeeded; CLI help printed; import returned version `0.1.0` without loading weights; three setup tests passed in 0.04 s.
+
+Evidence: `docs/phaselens/evidence/P1-01-project-setup.md`.
+
+Acceptance criteria: Install, CLI, side-effect-free import, and relative package layout verified.  
+Limitations / blockers: The first pip attempt lacked sandbox network access; the retry succeeded.  
+Checkpoint action: Checked P1-01.  
+Next action: Integrate parallel Plan 1 work and reproducibility capture.

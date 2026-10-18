@@ -66,6 +66,17 @@ Na Windows aktywuj środowisko przez `.venv\Scripts\activate`. Pozostałe polece
 
 ## Demonstrator PhaseLens
 
+Podstawowy pakiet badawczy można zainstalować w Pythonie 3.12:
+
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/python -m phaselens --help
+.venv/bin/python -m pytest
+```
+
+Manifest danych i audyt podziału są rozwijane w [planie fundamentów](.ai/Development%20Plans/01-foundations-research-and-data.md). Lokalnych nagrań i wyników nie dodajemy do Git; służy do tego ignorowany katalog `.artifacts/`.
+
 ```bash
 python docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/demo/demo.py --out .artifacts/phaselens-demo
 ```

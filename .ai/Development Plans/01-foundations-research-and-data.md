@@ -1,6 +1,6 @@
 # Plan 1 — Foundations, Research Protocol, and Data
 
-**Status:** Not started.  
+**Status:** In progress.  
 **Depends on:** Existing PhaseLens concept and selection decision.  
 **Unlocks:** [Plan 2](02-video-and-pose-observation.md).  
 **Indicative effort:** Two active weeks, with acquisition and annotation continuing later.
@@ -21,7 +21,7 @@ The first baseline may use a restricted same-view 2D representation if clearly l
 
 ## Checkpoints
 
-- [ ] **P1-01 — Establish the runnable project skeleton.**
+- [x] **P1-01 — Establish the runnable project skeleton.**
 
   Create `pyproject.toml`, `src/phaselens/`, minimal configuration loading, a CLI entry point, and a development dependency specification. Preserve all published research artifacts. Separate optional training dependencies from the runtime where practical.
 
