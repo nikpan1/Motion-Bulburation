@@ -75,3 +75,15 @@ def test_cfr_sampling_retains_indices_and_pts(clips) -> None:
     sampled = choose_frames(probe, start_s=0.2, end_s=0.8, sample_fps=5)
     assert [frame.index for frame in sampled] == [2, 4, 6]
     assert [round(frame.timestamp_s, 2) for frame in sampled] == [0.2, 0.4, 0.6]
+
+
+def test_long_selection_streams_without_ffmpeg_expression_limit(tmp_path) -> None:
+    video = tmp_path / "long.mp4"
+    _run("-f", "lavfi", "-i", "testsrc=size=32x24:rate=20:duration=12",
+         "-c:v", "libx264", "-pix_fmt", "yuv420p", str(video))
+    probe = probe_video(video)
+    sampled = choose_frames(probe, sample_fps=10)
+    assert len(sampled) == 120
+    decoded = list(decode_frames(probe, sampled))
+    assert len(decoded) == 120
+    assert decoded[-1].source_index == sampled[-1].index

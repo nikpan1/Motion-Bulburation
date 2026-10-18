@@ -357,3 +357,21 @@ Acceptance criteria: Exact model/version/hash, installation, input/coordinate co
 Limitations / blockers: Research-only 2D route; no 3D/cross-view or product licensing assertion; pretraining overlap unknown.  
 Checkpoint action: Checked P2-02.  
 Next action: Implement parser and conservative identity policy without automatic checkpoint substitution.
+
+## 2026-10-18 — P2-01 reopened and repaired after full-video failure
+
+Checkpoint ID: P2-01  
+State: reopened, then completed after a streaming decoder fix  
+Execution date/time: 2026-10-18T19:30:00Z  
+Executor: root AI agent  
+Input/configuration IDs: 103-sample full reference run, FFmpeg 7.1.5, 120-sample generated fixture
+
+Work performed: The initial two-frame real smoke passed, but full-video extraction failed with `VideoDecodeError` because FFmpeg could not allocate an oversized per-index `select` expression. Replaced that strategy with sequential constant-memory RGB decoding and source-index selection; retained original PTS from ffprobe. The first failed bundle contains only a diagnostic, no valid pose.
+
+Verification actually executed: `.venv/bin/python -m pytest tests/ingestion -q` (5 passed); full 34.066667-second reference extraction (103 frames, 0.0–34.0 s original PTS) completed to `.artifacts/phaselens/runs/p2-reference-full-v2/`.
+
+Observed result: Decoder now handles a long selection without FFmpeg expression growth.  
+Evidence: `docs/phaselens/evidence/P2-01-decoding.md`, `tests/ingestion/test_video_timestamps.py`, source and local run bundles.  
+Limitations: Complete decode still traverses intermediate frames; random seeking is not implemented.  
+Checkpoint action: P2-01 checked again after real full-run evidence.  
+Next action: Validate full adapter, observations and gate on both source videos.

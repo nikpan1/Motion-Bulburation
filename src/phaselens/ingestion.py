@@ -163,10 +163,9 @@ def decode_frames(probe: VideoProbe, selected: tuple[SourceFrame, ...]) -> Itera
         raise VideoDecodeError("selected frame indices must be nonempty and strictly increasing")
     if any(frame.index >= len(probe.frames) or probe.frames[frame.index] != frame for frame in selected):
         raise VideoDecodeError("selected frames do not belong to this video probe")
-    expression = "+".join(f"eq(n\\,{frame.index})" for frame in selected)
     command = [
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(probe.path),
-        "-map", "0:v:0", "-vf", f"select={expression}", "-fps_mode", "passthrough",
+        "-map", "0:v:0", "-fps_mode", "passthrough", "-frames:v", str(selected[-1].index + 1),
         "-pix_fmt", "rgb24", "-f", "rawvideo", "pipe:1",
     ]
     try:
@@ -176,7 +175,8 @@ def decode_frames(probe: VideoProbe, selected: tuple[SourceFrame, ...]) -> Itera
     frame_size = probe.display_width * probe.display_height * 3
     try:
         assert process.stdout is not None
-        for frame in selected:
+        target_index = 0
+        for source_index in range(selected[-1].index + 1):
             chunks = bytearray()
             while len(chunks) < frame_size:
                 part = process.stdout.read(frame_size - len(chunks))
@@ -184,8 +184,12 @@ def decode_frames(probe: VideoProbe, selected: tuple[SourceFrame, ...]) -> Itera
                     break
                 chunks.extend(part)
             if len(chunks) != frame_size:
-                raise VideoDecodeError(f"ffmpeg decoded only {len(chunks)} of {frame_size} bytes for source frame {frame.index}")
-            yield SampledFrame(frame.index, frame.timestamp_s, probe.display_width, probe.display_height, bytes(chunks))
+                stderr = process.stderr.read().decode("utf-8", errors="replace") if process.stderr else ""
+                raise VideoDecodeError(f"ffmpeg decoded only {len(chunks)} of {frame_size} bytes for source frame {source_index}: {stderr.strip()[-300:]}")
+            if source_index == selected[target_index].index:
+                frame = selected[target_index]
+                yield SampledFrame(frame.index, frame.timestamp_s, probe.display_width, probe.display_height, bytes(chunks))
+                target_index += 1
         process.stdout.close()
         stderr = process.stderr.read().decode("utf-8", errors="replace") if process.stderr else ""
         if process.wait() != 0:
