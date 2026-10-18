@@ -201,8 +201,14 @@ def evaluate_development(protocol_path: str | Path, config_path: str | Path,
                               "false_observations": None, "correspondence_error_s": None,
                               "source_group_independent": False,
                               "run_path": str(run.relative_to(out))})
-            file = run / "comparison.json" if (run / "comparison.json").is_file() else run / "diagnostic.json"
-            raw_hashes[str(file.relative_to(out))] = sha256_file(file)
+            # Bind the matrix to the actual deterministic path/frame evidence,
+            # not just the top-level status counters. Runtime metadata and
+            # manifests contain wall time and run UUIDs, so exclude them here.
+            for name in ("comparison.json", "pair.json", "alignment.json", "trace.json",
+                         "frame-pairs.csv", "timing.json", "movement-events.json",
+                         "residual-map.json", "ambiguity.json"):
+                file = run / name
+                raw_hashes[str(file.relative_to(out))] = sha256_file(file)
     summaries = {}
     for method in methods:
         table = [row for row in rows if row["method"] == method]
