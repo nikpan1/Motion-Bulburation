@@ -295,3 +295,24 @@ Acceptance criteria: Revised foundation-stage metric/protocol criteria met; orig
 Limitations / blockers: No validation labels/model scores yet; no model or real-video performance claim.  
 Checkpoint action: Checked P1-09 under the explicit pre-test amendment.  
 Next action: Populate validation data, calibrate each method, record the selected numbers and lock the configuration before any P5 test.
+
+## 2026-10-18 — P1-12 foundations integration gate
+
+Checkpoint ID: P1-12  
+State: completed for Plan 2 engineering handoff  
+Execution date/time: 2026-10-18T19:12:12Z  
+Executor: root AI agent  
+Code revision: `7412dff` with clean worktree before gate evidence; gate summary committed subsequently  
+Input/configuration IDs: Python 3.12 isolated environment, manifest `phaselens-development-2026-10-18`, synthetic fixture seed 20261018, metric protocol v1
+
+Work performed: Integrated P1-01–P1-11 evidence, verified package/contracts/fixtures/evaluation/data audit and local RGB byte access, and reviewed the explicit research-readiness limits. The P1-09 dated amendment is part of the gate record.
+
+Verification actually executed: `.venv/bin/python -m pytest -q` (exit 0, 68 passed and 8 subtests in 0.45s); `.venv/bin/python -m phaselens --help` (exit 0); `.venv/bin/python -m phaselens data audit --manifest configs/data/development.yaml` (exit 0, no issues); `.venv/bin/python -c 'from phaselens.data_audit import audit_media; print(audit_media("configs/data/development.yaml"))'` (exit 0, two files checked); `python scripts/docs.py check` (exit 0, 717 local links, 232 file hashes); `git diff --check` (exit 0); `git status --short --branch` (`## master`, clean).
+
+Observed result: All engineering checks passed; one locally verified real RGB pair and deterministic fixture manifest are accessible. Manifest audit reports `ok:true` but `ready:false` because train, validation and locked-test partitions are empty.
+
+Evidence: `docs/phaselens/evidence/P1-12-foundations-gate.md` and P1-01–P1-11 evidence files.  
+Acceptance criteria: All preceding amended checkpoints have evidence, unresolved data/method dependencies are explicit, and Plan 2 has concrete code/contracts/media inputs.  
+Limitations / blockers: Pair is internal-smoke-test only, source labels are not expert truth, training/evaluation data and numeric model thresholds do not exist, MV-EQA reproduction unresolved.  
+Checkpoint action: Checked P1-12 for engineering foundation, not research-data readiness.  
+Next action: Begin Plan 2 RGB ingestion and repetition crop; acquire separate authorized study material before fitting/testing models.

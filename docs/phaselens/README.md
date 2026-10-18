@@ -23,6 +23,8 @@ Pierwsza wersja analizuje zakończone powtórzenie. Wariant na żywo wymaga odr�
 
 ## Co istnieje już teraz
 
+**Plan 1 fundamentów został wykonany.** Powstał instalowalny pakiet, kontrakty danych, protokół eksperymentu i adnotacji, audyt podziału, metryki, scenariusze syntetyczne oraz zapis powtarzalności. [Wynik bramki integracyjnej](evidence/P1-12-foundations-gate.md) dokumentuje 68 zaliczonych testów. Dwa rzeczywiste filmy RGB są dostępne lokalnie do testów inżynierskich, z [jawnym ograniczeniem licencji i zastosowań](data-access-audit.md). Zbiór treningowy, walidacyjny i zamknięty test nadal nie są zebrane; audyt zwraca `ready: false` dla badań. Kolejny etap to obserwacja pozy z wideo, nie gotowy system oceny ćwiczeń.
+
 - [Raport Markdown](../biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.md) i [HTML](../biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.html).
 - [Research, decyzje i ograniczenia źródeł](../biopose_porownanie_cwiczen/06_fazy_i_roznice/research/historia_analizy_i_researchu.md).
 - [Wizja architektury](../biopose_porownanie_cwiczen/06_fazy_i_roznice/wizualizacje/pipeline.svg).

@@ -1,6 +1,6 @@
 # Plan 1 — Foundations, Research Protocol, and Data
 
-**Status:** In progress.  
+**Status:** Completed for the Plan 2 engineering handoff; research-data readiness remains false.  
 **Depends on:** Existing PhaseLens concept and selection decision.  
 **Unlocks:** [Plan 2](02-video-and-pose-observation.md).  
 **Indicative effort:** Two active weeks, with acquisition and annotation continuing later.
@@ -109,7 +109,7 @@ The first baseline may use a restricted same-view 2D representation if clearly l
 
   **Evidence:** `docs/phaselens/thesis/01-introduction.md` and `docs/phaselens/thesis/02-protocol-outline.md`.
 
-- [ ] **P1-12 — Pass the foundations integration gate.**
+- [x] **P1-12 — Pass the foundations integration gate.**
 
   Review P1-01 through P1-11 and run the project setup, contract checks, leakage audit, and existing documentation check from a clean working context. Confirm the engineering pair and fixture manifest are accessible.
 

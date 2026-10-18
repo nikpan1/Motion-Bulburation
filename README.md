@@ -14,7 +14,7 @@ Wybrany kierunek: **koncepcja 06 — PhaseLens**, zatwierdzona 18.10.2026. Nazwa
 
 ## Stan projektu
 
-Opublikowano raporty, historie researchu, źródła, wizualizacje oraz uruchamialne demonstratory obu serii. Wyniki demonstratorów pochodzą z danych syntetycznych. Pełny system przetwarzający dwa nagrania RGB jest kolejnym etapem pracy.
+Opublikowano raporty, historie researchu, źródła, wizualizacje oraz uruchamialne demonstratory obu serii. Wyniki demonstratorów pochodzą z danych syntetycznych. Wykonano [Plan 1 fundamentów](.ai/Development%20Plans/01-foundations-research-and-data.md): instalowalny pakiet, kontrakty, audyt danych, metryki, scenariusze i protokół. [Bramka integracyjna](docs/phaselens/evidence/P1-12-foundations-gate.md) przeszła 68 testów. Lokalna para filmów służy wyłącznie testom inżynierskim; zbiór do treningu i rzetelnej oceny pozostaje do pozyskania. Pełny system porównujący dwa nagrania RGB jest kolejnym etapem pracy.
 
 Główne pytanie PhaseLens: jak dopasować odpowiadające sobie fazy ćwiczenia, oddzielić zmianę tempa od zmiany wykonania i pokazać dowód uzasadniający feedback? Nowe ćwiczenie ma być określane przez demonstrację, bez ręcznego dopisywania progów kątowych dla każdej nazwy ćwiczenia.
 
