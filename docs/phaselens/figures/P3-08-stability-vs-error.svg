@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 490" width="1000" height="490">
+<rect width="100%" height="100%" fill="#f5f9fb"/>
+<style>text{font-family:system-ui,Arial,sans-serif;fill:#17334a}.small{font-size:13px}.label{font-size:17px;font-weight:600}</style>
+<text x="30" y="40" font-size="24" font-weight="700">Stability and correspondence error are different</text>
+<text x="30" y="64" class="small">P1 synthetic generator oracle · seven labeled cases per method; ambiguous repeated case has no correspondence truth</text>
+<rect x="95" y="105" width="800" height="320" fill="white" stroke="#c9d8df"/>
+<circle cx="95.00" cy="425.00" r="7" fill="#b75c45" opacity=".72"/>
+<circle cx="95.00" cy="339.56" r="7" fill="#b75c45" opacity=".72"/>
+<circle cx="95.00" cy="425.00" r="7" fill="#b75c45" opacity=".72"/>
+<circle cx="95.00" cy="384.77" r="7" fill="#b75c45" opacity=".72"/>
+<circle cx="95.00" cy="341.50" r="7" fill="#b75c45" opacity=".72"/>
+<circle cx="95.00" cy="134.09" r="7" fill="#b75c45" opacity=".72"/>
+<circle cx="95.00" cy="425.00" r="7" fill="#b75c45" opacity=".72"/>
+<circle cx="562.28" cy="425.00" r="7" fill="#087f8c" opacity=".72"/>
+<circle cx="822.27" cy="417.93" r="7" fill="#087f8c" opacity=".72"/>
+<circle cx="762.55" cy="425.00" r="7" fill="#087f8c" opacity=".72"/>
+<circle cx="589.69" cy="412.77" r="7" fill="#087f8c" opacity=".72"/>
+<circle cx="569.31" cy="396.09" r="7" fill="#087f8c" opacity=".72"/>
+<circle cx="270.67" cy="196.40" r="7" fill="#087f8c" opacity=".72"/>
+<circle cx="692.28" cy="425.00" r="7" fill="#087f8c" opacity=".72"/>
+<circle cx="95.00" cy="425.00" r="7" fill="#7770ac" opacity=".72"/>
+<circle cx="95.00" cy="412.97" r="7" fill="#7770ac" opacity=".72"/>
+<circle cx="95.00" cy="425.00" r="7" fill="#7770ac" opacity=".72"/>
+<circle cx="95.00" cy="396.23" r="7" fill="#7770ac" opacity=".72"/>
+<circle cx="95.00" cy="374.84" r="7" fill="#7770ac" opacity=".72"/>
+<circle cx="95.00" cy="275.05" r="7" fill="#7770ac" opacity=".72"/>
+<circle cx="95.00" cy="425.00" r="7" fill="#7770ac" opacity=".72"/>
+<text x="95" y="453" class="small">Maximum alternative mapping spread (s) → · correspondence MAE (s) ↑ · axes max 0.76/0.97</text>
+</svg>

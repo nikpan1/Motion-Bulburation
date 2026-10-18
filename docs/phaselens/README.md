@@ -1,6 +1,6 @@
 # PhaseLens — wybrany kierunek implementacji
 
-**Status:** wybrany przez autora projektu 18.10.2026. Źródło: koncepcja 06. Plany 1–2 wykonane; porównanie ruchu i wyjaśnialny feedback pozostają do zaimplementowania.
+**Status:** wybrany przez autora projektu 18.10.2026. Źródło: koncepcja 06. Plany 1–3 wykonane na poziomie inżynierskim; uczona reprezentacja i zweryfikowany feedback pozostają do zaimplementowania.
 
 **Temat roboczy:** „Generyczne porównywanie demonstracji i wykonania ćwiczeń z rozdzieleniem różnic przestrzennych i czasowych oraz weryfikowalnym uzasadnieniem informacji zwrotnej”.
 
@@ -23,7 +23,7 @@ Pierwsza wersja analizuje zakończone powtórzenie. Wariant na żywo wymaga odr�
 
 ## Co istnieje już teraz
 
-**Plany 1–2 zostały wykonane.** Powstał instalowalny pakiet, kontrakty danych, protokół eksperymentu, audyt podziału, metryki i uruchamialny [ekstraktor pozy 2D z RGB](observation-extraction.md). Dwa rzeczywiste filmy są dostępne lokalnie do [testów inżynierskich](evidence/P2-12-observation-gate.md), z [ograniczeniem licencji i zastosowań](data-access-audit.md). Wykonanie opisane w pliku „incorrect” nie zawiera ukończonego powtórzenia. Zbiór treningowy, walidacyjny i zamknięty test nadal nie są zebrane; audyt zwraca `ready: false` dla badań. Kolejnym etapem jest dopasowanie i porównanie faz, nie gotowy system oceny ćwiczeń.
+**Plany 1–3 zostały wykonane dla bramek inżynierskich.** Powstał instalowalny pakiet, kontrakty danych, protokół eksperymentu, audyt podziału, metryki, uruchamialny [ekstraktor pozy 2D z RGB](observation-extraction.md) i [porównywarka offline](comparison-baselines.md) z trzema baseline’ami, maskowanymi różnicami ruchu, osobnym wynikiem czasowym oraz dowodem w klatkach źródłowych. [Bramka Planu 3](evidence/P3-12-baseline-gate.md) przeszła na dwóch fizycznych plikach będących wycinkami **jednego źródłowego nagrania**. Wykonanie z pierwotnego pliku „incorrect” nie zawiera ukończonego powtórzenia i daje jawne wstrzymanie oceny. Zbiór treningowy, walidacyjny i zamknięty test nadal nie są zebrane; audyt zwraca `ready: false` dla badań. Syntetyczne zdarzenie lokalne nie spełniło ustalonego progu IoU dla lokalizacji w czasie. Kolejnym etapem jest uczona reprezentacja i badanie wierności wyjaśnień, nie deklaracja gotowego systemu oceny ćwiczeń.
 
 - [Raport Markdown](../biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.md) i [HTML](../biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.html).
 - [Research, decyzje i ograniczenia źródeł](../biopose_porownanie_cwiczen/06_fazy_i_roznice/research/historia_analizy_i_researchu.md).
@@ -32,9 +32,9 @@ Pierwsza wersja analizuje zakończone powtórzenie. Wariant na żywo wymaga odr�
 
 Kod demonstratora pozostaje materiałem badawczym. Przy tworzeniu właściwej aplikacji wydzielimy moduły wejścia wideo, estymacji pozy, dopasowania, oceny i prezentacji. Nie należy traktować wszystkich pozostałych koncepcji jako obowiązkowych modułów tej aplikacji.
 
-## Pierwszy kamień milowy następnego etapu
+## Ukończony kamień milowy baseline’ów
 
-Uruchamialny baseline od dwóch lokalnych nagrań do zsynchronizowanego porównania i zapisanego wyniku JSON. Powinien mieć:
+Uruchamialny baseline od dwóch lokalnych nagrań do sparowanych klatek i zapisanego wyniku JSON ma:
 
 - jedno udokumentowane polecenie uruchomienia i ustalony format wejścia/wyjścia;
 - oznaczenie braków obserwacji oraz jednostek współrzędnych;
@@ -43,7 +43,7 @@ Uruchamialny baseline od dwóch lokalnych nagrań do zsynchronizowanego porówna
 - osobny przykład, w którym dopasowanie zachowuje lokalne odstępstwo;
 - jawne rozróżnienie danych syntetycznych, nagrań pilotażowych i przyszłego benchmarku.
 
-Estymator pozy i reprezentacja 2D są opisane w [decyzji 0002](../decisions/0002-pose-observation-backend.md); pozyskanie zróżnicowanego zbioru i rozbudowa do porównania faz są następnymi zadaniami. W pełnym eksperymencie obowiązuje podział według osób, sesji i typów ćwiczeń oraz kontrola wierności wyjaśnienia przez interwencję.
+Estymator pozy i reprezentacja 2D są opisane w [decyzji 0002](../decisions/0002-pose-observation-backend.md); komendy, macierz wyników i wizualizacje opisuje [przewodnik porównywarki](comparison-baselines.md). Pozyskanie zróżnicowanego zbioru i rozbudowa do uczonego, wyjaśnialnego porównania są następnymi zadaniami. W pełnym eksperymencie obowiązuje podział według osób, sesji i typów ćwiczeń oraz kontrola wierności wyjaśnienia przez interwencję.
 
 ## Powiązania
 

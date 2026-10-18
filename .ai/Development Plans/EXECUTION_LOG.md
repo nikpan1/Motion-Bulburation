@@ -591,3 +591,219 @@ Acceptance criteria: P3-01 not yet met.
 Limitations / blockers: Numeric research validity and final P3 gate may require new authorized complete execution/validation data.  
 Checkpoint action: Left P3-01 unchecked while implementing.  
 Next action: Implement generic masked features and timestamp-aware derivatives.
+
+## 2026-10-18 — P3-01 masked features
+
+Checkpoint ID: P3-01  
+State: completed  
+Execution date/time: 2026-10-18T20:10:00Z  
+Executor: root AI agent  
+Code revision: `538122c`, then interval-contract correction `e0df0f1`  
+Input/configuration IDs: P2 2D pose contract; analytic trajectory and P1 synthetic occlusion fixture, seed 20261018
+
+Work performed: Added exercise-independent masked positions, bone directions, source-second velocities, bounded interpolation and a fixture adapter; corrected selected interval ownership after the gate caught a contract mismatch.  
+Verification actually executed: `.venv/bin/python -m pytest -q` (106 tests, 8 subtests); feature analytic and mask tests; inspected `P3-01-masked-features.svg`.  
+Observed result: Derivative of `(t−2)²` at 2.5 s was 1.0 at 10 and 20 Hz; hidden landmarks and derivatives remain null.  
+Evidence: `docs/phaselens/evidence/P3-01-through-P3-11-baselines.md`; `tests/alignment/test_features.py`; `docs/phaselens/figures/P3-01-masked-features.svg`.  
+Acceptance criteria: Generic features, rate-consistent derivative, mask and feature visualization checked.  
+Limitations / blockers: P2 is uncalibrated single-view 2D; no learned feature scale.  
+Checkpoint action: Checked P3-01.  
+Next action: Compare time-normalized resampling with elastic baselines.
+
+## 2026-10-18 — P3-02 linear resampling
+
+Checkpoint ID: P3-02  
+State: completed  
+Execution date/time: 2026-10-18T20:10:00Z  
+Executor: root AI agent  
+Code revision: `538122c`  
+Input/configuration IDs: P1 synthetic seed 20261018; pinned derived engineering pair and `configs/comparison-baselines.json`
+
+Work performed: Added bounded linear interpolation at equal normalized elapsed time with source-time and source-frame support.  
+Verification actually executed: `.venv/bin/python -m pytest -q`; `.venv/bin/python -m phaselens evaluate --protocol configs/evaluation/plan3-development.json --methods resample dtw constrained-dtw --out .artifacts/phaselens/evaluation/p3-development-v5` (exit 0); inspected resampling figure and raw rows.  
+Observed result: Near-zero identical-input cost; 0 speed-only movement events but two false events on start offset; derived complete pair `ok` with 17 correspondences.  
+Evidence: `docs/phaselens/evidence/P3-01-through-P3-11-baselines.md`; `docs/phaselens/figures/P3-02-resampling.svg`; matrix SHA `7b3bbf52…`.  
+Acceptance criteria: Basic, offset, duration and reproducible real-pair behaviors recorded.  
+Limitations / blockers: Equal elapsed fraction cannot account for nonuniform phase speed.  
+Checkpoint action: Checked P3-02.  
+Next action: Conventional DTW.
+
+## 2026-10-18 — P3-03 conventional DTW
+
+Checkpoint ID: P3-03  
+State: completed  
+Execution date/time: 2026-10-18T20:10:00Z  
+Executor: root AI agent  
+Code revision: `538122c`  
+Input/configuration IDs: P1 tiny known paths and published synthetic demo, seed 20261018
+
+Work performed: Added full cost matrix, deterministic path recovery, preserved many-to-one cells and a separately named mean mapping.  
+Verification actually executed: `.venv/bin/python -m pytest -q`; `PYTHONPATH=src python scripts/reproduce_alignment_demo.py` (exit 0); inspected DTW figure.  
+Observed result: Five principal demo numbers reproduced exactly, including aligned RMSE 0.0423954518 and path length 139; invalid inputs fail explicitly.  
+Evidence: `docs/phaselens/evidence/P3-01-through-P3-11-baselines.md`; ignored `.artifacts/phaselens/comparisons/p3-demo-reproduction.json`; `docs/phaselens/figures/P3-03-dtw.svg`.  
+Acceptance criteria: Known paths, demo reproduction, path provenance and failure behavior checked.  
+Limitations / blockers: Conventional DTW can stretch an omitted phase and hide its lack of direct correspondence.  
+Checkpoint action: Checked P3-03.  
+Next action: Gap-aware constrained alignment.
+
+## 2026-10-18 — P3-04 constrained matches and gaps
+
+Checkpoint ID: P3-04  
+State: completed  
+Execution date/time: 2026-10-18T20:10:00Z  
+Executor: root AI agent  
+Code revision: `e0df0f1`  
+Input/configuration IDs: Synthetic seed 20261018; 0.25 band, 0.003 skip, 60% coverage and 25% unmatched limits
+
+Work performed: Added supported-cell constrained DP, explicit skips, coverage penalty and insufficiency state; ran four-control synthetic ablation.  
+Verification actually executed: `.venv/bin/python scripts/ablate_plan3_constraints.py --out .artifacts/phaselens/evaluation/p3-constraint-ablation.json` (16 rows, exit 0); `.venv/bin/python -m pytest -q`; inspected unmatched-path figure.  
+Observed result: Omission has four reference and four execution skips; wrong order has 16 each and abstains. High skip penalty instead emits six wrong-order movement events; without coverage gate 25% visible joints yield zero cost.  
+Evidence: `docs/phaselens/evidence/P3-01-through-P3-11-baselines.md`; ignored ablation SHA `b310ae33…`; `docs/phaselens/figures/P3-04-unmatched.svg`.  
+Acceptance criteria: Gaps, poor-coverage counterexample, failure and exact development configuration recorded.  
+Limitations / blockers: Band widening had no effect in four chosen cases; parameter optimality needs independent validation.  
+Checkpoint action: Checked P3-04 as an engineering configuration, without a superiority claim.  
+Next action: Shared mapping and event provenance.
+
+## 2026-10-18 — P3-05 shared correspondence
+
+Checkpoint ID: P3-05  
+State: completed  
+Execution date/time: 2026-10-18T20:10:00Z  
+Executor: root AI agent  
+Code revision: `e0df0f1`  
+Input/configuration IDs: Controlled two-limb coordination fixture and derived 17-frame video pair
+
+Work performed: Applied one temporal path to all body regions, preserved raw many-to-one cells and exported source-frame pairs.  
+Verification actually executed: `.venv/bin/python -m pytest -q`; `.venv/bin/python scripts/verify_plan3_gate.py --evaluation .artifacts/phaselens/evaluation/p3-development-v5` (exit 0, each trace/CSV source pair checked).  
+Observed result: Delayed right limb still emits a regional difference; successful real methods have 17/17/16 path cells.  
+Evidence: `tests/comparison/test_comparison.py`; `scripts/verify_plan3_gate.py`; `docs/phaselens/evidence/P3-12-baseline-gate.md`.  
+Acceptance criteria: Shared-path coordination and actual source-frame/time resolution checked.  
+Limitations / blockers: No independently annotated temporal correspondence in the real pair.  
+Checkpoint action: Checked P3-05.  
+Next action: Residual localization.
+
+## 2026-10-18 — P3-06 residual events and negative localization result
+
+Checkpoint ID: P3-06  
+State: completed with a negative development metric  
+Execution date/time: 2026-10-18T20:10:00Z  
+Executor: root AI agent  
+Code revision: `e0df0f1`  
+Input/configuration IDs: Threshold 0.12 from synthetic validation seeds 20261019–21; development seed 20261018
+
+Work performed: Serialized unthresholded masked regional maps with support, applied shared event rule, and tested a 0.7× time-compressed local deviation.  
+Verification actually executed: `.venv/bin/python -m phaselens evaluate --protocol configs/evaluation/plan3-development.json --methods resample dtw constrained-dtw --out .artifacts/phaselens/evaluation/p3-development-v5` (exit 0); `.venv/bin/python -m pytest -q`; inspected residual heatmap and gate control.  
+Observed result: One correct-region event survives time compression, but all three methods have development local event IoU recall 0 at ≥0.30; emitted interval `[2.2,2.466667]` versus oracle `[1.8,2.8]` gives 0.267 IoU.  
+Evidence: `docs/phaselens/figures/P3-06-residual-heatmap.svg`; `docs/phaselens/evidence/P3-01-through-P3-11-baselines.md`; matrix SHA `7b3bbf52…`.  
+Acceptance criteria: Raw map, support, shared synthetic-selected threshold and localized controlled example checked; effectiveness remains a negative research observation.  
+Limitations / blockers: No expert-calibrated emission point; P1 research operating point stays pending.  
+Checkpoint action: Checked implementation/evaluation checkpoint without claiming target performance.  
+Next action: Separate timing output.
+
+## 2026-10-18 — P3-07 source-second timing
+
+Checkpoint ID: P3-07  
+State: completed  
+Execution date/time: 2026-10-18T20:10:00Z  
+Executor: root AI agent  
+Code revision: `e0df0f1`  
+Input/configuration IDs: P1 global-speed, shortened-hold and omitted-phase fixtures
+
+Work performed: Added observed and declared durations, quartile time ratios, masked velocity holds, grouped unmatched intervals and source-resolution notes.  
+Verification actually executed: `.venv/bin/python -m pytest -q`; synthetic matrix and `P3-07-timing.svg` inspection.  
+Observed result: 0.7 duration ratio remains after warping; shortened hold has a separate hold-duration event; constrained DTW catches unmatched omitted phase.  
+Evidence: `docs/phaselens/evidence/P3-01-through-P3-11-baselines.md`; `docs/phaselens/figures/P3-07-timing.svg`.  
+Acceptance criteria: Separate physical time units and distinct speed/hold/missing-phase outputs checked.  
+Limitations / blockers: Hold speed threshold is engineering-only and task relevance remains unknown.  
+Checkpoint action: Checked P3-07.  
+Next action: Alignment ambiguity.
+
+## 2026-10-18 — P3-08 empirical ambiguity
+
+Checkpoint ID: P3-08  
+State: completed  
+Execution date/time: 2026-10-18T20:10:00Z  
+Executor: root AI agent  
+Code revision: `538122c`  
+Input/configuration IDs: Six seeded DTW perturbations, P1 repeated-pose fixture and seven defined-oracle cases
+
+Work performed: Added alternative near-optimal DTW mappings, separated local minima diagnostic and event suppression on ambiguous alignment.  
+Verification actually executed: `.venv/bin/python -m pytest -q`; inspected `P3-08-alternative-paths.svg` and `P3-08-stability-vs-error.svg`; matrix raw rows checked.  
+Observed result: Repeated pose returns `ambiguous_alignment` and no events; known-oracle cases show correspondence error and mapping spread as separate quantities.  
+Evidence: `docs/phaselens/evidence/P3-01-through-P3-11-baselines.md`; both P3-08 figures.  
+Acceptance criteria: Alternative paths, repeated-pose flag and stability-versus-error visualization provided.  
+Limitations / blockers: Stability is empirical, not calibrated probability; repeated case has no unique oracle correspondence.  
+Checkpoint action: Checked P3-08.  
+Next action: Stable CLI serialization.
+
+## 2026-10-18 — P3-09 comparator CLI
+
+Checkpoint ID: P3-09  
+State: completed  
+Execution date/time: 2026-10-18T20:10:00Z  
+Executor: root AI agent  
+Code revision: `e0df0f1`  
+Input/configuration IDs: Verified P2 derived pair and original incomplete pair, both pinned in `configs/pairs/`
+
+Work performed: Integrated validated input bundles, pinned video hashes, P1 contracts, feature extraction, three methods, JSON/CSV/SVG outputs and failure-only diagnostics.  
+Verification actually executed: Two direct `.venv/bin/python -m phaselens compare` commands described in `docs/phaselens/comparison-baselines.md`; tampered-pose and wrong-video-hash tests; gate script.  
+Observed result: Complete constrained run `ok`, zero movement and two timing notices; incomplete direct CLI returns status `insufficient_observation` and exit 1; corrupted input releases no valid alignment.  
+Evidence: `docs/phaselens/evidence/P3-12-baseline-gate.md`; `tests/comparison/test_compare_cli.py`.  
+Acceptance criteria: One documented comparison command, stable artifacts, P1 schemas, provenance and distinct failure semantics checked.  
+Limitations / blockers: Two complete video files are derived from one source recording.  
+Checkpoint action: Checked P3-09.  
+Next action: Baseline matrix.
+
+## 2026-10-18 — P3-10 baseline matrix
+
+Checkpoint ID: P3-10  
+State: completed with negative localization result  
+Execution date/time: 2026-10-18T20:10:00Z  
+Executor: root AI agent  
+Code revision: `e0df0f1`  
+Input/configuration IDs: `configs/evaluation/plan3-development.json`; 8 P1 fixture cases ×3 methods; 2 real engineering conditions ×3
+
+Work performed: Executed synthetic validation threshold sweep, development matrix and separate unlabelled real rows; preserved raw checksums and missing-label nulls.  
+Verification actually executed: `.venv/bin/python -m phaselens evaluate --protocol configs/evaluation/plan3-development.json --methods resample dtw constrained-dtw --out .artifacts/phaselens/evaluation/p3-development-v5` (exit 0); gate verifier (exit 0).  
+Observed result: 24 synthetic/6 real rows; tempo-only false event rates 1/0/0, local IoU recall 0/0/0, timing hits 2/2/4, mean defined-case MAE 0.2174/0.1203/0.1047 s.  
+Evidence: `docs/phaselens/evidence/P3-01-through-P3-11-baselines.md`; ignored matrix SHA `7b3bbf521d0f4a11a7a401e35ca90f6a7ce90ca85978b418a6e50e11d18f4dbc`; calibration SHA `dcbf6cd7…`.  
+Acceptance criteria: All named cases, errors, failure states, separate real table and null expert labels reported; no test partition tuned.  
+Limitations / blockers: Only generator truth; no independent/expert-labeled real research set.  
+Checkpoint action: Checked P3-10 as a completed development evaluation, not target attainment.  
+Next action: Write the method and results chapter.
+
+## 2026-10-18 — P3-11 thesis method and baseline results
+
+Checkpoint ID: P3-11  
+State: completed  
+Execution date/time: 2026-10-18T20:10:00Z  
+Executor: root AI agent  
+Code revision: `e0df0f1` code, documentation committed subsequently  
+Input/configuration IDs: Frozen P3 matrix and figure generator, synthetic seed 20261018
+
+Work performed: Drafted cost, path, interpolation, masks, timing, uncertainty, positive and negative result interpretations.  
+Verification actually executed: `.venv/bin/python scripts/plot_plan3_figures.py --evaluation .artifacts/phaselens/evaluation/p3-development-v5` (8 SVGs, exit 0); `python scripts/docs.py check` (779 local links, 232 hashes); inspected key figures.  
+Observed result: Chapter and figures distinguish full-sequence offline processing, synthetic cases, unlabelled real clips and later learned-method expectations.  
+Evidence: `docs/phaselens/thesis/04-alignment-and-baselines.md`; `docs/phaselens/figures/`; `docs/phaselens/comparison-baselines.md`.  
+Acceptance criteria: Formulae and serialized metrics checked against code, negative cases retained, no live-camera claim.  
+Limitations / blockers: The thesis chapter remains a draft for later study updates.  
+Checkpoint action: Checked P3-11.  
+Next action: Final integration gate.
+
+## 2026-10-18 — P3-12 baseline integration gate
+
+Checkpoint ID: P3-12  
+State: completed for engineering handoff to Plan 4  
+Execution date/time: 2026-10-18T20:10:00Z  
+Executor: root AI agent  
+Code revision: `e0df0f1` code, documentation committed subsequently  
+Input/configuration IDs: Two FFmpeg-derived files from parent SHA `6462bf4e…`, source group `rohan_bodyweight_squat_results_conservative_group`; pinned P2 runs; matrix SHA `7b3bbf52…`
+
+Work performed: Re-extracted both physical derived video files, ran three methods on the complete and incomplete pairs, verified contract/trace/timing/hash relationships, and included a synthetic warped local deviation.  
+Verification actually executed: `.venv/bin/python scripts/verify_plan3_gate.py --evaluation .artifacts/phaselens/evaluation/p3-development-v5` (exit 0); `.venv/bin/python -m pytest -q` (106 tests, 8 subtests); `python scripts/docs.py check` (exit 0).  
+Observed result: Two 17-frame P2 pose runs; complete pair 17/17/16 path cells, no movement events; incomplete pair abstains all methods; synthetic 0.7× local deviation yields one region event.  
+Evidence: `docs/phaselens/evidence/P3-12-baseline-gate.md`; ignored derived `derivation.json` and P2/P3 bundles; versioned source/video/checksum record.  
+Acceptance criteria: P3-01–P3-11 evidenced; end-to-end two-video technical gate, source frames, units, separate outputs, abstention and known warped difference checked.  
+Limitations / blockers: Both complete clips share one source person/recording; synthetic local interval misses its frozen IoU criterion; no expert feedback validation or research calibration.  
+Checkpoint action: Checked P3-12 **only as the engineering baseline gate**; Plan 4 research work remains dependent on real study data.  
+Next action: Plan 4 learned representation and faithful-explanation protocol after data acquisition; retain P3 baselines unchanged as controls.

@@ -1,6 +1,6 @@
 # Plan 3 — Temporal Correspondence and Comparison Baselines
 
-**Status:** In progress.  
+**Status:** Completed for the offline engineering baseline gate. Research calibration and independent performance validation remain pending.  
 **Depends on:** P2-12 and the frozen evaluation definitions from Plan 1.  
 **Unlocks:** [Plan 4](04-learning-and-explainable-feedback.md).  
 **Indicative effort:** Four active weeks.
@@ -19,7 +19,7 @@ A low warped distance does not imply correct timing. The output must retain rela
 
 ## Checkpoints
 
-- [ ] **P3-01 — Extract exercise-independent comparison features.**
+- [x] **P3-01 — Extract exercise-independent comparison features.**
 
   Implement a small common feature set such as normalized joint positions, bone directions, and timestamp-aware velocities, with explicit visibility masks. Keep geometric features and raw observations separate. Record any feature standardization learned from training/development data.
 
@@ -27,7 +27,7 @@ A low warped distance does not imply correct timing. The output must retain rela
 
   **Evidence:** Feature contract, hand-derived fixtures, and feature visualizations.
 
-- [ ] **P3-02 — Implement the linear-resampling baseline.**
+- [x] **P3-02 — Implement the linear-resampling baseline.**
 
   Compare one repetition from each input using normalized elapsed time and declared interpolation. Compute local residuals only on eligible observations and retain source-time correspondences.
 
@@ -35,7 +35,7 @@ A low warped distance does not imply correct timing. The output must retain rela
 
   **Evidence:** Baseline outputs on P1 fixtures and a reproducible real-pair result.
 
-- [ ] **P3-03 — Implement conventional DTW as an auditable baseline.**
+- [x] **P3-03 — Implement conventional DTW as an auditable baseline.**
 
   Add cost-matrix construction, path recovery, deterministic tie handling, and a documented path-to-correspondence reduction. Define how endpoint assumptions apply to complete repetitions and how duplicated matches are aggregated.
 
@@ -43,7 +43,7 @@ A low warped distance does not imply correct timing. The output must retain rela
 
   **Evidence:** DTW fixtures, path plots, and a baseline reproduction note.
 
-- [ ] **P3-04 — Add constrained alignment and unmatched states.**
+- [x] **P3-04 — Add constrained alignment and unmatched states.**
 
   Introduce globally configured path bands or slope constraints, quality-aware cost aggregation, and an explicit mechanism to identify unsupported/unmatched intervals. Select these controls on development/validation data, not separately for each test exercise.
 
@@ -51,7 +51,7 @@ A low warped distance does not imply correct timing. The output must retain rela
 
   **Evidence:** Constraint ablations and failure examples with the exact configuration.
 
-- [ ] **P3-05 — Preserve shared body correspondence and mapping provenance.**
+- [x] **P3-05 — Preserve shared body correspondence and mapping provenance.**
 
   Map a single alignment to all region-specific residuals. Produce source intervals and frame identifiers for both inputs. Define behavior for many-to-one matches, temporal reversals in the observation, and changing visibility.
 
@@ -59,7 +59,7 @@ A low warped distance does not imply correct timing. The output must retain rela
 
   **Evidence:** Coordination fixture, correspondence mapping checks, and exported frame pairs.
 
-- [ ] **P3-06 — Compute movement differences without absorbing them into normalization.**
+- [x] **P3-06 — Compute movement differences without absorbing them into normalization.**
 
   Calculate region–time residuals after alignment and a transparent baseline event detector with thresholds fitted on validation data. Preserve the raw residual map, masking, and support count behind each event.
 
@@ -67,7 +67,7 @@ A low warped distance does not imply correct timing. The output must retain rela
 
   **Evidence:** Residual heatmaps, event files, and per-case detection outcomes.
 
-- [ ] **P3-07 — Add a separate timing-difference output.**
+- [x] **P3-07 — Add a separate timing-difference output.**
 
   Compare total duration, relative durations of matched phases, holds, and unmatched intervals using original timestamps. Separate observed timing differences from task relevance; a prescribed tempo can make a duration change important even when its movement path is similar.
 
@@ -75,7 +75,7 @@ A low warped distance does not imply correct timing. The output must retain rela
 
   **Evidence:** Timing profiles, short-hold/omitted-phase examples, and a clear definition of timing units.
 
-- [ ] **P3-08 — Quantify correspondence ambiguity and limit unsupported feedback.**
+- [x] **P3-08 — Quantify correspondence ambiguity and limit unsupported feedback.**
 
   Estimate alignment stability using a documented small set of alternative paths, perturbations, or near-optimal candidates. Handle repeated/symmetric poses where multiple correspondences are plausible. Describe this as empirical stability unless a calibrated probability model is actually validated.
 
@@ -83,7 +83,7 @@ A low warped distance does not imply correct timing. The output must retain rela
 
   **Evidence:** Alternative-path plots and stability-versus-error analysis on labeled fixtures.
 
-- [ ] **P3-09 — Implement the comparator CLI and stable result serialization.**
+- [x] **P3-09 — Implement the comparator CLI and stable result serialization.**
 
   Integrate input validation, feature extraction, baseline selection, alignment, movement/timing outputs, and run provenance. Export machine-readable result JSON plus diagnostic plots; no frontend is required yet.
 
@@ -91,7 +91,7 @@ A low warped distance does not imply correct timing. The output must retain rela
 
   **Evidence:** Real-video comparison bundle and invalid-input runs.
 
-- [ ] **P3-10 — Evaluate the baseline matrix on development data.**
+- [x] **P3-10 — Evaluate the baseline matrix on development data.**
 
   Compare resampling, conventional DTW, and constrained DTW with the same observations and partitions. Include speed-only, local movement, missing hold, wrong order, missing joints, and ambiguous-correspondence cases. Separate synthetic and real-video tables.
 
@@ -99,7 +99,7 @@ A low warped distance does not imply correct timing. The output must retain rela
 
   **Evidence:** Baseline comparison tables, evaluation command, raw outputs, and their checksums.
 
-- [ ] **P3-11 — Draft the correspondence method and baseline-results chapter.**
+- [x] **P3-11 — Draft the correspondence method and baseline-results chapter.**
 
   Explain costs, constraints, path interpretation, time preservation, region aggregation, and uncertainty. Include examples showing both the benefit of alignment and a case where it can conceal a difference.
 
@@ -107,7 +107,7 @@ A low warped distance does not imply correct timing. The output must retain rela
 
   **Evidence:** `docs/phaselens/thesis/04-alignment-and-baselines.md` and traceable figure-generation inputs.
 
-- [ ] **P3-12 — Pass the baseline comparison integration gate.**
+- [x] **P3-12 — Pass the baseline comparison integration gate.**
 
   Reproduce an end-to-end two-video comparison using P2 extraction and the P3 comparator. Verify source-frame links, time units, separate outputs, the missing-observation state, and a known deviation that survives warping.
 
