@@ -67,3 +67,25 @@ Acceptance criteria: Install, CLI, side-effect-free import, and relative package
 Limitations / blockers: The first pip attempt lacked sandbox network access; the retry succeeded.  
 Checkpoint action: Checked P1-01.  
 Next action: Integrate parallel Plan 1 work and reproducibility capture.
+
+## 2026-10-18 — P1-03 literature-to-implementation matrix
+
+Checkpoint ID: P1-03  
+State: completed  
+Execution date/time: 2026-10-18T19:04:47Z  
+Executor: literature subagent; root integration review  
+Code revision: baseline `88be02e`; document patch committed subsequently  
+Input/configuration IDs: Existing PhaseLens source registry S01–S05; pinned public code revisions listed in the matrix
+
+Work performed: Compared AIFit, MV-EQA, TCC, CARL, soft-DTW, and adjacent FitAQA by verified behavior, code/data licensing, reproducibility and fair PhaseLens comparator role. Separated source-supported claims from proposed adaptations.
+
+Verification actually executed: The subagent inspected primary linked pages and pinned GitHub README/license files with authorized network access; root read the complete matrix and evidence file. The subagent checked five local links and found none broken. No cited method was locally reproduced.
+
+Observed result: MV-EQA's publisher-indexed abstract and method snippets were accessible, but full article and official code location could not be confirmed. The matrix therefore lists no measured MV-EQA baseline and narrows the contribution to a testable candidate.
+
+Evidence: `docs/phaselens/related-work-matrix.md` and `docs/phaselens/evidence/P1-03-related-work.md`.
+
+Acceptance criteria: Comparison matrix and access/license caveats present.  
+Limitations / blockers: Full MV-EQA article/code and external model weights remain unverified; this is a later baseline/novelty dependency.  
+Checkpoint action: Checked P1-03; the requirement permits explicit unresolved access.  
+Next action: Revisit source access before a faithful comparison in Plan 3.

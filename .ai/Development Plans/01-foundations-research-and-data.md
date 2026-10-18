@@ -37,7 +37,7 @@ The first baseline may use a restricted same-view 2D representation if clearly l
 
   **Evidence:** `docs/phaselens/poc-scope.md` and `docs/phaselens/experiment-protocol.md`.
 
-- [ ] **P1-03 — Turn the literature review into an implementation comparison matrix.**
+- [x] **P1-03 — Turn the literature review into an implementation comparison matrix.**
 
   Revisit AIFit, MV-EQA, TCC/CARL, and soft-DTW using the source registry. Record exact access status, available code, licensing, assumptions, and what would constitute a fair comparison. Prioritize the full MV-EQA method because it is a close competitor; document unresolved access instead of inventing details.
 
