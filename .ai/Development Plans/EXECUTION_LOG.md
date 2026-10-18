@@ -316,3 +316,24 @@ Acceptance criteria: All preceding amended checkpoints have evidence, unresolved
 Limitations / blockers: Pair is internal-smoke-test only, source labels are not expert truth, training/evaluation data and numeric model thresholds do not exist, MV-EQA reproduction unresolved.  
 Checkpoint action: Checked P1-12 for engineering foundation, not research-data readiness.  
 Next action: Begin Plan 2 RGB ingestion and repetition crop; acquire separate authorized study material before fitting/testing models.
+
+## 2026-10-18 — P2-01 video time semantics
+
+Checkpoint ID: P2-01  
+State: completed  
+Execution date/time: 2026-10-18T19:17:48Z  
+Executor: root AI agent  
+Code revision: baseline `24f58a5`; decoder patch committed subsequently  
+Input/configuration IDs: FFmpeg 7.1.5; generated CFR/VFR/rotated/corrupt fixtures; P1 engineering reference video
+
+Work performed: Added ffprobe metadata/PTS inspection, explicit source-time crop and timestamp-grid sampling, display-rotation-aware RGB decoding, original frame indices and video hashes.
+
+Verification actually executed: `.venv/bin/python -m pytest tests/ingestion -q` (exit 0, 4 passed in 1.32s); a direct real-video probe/decode of `[2,3)` at 2 fps (exit 0, frames at 2.0 and 2.5 s). An initial rotation test fixture used an FFmpeg metadata flag that did not set a display matrix; replacing it with `-display_rotation:v:0 90` produced a genuine rotated input and the test passed.
+
+Observed result: VFR PTS `0.0,0.1,0.4,0.9` remained intact; crop `[0.35,0.85)` selected the 0.4-s source frame. Rotation 90° changed display RGB shape from 64×48 to 48×64. Empty/corrupt input failed explicitly.
+
+Evidence: `src/phaselens/ingestion.py`, `tests/ingestion/test_video_timestamps.py`, `docs/phaselens/evidence/P2-01-decoding.md`.  
+Acceptance criteria: Time semantics, crop offsets, rotation, VFR and invalid input cases verified.  
+Limitations / blockers: Only orthogonal rotation and monotone nonnegative presentation timestamps are supported.  
+Checkpoint action: Checked P2-01.  
+Next action: Pin a real pose model and build its one-person selection adapter.

@@ -1,6 +1,6 @@
 # Plan 2 — Video Ingestion and Pose Observation
 
-**Status:** Not started.  
+**Status:** In progress.  
 **Depends on:** P1-12, especially the contracts, engineering data, and storage conventions.  
 **Unlocks:** [Plan 3](03-temporal-alignment-and-baselines.md).  
 **Indicative effort:** Three active weeks.
@@ -21,7 +21,7 @@ The target serialized output is a `PoseSequence` with coordinates shaped `T×J×
 
 ## Checkpoints
 
-- [ ] **P2-01 — Decode videos without losing time semantics.**
+- [x] **P2-01 — Decode videos without losing time semantics.**
 
   Implement media probing, decoding, rotation metadata handling, and explicit repetition crops. Preserve a mapping between sampled frames and original presentation timestamps. Handle differing frame rates and variable-frame-rate input instead of reconstructing time solely from frame number.
 
