@@ -29,7 +29,9 @@ def build_parser() -> argparse.ArgumentParser:
     compare = commands.add_parser("compare", help="Compare verified pose run bundles offline")
     compare.add_argument("--pair", required=True, help="versioned pair and completion-review configuration")
     compare.add_argument("--config", default="configs/comparison-baselines.json")
-    compare.add_argument("--method", required=True, choices=("resample", "dtw", "constrained-dtw"))
+    compare.add_argument("--method", required=True, choices=("resample", "dtw", "constrained-dtw", "learned"))
+    compare.add_argument("--model", help="frozen synthetic diagnostic directory, required for learned")
+    compare.add_argument("--training-config", default="configs/training/dual-head-synthetic.json")
     compare.add_argument("--out", required=True)
     evaluate = commands.add_parser("evaluate", help="Run the synthetic development baseline matrix")
     evaluate.add_argument("--protocol", default="configs/evaluation/plan3-development.json")
@@ -40,6 +42,13 @@ def build_parser() -> argparse.ArgumentParser:
     train = commands.add_parser("train", help="Train a clearly labeled synthetic-only dual-head diagnostic")
     train.add_argument("--config", default="configs/training/dual-head-synthetic.json")
     train.add_argument("--out", required=True)
+    explain = commands.add_parser("explain-check", help="Run synthetic-only reference-derived intervention controls")
+    explain.add_argument("--model", required=True)
+    explain.add_argument("--config", default="configs/training/dual-head-synthetic.json")
+    explain.add_argument("--out", required=True)
+    evidence = commands.add_parser("render-evidence", help="Render hash-checked observational comparison records")
+    evidence.add_argument("--run", required=True)
+    evidence.add_argument("--out", required=True)
     return parser
 
 
@@ -66,9 +75,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0 if result["status"] == "ok" else 1
     if args.command == "compare":
-        from phaselens.comparison_cli import compare_to_directory
+        if args.method == "learned":
+            if not args.model:
+                parser.error("--model is required for --method learned")
+            from phaselens.learned_inference import compare_learned_to_directory
 
-        result = compare_to_directory(args.pair, args.config, args.method, args.out)
+            result = compare_learned_to_directory(args.pair, args.model, args.training_config, args.out)
+        else:
+            from phaselens.comparison_cli import compare_to_directory
+
+            result = compare_to_directory(args.pair, args.config, args.method, args.out)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0 if result["status"] == "ok" else 1
     if args.command == "evaluate":
@@ -81,6 +97,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         from phaselens.learning import train_synthetic
 
         result = train_synthetic(args.config, args.out)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0
+    if args.command == "explain-check":
+        from phaselens.interventions import run_interventions
+
+        result = run_interventions(args.model, args.config, args.out)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0
+    if args.command == "render-evidence":
+        from phaselens.evidence import render_comparison_to_directory
+
+        result = render_comparison_to_directory(args.run, args.out)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0
     parser.error("Unknown command")
