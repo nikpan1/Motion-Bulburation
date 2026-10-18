@@ -506,7 +506,7 @@ Next action: Complete real-video visual review and runtime gate.
 
 Checkpoint ID: P2-10  
 State: completed  
-Execution date/time: 2026-10-18T19:41:00Z  
+Execution date/time: 2026-10-18T19:39:00Z  
 Executor: root AI agent  
 Code revision: `6258d0a` source modules; review summary committed subsequently  
 Input/configuration IDs: two authorized engineering videos, full 3 Hz gate runs, local 1 s-spaced contact sheets
@@ -524,7 +524,7 @@ Next action: Measure runtime and write observation method.
 
 Checkpoint ID: P2-11  
 State: completed  
-Execution date/time: 2026-10-18T19:41:00Z  
+Execution date/time: 2026-10-18T19:39:00Z  
 Executor: root AI agent  
 Code revision: `6258d0a` source modules; benchmark summary committed subsequently  
 Input/configuration IDs: 34.066667 s reference, 3 Hz, CPU, isolated benchmark cache, AMD EPYC 9V74 / five online vCPUs
@@ -542,7 +542,7 @@ Next action: Close the observation gate only after contract/source/hash checks.
 
 Checkpoint ID: P2-12  
 State: completed for Plan 3 engineering handoff  
-Execution date/time: 2026-10-18T19:41:00Z  
+Execution date/time: 2026-10-18T19:39:00Z  
 Executor: root AI agent  
 Code revision: `6258d0a` source modules; gate evidence committed subsequently  
 Input/configuration IDs: `configs/observation.yaml` SHA `b54c296e…`, two manifest source SHA-256 values and YOLO weight SHA `869e83fc…`
@@ -555,3 +555,21 @@ Acceptance criteria: Two real canonical sequences, masks, source mappings, visua
 Limitations / blockers: Execution has no complete rep; complete-cycle fallback crops share one source recording and are engineering-only; no expert labels or research-ready split.  
 Checkpoint action: Checked P2-12 for the observation stage; later phase-comparison/evaluation still open.  
 Next action: Start Plan 3, first supporting incomplete-rep abstention and complete-cycle alignment mechanics, then acquire a distinct complete execution.
+
+## 2026-10-18 — P2-12 clean-revision gate rerun
+
+Checkpoint ID: P2-12  
+State: completed, provenance strengthened  
+Execution date/time: 2026-10-18T19:40:19Z  
+Executor: root AI agent  
+Code revision: clean commit `2a9143e1dd9d669a6671e3ffd254c6bbc9601b1c`  
+Input/configuration IDs: same two source SHA-256 values, `configs/observation.yaml`, pinned YOLO weight, cold cache misses
+
+Work performed: Archived the earlier dirty-revision local run/cache bundles, then reran both full videos sequentially from a clean committed tree under the documented gate paths.  
+Verification actually executed: Two `.venv/bin/python -m phaselens extract` commands (both `ok`, cache misses); `.venv/bin/python scripts/verify_observation_gate.py` on both results (exit 0); checked both run manifests and clean Git status.  
+Observed result: 103/60 frames; unchanged canonical pose SHA-256 values `d4b71391…`/`648e3dca…`; both manifests contain `code_dirty:false` and exact revision `2a9143e…`. Sequential CLI wall times 12.089/7.346 s.  
+Evidence: Ignored `.artifacts/phaselens/runs/p2-{reference,execution}-gate/` and versioned P2-12 summary; archived earlier dirty runs remain local.  
+Acceptance criteria: All earlier gate checks still hold with a clean reproducible code revision.  
+Limitations / blockers: Research data and complete independent execution still pending.  
+Checkpoint action: P2-12 remains checked.  
+Next action: Handoff to Plan 3; do not treat this as expert-labeled comparison data.

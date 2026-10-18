@@ -33,7 +33,13 @@ both source timelines. Empty video and absent pinned model returned
 `unsupported_input` with diagnostics and no valid pose. A long-selection
 decoder fault was found on the first full run, repaired and regression-tested
 before this gate. The final suite passed **86 tests and 8 subtests**; the
-documentation checker passed **740 local links and 232 file hashes**.
+documentation checker passed **748 local links and 232 file hashes**.
+
+The final two full runs were repeated as cold cache misses from clean code
+revision `2a9143e1dd9d669a6671e3ffd254c6bbc9601b1c`; both run manifests
+record `code_dirty:false`. The canonical pose hashes in the table remained
+identical. Sequential CLI wall times were 12.089 s and 7.346 s. Earlier
+dirty-revision attempts remain in local ignored archives for failure history.
 
 ## Handoff to Plan 3
 
