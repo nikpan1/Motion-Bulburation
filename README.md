@@ -7,6 +7,7 @@ Wybrany kierunek: **koncepcja 06 — PhaseLens**, zatwierdzona 18.10.2026. Nazwa
 ## Zacznij tutaj
 
 - [PhaseLens — zakres i następny etap](docs/phaselens/README.md).
+- [Pięć planów rozwoju PoC i pracy magisterskiej — po angielsku](.ai/Development%20Plans/README.md).
 - [Pełny raport PhaseLens — Markdown](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.md) i [HTML](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.html).
 - [Wszystkie 10 koncepcji i oba przewodniki](docs/README.md) oraz [lokalny indeks HTML](docs/index.html).
 - [Decyzja o wyborze koncepcji](docs/decisions/0001-wybor-phaselens.md).
@@ -20,6 +21,7 @@ Główne pytanie PhaseLens: jak dopasować odpowiadające sobie fazy ćwiczenia,
 ## Struktura
 
 ```text
+.ai/Development Plans/         pięć planów z checkpointami i dziennikiem dowodów
 docs/
   README.md                     katalog wszystkich raportów
   index.html                    przegląd dokumentacji w przeglądarce

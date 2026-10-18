@@ -45,6 +45,7 @@ Dobór estymatora pozy, zbioru danych i reprezentacji jest następną decyzją i
 
 ## Powiązania
 
+- [Pięć planów implementacji PoC i pracy magisterskiej](../../.ai/Development%20Plans/README.md) — po angielsku, z checkpointami do odhaczania przez AI.
 - [Decyzja 0001 — wybór PhaseLens](../decisions/0001-wybor-phaselens.md).
 - [Katalog wszystkich koncepcji](../README.md).
 - [README repozytorium](../../README.md).
