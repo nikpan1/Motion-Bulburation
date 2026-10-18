@@ -37,6 +37,9 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--methods", nargs="+", choices=("resample", "dtw", "constrained-dtw"),
                           default=("resample", "dtw", "constrained-dtw"))
     evaluate.add_argument("--out", required=True)
+    train = commands.add_parser("train", help="Train a clearly labeled synthetic-only dual-head diagnostic")
+    train.add_argument("--config", default="configs/training/dual-head-synthetic.json")
+    train.add_argument("--out", required=True)
     return parser
 
 
@@ -72,6 +75,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         from phaselens.baseline_evaluation import evaluate_development
 
         result = evaluate_development(args.protocol, args.config, tuple(args.methods), args.out)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0
+    if args.command == "train":
+        from phaselens.learning import train_synthetic
+
+        result = train_synthetic(args.config, args.out)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0
     parser.error("Unknown command")

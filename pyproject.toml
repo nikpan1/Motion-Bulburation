@@ -13,6 +13,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "jsonschema>=4,<5"]
+learning = ["torch>=2.5,<3", "numpy>=1.26,<3"]
 
 [project.scripts]
 phaselens = "phaselens.__main__:main"

@@ -1,6 +1,6 @@
 # Plan 4 — Learned Representations and Faithful Explanations
 
-**Status:** Not started.  
+**Status:** In progress; real-motion training, expert validation, and the integration gate remain unavailable under the current data rights and partitions.  
 **Depends on:** P3-12, training/validation data from Plan 1, and the annotation protocol.  
 **Unlocks:** [Plan 5](05-poc-evaluation-and-thesis.md).  
 **Indicative effort:** Five active weeks.

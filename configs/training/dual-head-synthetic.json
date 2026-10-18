@@ -1,0 +1,42 @@
+{
+  "schema_version": "phaselens.learning-config.v1",
+  "experiment_role": "synthetic_generator_diagnostic_only",
+  "rights_policy": "No real engineering video is permitted for training until media-specific rights are confirmed.",
+  "seed": 20261018,
+  "source_groups": {"train": 12, "validation": 4, "locked_test": 0},
+  "pairs_per_source": 6,
+  "samples_per_pair": 33,
+  "joint_count": 5,
+  "synthetic_coordinate_units": "arbitrary_normalized_units",
+  "augmentation": {
+    "duration_range_s": [2.8, 4.8],
+    "phase_exponent_range": [0.75, 1.35],
+    "local_deviation_probability": 0.5,
+    "local_peak_displacement_range": [0.10, 0.22],
+    "occlusion_probability": 0.2,
+    "occlusion_min_fraction": 0.08,
+    "occlusion_max_fraction": 0.16
+  },
+  "model": {
+    "joint_input_features": ["x", "y", "observed_mask"],
+    "joint_hidden": 24,
+    "temporal_hidden": 32,
+    "token_dim": 16,
+    "phase_temperature": 0.12,
+    "max_parameters": 25000
+  },
+  "optimization": {
+    "epochs": 18,
+    "learning_rate": 0.003,
+    "positive_weight": 5.0,
+    "phase_loss_weight": 1.0,
+    "movement_loss_weight": 1.0,
+    "batch_size": 1,
+    "gradient_clip_norm": 2.0,
+    "selection_metric": "validation_phase_mae_s_then_movement_bce",
+    "patience": 5
+  },
+  "feature_standardization": "none",
+  "inference_input": "P2 normalized_2d; cross-domain transfer from abstract synthetic training is unvalidated",
+  "research_test_eligible": false
+}
