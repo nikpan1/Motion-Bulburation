@@ -45,7 +45,7 @@ for seed in 20261018 20261019 20261020; do
   .venv/bin/python -m phaselens train --config configs/training/dual-head-synthetic.json --model-seed "$seed" --out ".artifacts/phaselens/learning/reproduce-seed-$seed"
 done
 .venv/bin/python -m phaselens explain-check --model .artifacts/phaselens/learning/reproduce-seed-20261018 --config configs/training/dual-head-synthetic.json --out .artifacts/phaselens/learning/reproduce-interventions
-.venv/bin/python -m phaselens compare --pair configs/pairs/engineering-complete-cycles.json --method learned --model .artifacts/phaselens/learning/reproduce-seed-20261018 --training-config configs/training/dual-head-synthetic.json --out .artifacts/phaselens/learning/reproduce-real-diagnostic
+.venv/bin/python -m phaselens compare --pair configs/pairs/engineering-derived-two-videos.json --method learned --model .artifacts/phaselens/learning/reproduce-seed-20261018 --training-config configs/training/dual-head-synthetic.json --out .artifacts/phaselens/learning/reproduce-real-diagnostic
 .venv/bin/python -m phaselens render-evidence --run .artifacts/phaselens/comparisons/p3-constrained-cli --out .artifacts/phaselens/learning/reproduce-evidence
 .venv/bin/python -m pytest tests/models tests/evidence tests/interventions
 ```
