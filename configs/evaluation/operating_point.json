@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "status": "provisional_pre_validation",
+  "baseline_id": "linear_resampling_same_representation",
+  "matching": {
+    "min_temporal_iou": 0.3,
+    "min_region_jaccard": 0.5,
+    "require_kind_match": true
+  },
+  "eligible_repetition_rule": "reference_and_execution_observable_with_exhaustive_review",
+  "timing_event_kinds": ["timing", "order", "omission"],
+  "selection_rule": {
+    "data_role": "validation_only",
+    "minimum_local_movement_recall": 0.8,
+    "choice": "for_each_method_choose_lowest_tempo_only_false_observations_per_repetition_among_thresholds_meeting_recall_floor",
+    "tie_break": "higher_local_movement_recall_then_higher_emission_threshold",
+    "if_none_meets_recall_floor": "choose_highest_local_movement_recall_then_lowest_tempo_only_false_observations_per_repetition;_flag_floor_missed"
+  },
+  "reporting": {
+    "primary": "micro_region_time_event_f1",
+    "secondary": [
+      "macro_region_time_event_f1",
+      "false_observations_per_eligible_repetition",
+      "timing_event_recall",
+      "correspondence_anchor_mae_seconds_and_coverage"
+    ]
+  },
+  "research_target": {
+    "false_observation_cohort": "tempo_only_repetitions;_score_movement_events_only",
+    "sensitivity_cohort": "independently_labeled_local_movement_repetitions;_score_movement_events_only",
+    "minimum_relative_false_observation_reduction": 0.2,
+    "maximum_sensitivity_loss_percentage_points": 5.0,
+    "zero_baseline_rule": "candidate_false_observations_must_also_be_zero;_relative_reduction_undefined"
+  },
+  "lock_procedure": "Select_and_record_any_threshold_changes_using_development_or_validation_only;_hash_this_file_before_running_locked_test;_do_not_retune_on_test"
+}

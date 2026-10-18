@@ -190,3 +190,25 @@ Acceptance criteria: Draft introduction, method outline and claim mapping presen
 Limitations / blockers: Final thesis results depend on subsequent plans and expert evidence.  
 Checkpoint action: Checked P1-11.  
 Next action: Update thesis only as measured evidence accumulates.
+
+## 2026-10-18 — P1-09 metrics implemented, operating point pending
+
+Checkpoint ID: P1-09  
+State: in_progress  
+Execution date/time: 2026-10-18T19:08:07Z  
+Executor: metrics subagent; root verification  
+Code revision: baseline `c742aa4`; metric patch committed subsequently  
+Input/configuration IDs: `configs/evaluation/operating_point.json`, provisional pre-validation
+
+Work performed: Implemented one-to-one region–time event matching, micro/macro F1, false observations per eligible repetition, correspondence MAE/coverage, timing-event recall and the two-cohort RQ1 target. Documented missing-reference and zero-denominator semantics with hand calculations.
+
+Verification actually executed: `.venv/bin/python -m pytest tests/evaluation -q` (exit 0, 12 passed in 0.03s); subagent also ran `PYTHONPATH=src python -m unittest discover -s tests/evaluation -v` (12 passed).
+
+Observed result: Worked `TP=2, FP=2, FN=0` case gives micro F1 `2/3`, macro F1 `0.4`; duplicate prediction is FP. A zero baseline false-observation count has an explicit non-inferiority rule and no relative percentage.
+
+Evidence: `src/phaselens/evaluation.py`, `tests/evaluation/test_metrics.py`, `configs/evaluation/operating_point.json`, `docs/phaselens/metrics.md`, `docs/phaselens/evidence/P1-09-metrics.md`.
+
+Acceptance criteria: Metric formulas, reference examples, automated arithmetic and prospective threshold selection rule met. Actual method-specific event-emission thresholds are not frozen.  
+Limitations / blockers: No labeled validation cohort or candidate scores exist yet to choose/lock emission thresholds; the locked test must not be used for this.  
+Checkpoint action: Left P1-09 unchecked until the operating point is genuinely selected.  
+Next action: Collect authorized validation labels and scores in later plans, then lock thresholds before test inspection.
