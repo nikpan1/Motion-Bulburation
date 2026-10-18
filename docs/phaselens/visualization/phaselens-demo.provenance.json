@@ -1,0 +1,32 @@
+{
+  "schema_version": "phaselens.synthetic-visualization.v1",
+  "output": "docs/phaselens/visualization/phaselens-demo.mp4",
+  "sha256": "cc391ca444f436338aa209e8c3f7acd28d2f2e130b850b1cee6fcb4dd9fc774f",
+  "seconds": 32,
+  "fps": 20,
+  "resolution": [
+    960,
+    540
+  ],
+  "audio": false,
+  "source_fixture": "local_deviation",
+  "fixture_seed": 20261018,
+  "alignment_method": "dtw",
+  "alignment_path_cells": 61,
+  "model_weight_sha256": {
+    "20261018": "c883c4dda7d56ec1e72cba227ac8597fbb2e3288d11f13203e14a87079474fd1",
+    "20261019": "0b8213666c77c7cf8610be92b98d62b0fefe20c0b804fa457cbc5e3c41c0dedc",
+    "20261020": "11bfe441c67e692964132769c24a95388edc3f1d8dc02ed9fd9a73c4be11712c"
+  },
+  "model_cards_sha256": {
+    "20261018": "e0647c5b29b00e7df82bf3c34ecdb179c236845264af52f05538df3aae06f3f8",
+    "20261019": "5397eba2f3cc9f4922a03073fb99b4f7d859484b25cce72ec9b7065d72475bc8",
+    "20261020": "a2e7e0b94d19361d41fd564569e26172474207eaa7e107e5279470a90c6b7ac5"
+  },
+  "intervention_summary_sha256": "390a97eed617bd1954442a0fd32a4a19259051f872232d20c3371022b3174722",
+  "render_script_sha256": "49a5553a2fee55a86e55d5804ecdcfa6de4f89eec8d48de35037705f28d84a8e",
+  "intervention_completed": 12,
+  "intervention_wins": 11,
+  "real_person_frames_included": false,
+  "clinical_validation": false
+}

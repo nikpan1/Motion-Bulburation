@@ -2,6 +2,8 @@
 
 **Wybrany projekt: [06. PhaseLens](phaselens/README.md).** Dalsza implementacja dotyczy porównywania faz demonstracji i wykonania ćwiczenia oraz wyjaśniania różnic. Wybór autora zapisano w [decyzji 0001](decisions/0001-wybor-phaselens.md).
 
+[Abstrakt rozwiązania](phaselens/abstrakt-rozwiazania.md) · [atrakcyjna wersja HTML](phaselens/abstrakt-rozwiazania.html) · [nagranie demonstracyjne](phaselens/visualization/phaselens-demo.mp4) · [praca magisterska LaTeX/PDF](phaselens/thesis/latex/README.md)
+
 Zachowano wszystkie **10 raportów koncepcyjnych i 2 przewodniki**, każdy w pełnych wersjach Markdown i HTML. Przy każdym pomyśle dostępne są osobna historia researchu, źródła, wizualizacje, demonstrator oraz przykład aplikacji produkcyjnej na końcu raportu.
 
 ## Wszystkie koncepcje
@@ -36,7 +38,7 @@ Oba zestawy zachowują własne narzędzia budowania i foldery demonstratorów. W
 
 ## Status badań i odtwarzalność
 
-Dema zostały uruchomione na danych syntetycznych; ich rezultaty są oddzielone od planowanych eksperymentów na nagraniach. Repozytorium nie zawiera jeszcze gotowego systemu rehabilitacyjnego ani pełnej analizy RGB. Research ma charakter problemowy; każdy rejestr źródeł określa zakres weryfikacji i ograniczenia.
+Dema i uczenie modelu zostały uruchomione na danych syntetycznych; ich rezultaty są oddzielone od testu inżynierskiego na dwóch lokalnych filmach. Istnieje ekstrakcja pozy 2D z RGB i porównywarka offline, lecz repozytorium nie zawiera gotowego systemu rehabilitacyjnego ani zweryfikowanego feedbacku dla pacjenta. Research ma charakter problemowy; każdy rejestr źródeł określa zakres weryfikacji i ograniczenia.
 
 Foldery `research` przechowują historie zapytań i decyzji, rejestry źródeł, macierze dowodów oraz wyniki kontroli. Foldery `demo/wyniki` zawierają dane, metryki i wykresy potrzebne do sprawdzenia liczb. Manifesty SHA-256 obejmują publikowane pliki obu zestawów.
 

@@ -29,9 +29,15 @@ def refresh_manifests() -> None:
 
 
 def render_index() -> None:
-    import markdown
-    body = markdown.markdown((DOCS / 'README.md').read_text(encoding='utf-8'),
-                             extensions=['tables', 'fenced_code', 'sane_lists'])
+    try:
+        import markdown
+    except ModuleNotFoundError:
+        body = subprocess.run(['pandoc', '--from=gfm', '--to=html5', '--wrap=none',
+                               str(DOCS / 'README.md')], check=True, capture_output=True,
+                              text=True, encoding='utf-8').stdout
+    else:
+        body = markdown.markdown((DOCS / 'README.md').read_text(encoding='utf-8'),
+                                 extensions=['tables', 'fenced_code', 'sane_lists'])
     body = body.replace('<table>', '<div class="table"><table>').replace('</table>', '</table></div>')
     css = '''*{box-sizing:border-box}body{margin:0;background:#f5f8f6;color:#183447;font:17px/1.7 system-ui,sans-serif}header{padding:24px max(24px,calc((100vw - 1200px)/2));border-bottom:1px solid #cfddd9;color:#147a79;letter-spacing:2px;font-size:12px;font-weight:700}main{max-width:1200px;margin:38px auto;padding:44px;background:white;border:1px solid #dbe5e0;border-radius:18px}h1,h2{font-family:Georgia,serif;line-height:1.2}h1{font-size:48px;margin-top:0}h2{font-size:30px;margin-top:50px}a{color:#087677;text-underline-offset:3px}p:first-of-type{padding:24px;background:#e8f4ed;border-left:4px solid #147a79}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:14px;text-align:left;border-bottom:1px solid #dbe5e0}th{background:#edf4f0;white-space:nowrap}.table{overflow:auto}td:first-child{font-variant-numeric:tabular-nums}tr:has(a[href*="06_fazy"]){background:#f0faf4}code{background:#edf2ef;border-radius:4px;padding:2px 5px;font-size:.9em;overflow-wrap:anywhere}footer{max-width:1200px;margin:25px auto;padding:0 24px 35px;color:#58717b;font-size:14px}@media(max-width:700px){body{font-size:15px}main{margin:14px;padding:22px}h1{font-size:34px}h2{font-size:25px}th,td{padding:10px}}@media print{body{background:white}main{border:0;margin:0;max-width:none}header,footer{display:none}a{color:#183447}}'''
     doc = f'''<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhaseLens — dokumentacja i wszystkie raporty</title><style>{css}</style></head><body><header>PHASELENS · DOKUMENTACJA PROJEKTU</header><main>{body}</main><footer>10 koncepcji · 2 przewodniki · Wybrany kierunek: 06. PhaseLens · Raporty MD i HTML</footer></body></html>'''

@@ -1,6 +1,8 @@
 # PhaseLens — wybrany kierunek implementacji
 
-**Status:** wybrany przez autora projektu 18.10.2026. Źródło: koncepcja 06. Plany 1–3 wykonane na poziomie inżynierskim; uczona reprezentacja i zweryfikowany feedback pozostają do zaimplementowania.
+**Status:** wybrany przez autora projektu 18.10.2026. Źródło: koncepcja 06. Plany 1–3 wykonane na poziomie inżynierskim. Plan 4 ma częściową implementację diagnostyczną na danych syntetycznych; bramka dopuszczenia uczonego feedbacku pozostaje otwarta.
+
+[Abstrakt rozwiązania i uruchamialna wizja pipeline'u — Markdown](abstrakt-rozwiazania.md) · [HTML](abstrakt-rozwiazania.html) · [Nagranie demonstracyjne MP4](visualization/phaselens-demo.mp4) · [Praca magisterska w LaTeX-u](thesis/latex/README.md) · [PDF](thesis/latex/phaselens-praca-magisterska.pdf)
 
 **Temat roboczy:** „Generyczne porównywanie demonstracji i wykonania ćwiczeń z rozdzieleniem różnic przestrzennych i czasowych oraz weryfikowalnym uzasadnieniem informacji zwrotnej”.
 
@@ -23,7 +25,7 @@ Pierwsza wersja analizuje zakończone powtórzenie. Wariant na żywo wymaga odr�
 
 ## Co istnieje już teraz
 
-**Plany 1–3 zostały wykonane dla bramek inżynierskich.** Powstał instalowalny pakiet, kontrakty danych, protokół eksperymentu, audyt podziału, metryki, uruchamialny [ekstraktor pozy 2D z RGB](observation-extraction.md) i [porównywarka offline](comparison-baselines.md) z trzema baseline’ami, maskowanymi różnicami ruchu, osobnym wynikiem czasowym oraz dowodem w klatkach źródłowych. [Bramka Planu 3](evidence/P3-12-baseline-gate.md) przeszła na dwóch fizycznych plikach będących wycinkami **jednego źródłowego nagrania**. Wykonanie z pierwotnego pliku „incorrect” nie zawiera ukończonego powtórzenia i daje jawne wstrzymanie oceny. Zbiór treningowy, walidacyjny i zamknięty test nadal nie są zebrane; audyt zwraca `ready: false` dla badań. Syntetyczne zdarzenie lokalne nie spełniło ustalonego progu IoU dla lokalizacji w czasie. Kolejnym etapem jest uczona reprezentacja i badanie wierności wyjaśnień, nie deklaracja gotowego systemu oceny ćwiczeń.
+**Plany 1–3 zostały wykonane dla bramek inżynierskich.** Powstał instalowalny pakiet, kontrakty danych, protokół eksperymentu, audyt podziału, metryki, uruchamialny [ekstraktor pozy 2D z RGB](observation-extraction.md) i [porównywarka offline](comparison-baselines.md) z trzema baseline’ami, maskowanymi różnicami ruchu, osobnym wynikiem czasowym oraz dowodem w klatkach źródłowych. [Bramka Planu 3](evidence/P3-12-baseline-gate.md) przeszła na dwóch fizycznych plikach będących wycinkami **jednego źródłowego nagrania**. Wykonanie z pierwotnego pliku „incorrect” nie zawiera ukończonego powtórzenia i daje jawne wstrzymanie oceny. Powstał też model dwugłowicowy uczony na danych syntetycznych, testy interwencji i renderer dowodów P3. [Bramka Planu 4](evidence/P4-12-learned-feedback-gate.md) nadal jest otwarta: brak zbioru rzeczywistych nagrań z prawami do treningu, etykiet ekspertów i kalibracji feedbacku. Syntetyczne zdarzenie lokalne nie spełniło ustalonego progu IoU, a jeden z trzech seedów modelu pogorszył wynik.
 
 - [Raport Markdown](../biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.md) i [HTML](../biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.html).
 - [Research, decyzje i ograniczenia źródeł](../biopose_porownanie_cwiczen/06_fazy_i_roznice/research/historia_analizy_i_researchu.md).
@@ -43,7 +45,7 @@ Uruchamialny baseline od dwóch lokalnych nagrań do sparowanych klatek i zapisa
 - osobny przykład, w którym dopasowanie zachowuje lokalne odstępstwo;
 - jawne rozróżnienie danych syntetycznych, nagrań pilotażowych i przyszłego benchmarku.
 
-Estymator pozy i reprezentacja 2D są opisane w [decyzji 0002](../decisions/0002-pose-observation-backend.md); komendy, macierz wyników i wizualizacje opisuje [przewodnik porównywarki](comparison-baselines.md). Pozyskanie zróżnicowanego zbioru i rozbudowa do uczonego, wyjaśnialnego porównania są następnymi zadaniami. W pełnym eksperymencie obowiązuje podział według osób, sesji i typów ćwiczeń oraz kontrola wierności wyjaśnienia przez interwencję.
+Estymator pozy i reprezentacja 2D są opisane w [decyzji 0002](../decisions/0002-pose-observation-backend.md); komendy, macierz wyników i wizualizacje opisuje [przewodnik porównywarki](comparison-baselines.md). Implementację i granice diagnostyki uczonej opisuje [raport P4](evidence/P4-01-through-P4-11-engineering.md). Pozyskanie zróżnicowanego zbioru oraz walidacja wyjaśnialnego porównania są następnymi zadaniami. W pełnym eksperymencie obowiązuje podział według osób, sesji i typów ćwiczeń oraz kontrola wierności wyjaśnienia przez interwencję.
 
 ## Powiązania
 

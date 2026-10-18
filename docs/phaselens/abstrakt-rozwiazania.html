@@ -1,0 +1,91 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Abstrakt projektu PhaseLens, wyniki i uruchamialna wizja pipeline'u."><title>PhaseLens — abstrakt i pipeline</title><style>
+    :root{color-scheme:dark;--bg:#0e1929;--panel:#17283d;--ink:#edf6fa;--muted:#a9bfcb;--accent:#41c4bd;--line:#325068}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 80% 0%,#204159 0,transparent 34rem),var(--bg);color:var(--ink);font:17px/1.72 system-ui,-apple-system,Segoe UI,sans-serif}
+    header{border-bottom:1px solid var(--line);background:#102034c9;padding:18px max(24px,calc((100vw - 1040px)/2));color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.18em}
+    main{max-width:1040px;margin:0 auto;padding:36px 28px 100px}h1,h2{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2.4rem,5vw,4.5rem);max-width:900px;margin:36px 0 24px}h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:56px 0 18px;padding-top:12px;border-top:1px solid var(--line)}
+    main>p:first-of-type{font-size:1.13rem;max-width:880px;color:var(--muted);padding:24px 28px;background:var(--panel);border-left:4px solid var(--accent);border-radius:0 14px 14px 0}
+    p{max-width:850px;margin:16px 0}strong{color:white}a{color:#8ae6dc;text-decoration-thickness:1px;text-underline-offset:.2em}a:hover{color:white}code{color:#c5ffeb;background:#203950;border-radius:4px;padding:.1em .32em;overflow-wrap:anywhere;font-size:.88em}
+    pre{background:#091522;border:1px solid var(--line);border-radius:12px;padding:20px;overflow:auto;line-height:1.5}pre code{padding:0;background:none;color:#d1e8ee;white-space:pre}
+    table{width:100%;border-collapse:collapse;font-size:.91rem;line-height:1.55}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:13px 11px}th{color:var(--accent);background:#1b3147}tr:nth-child(even){background:#13253a}video{display:block;margin:22px 0 0;background:black;box-shadow:0 14px 40px #0007;width:100%;height:auto}
+    footer{max-width:1040px;margin:0 auto;padding:0 28px 40px;color:var(--muted);font-size:.85rem}@media(max-width:660px){main{padding:20px 18px 65px}header{padding:14px 18px}table{display:block;overflow-x:auto;white-space:normal}th,td{min-width:145px;padding:10px 8px}}
+    @media print{:root{color-scheme:light}body{background:white;color:#17283d;font:11pt/1.45 Georgia,serif}header{display:none}main{max-width:none;padding:0}h1{font-size:25pt}h2{font-size:16pt;break-after:avoid}main>p:first-of-type{color:#17283d;background:#eef5f5}a,code{color:#17283d}pre{white-space:pre-wrap}video{display:none}}
+    </style></head><body><header>PHASELENS / ABSTRAKT ROZWIĄZANIA</header><main><h1 id="phaselens--abstrakt-rozwiązania-i-wizja-działającego-pipelineu">PhaseLens — abstrakt rozwiązania i wizja działającego pipeline'u</h1>
+<p><strong>Temat pracy:</strong> „Biomechanicznie i wyjaśnialnie wspomagana estymacja pozy człowieka z wykorzystaniem wizji komputerowej”. <strong>Studium przypadku:</strong> porównanie nagrania wzorcowego trenera lub fizjoterapeuty z nagraniem wykonania ćwiczenia przez użytkownika. Stan projektu i wyników: 18 października 2026 r. Ten tekst opisuje zaimplementowaną część badawczego prototypu oraz wyraźnie oddziela ją od docelowej walidacji.</p>
+<h2 id="kontekst-i-problem">Kontekst i problem</h2>
+<p>Ruch z dwóch filmów może wyglądać inaczej z powodu tempa, przesunięcia początku powtórzenia, zasłoniętych stawów, kąta kamery albo faktycznej różnicy wykonania. Samo porównanie klatek o tym samym numerze lub kilku ręcznie dobranych kątów nie daje uzasadnienia ogólnego dla nowych ćwiczeń. PhaseLens bada, jak przyporządkować odpowiadające sobie fazy ruchu, rozdzielić rozbieżność przestrzenną od czasowej i powiązać każde stwierdzenie z obserwowalnym fragmentem źródłowych nagrań. Różnica względem demonstracji sama w sobie nie oznacza błędu, zagrożenia ani diagnozy.</p>
+<h2 id="cel-pracy">Cel pracy</h2>
+<p>Celem jest zaprojektowanie i sprawdzenie odtwarzalnego pipeline'u od dwóch filmów do porównania faz, maskowanych różnic ruchu, osobnej informacji o czasie oraz dowodów wskazujących klatki i przedziały, na których opiera się wynik. Cel badawczy obejmuje sprawdzenie, czy reprezentacja uczona potrafi wspierać takie porównanie bez reguł pisanych osobno dla każdej nazwy ćwiczenia i czy proponowane wyjaśnienia przechodzą testy interwencyjne. Obecny etap daje techniczny prototyp i wyniki diagnostyczne; nie potwierdza jeszcze skuteczności tego celu na niezależnym zbiorze ludzi i ćwiczeń.</p>
+<h2 id="motywacja">Motywacja</h2>
+<p>Zrozumiała informacja zwrotna mogłaby pomóc osobie ćwiczącej odtworzyć demonstrację, a trenerowi lub fizjoterapeucie wskazać fragment wymagający omówienia. Przy analizie zdalnej ważne jest także ujawnianie niepewności: system powinien wstrzymać ocenę, gdy powtórzenie jest niekompletne albo dowód jest niewystarczający. Taki mechanizm może ograniczyć pozorne uwagi wywołane tylko zmianą tempa lub brakującymi punktami pozy. Przydatność kliniczna i bezpieczeństwo porad wymagają jednak osobnych badań z ekspertami.</p>
+<h2 id="zakres-pracy">Zakres pracy</h2>
+<p>Praca obejmuje pojedyncze, zakończone powtórzenie dwóch nagrań RGB, obserwację pozy 2D z maską widoczności i oryginalnymi znacznikami czasu, trzy klasyczne metody dopasowania faz, analizę lokalnych reszt ruchu i różnic czasowych, uczony model dwugłowicowy na sygnałach syntetycznych oraz kontrolę pochodzenia i wierności wyjaśnień. Wynik ma status obserwacyjny, a nie medyczny. Nie obejmuje oceny ryzyka urazu, automatycznej diagnozy, zweryfikowanej korekty ćwiczenia ani pomiaru opóźnienia dla pracy na żywo. Założenie generyczności wobec nowych typów ćwiczeń pozostaje hipotezą do sprawdzenia na rozłącznym zbiorze testowym.</p>
+<h2 id="zastosowana-metoda">Zastosowana metoda</h2>
+<p>Zaprojektowano i zaimplementowano modularny prototyp w Pythonie. Dwa filmy są dekodowane z zachowaniem czasu źródłowego, po czym estymator pozy dostarcza punkty 2D i maski braków. Wspólna reprezentacja jest porównywana przez resampling, klasyczne DTW oraz ograniczone DTW z możliwością oznaczenia niedopasowanych fragmentów. Jeden przebieg dopasowania służy wszystkim regionom, aby nie ukryć zmian koordynacji. Oddzielnie obliczane są reszty ruchu i różnice czasu. Eksperyment syntetyczny porównuje baseline'y ze znaną korespondencją; model fazy i ruchu trenuje się na proceduralnie wygenerowanych parach z rozłącznymi grupami źródłowymi. Wierność diagnostyczną badano interwencją zastępującą fragment sygnału odpowiednim fragmentem referencji oraz kontrolami losowymi. Renderer dowodów wiąże obserwacyjne zdania z hashowanymi wynikami, przedziałami i klatkami.</p>
+<h2 id="materiał-lub-obiekt-badań">Materiał lub obiekt badań</h2>
+<p>Materiał rozwojowy obejmuje osiem syntetycznych scenariuszy baseline'ów i proceduralne pary do uczenia: 72 pary treningowe z 12 grup źródłowych oraz 24 walidacyjne z czterech innych grup. Dostępne są dwa rzeczywiste filmy do testu inżynierskiego estymacji pozy; kompletne wycinki wykorzystane do technicznego porównania pochodzą <strong>z jednego nagrania</strong>, a pierwotny film oznaczony jako „incorrect” nie zawiera pełnego powtórzenia. Z tych danych nie utworzono niezależnego zbioru badawczego z ocenami ekspertów. Prawa do użycia rzeczywistych filmów do treningu nie są potwierdzone; dlatego nie użyto ich do uczenia i nie dołączono klatek osób do repozytorium ani do nagrania demonstracyjnego.</p>
+<h2 id="najważniejsze-wyniki">Najważniejsze wyniki</h2>
+<p>Na siedmiu syntetycznych przypadkach ze zdefiniowaną korespondencją średni błąd fazy wyniósł <strong>0,2174 s</strong> dla liniowego resamplingu, <strong>0,1203 s</strong> dla DTW i <strong>0,1047 s</strong> dla ograniczonego DTW. W dwóch przypadkach zakłócenia tempa resampling zgłosił średnio <strong>1,0</strong> pozorne zdarzenie ruchu na powtórzenie, a oba warianty DTW <strong>0,0</strong>. Ograniczone DTW trafiło <strong>4/4</strong> testowanych warunków czasowych wobec <strong>2/4</strong> dla każdej z dwóch pozostałych metod. Jednocześnie lokalny przedział różnicy uzyskał IoU <strong>0,267</strong>, poniżej wcześniej ustalonego progu <strong>0,30</strong>: lokalizacja zdarzenia nie przeszła kryterium.</p>
+<p>Model o <strong>9801 parametrach</strong> wytrenowano wyłącznie na pięciu abstrakcyjnych kanałach syntetycznych. Błąd fazy wybranego punktu dla trzech seedów wyniósł odpowiednio <strong>0,1317 s</strong>, <strong>0,1266 s</strong> i <strong>0,2875 s</strong>; trzeci seed pogorszył wynik wobec własnego stanu przed treningiem (<strong>0,2386 s</strong>). W kontrolach syntetycznych interwencja oparta na referencji dała większy spadek surowego wyniku niż kontrola losowa w <strong>11/12</strong> przypadków, lecz zmiana ścieżki dopasowania i nierówna gładkość edycji ograniczają interpretację. Na kompletnych wycinkach rzeczywistych uczony model obliczył ścieżkę <strong>19</strong> komórek, ale informacja zwrotna została zablokowana statusem <code>blocked_uncalibrated_real_domain</code>. Niekompletne nagranie prowadzi do wstrzymania oceny. Są to pomiary inżynierskie i syntetyczne, nie walidacja kliniczna.</p>
+<h2 id="wniosek-lub-wkład-pracy">Wniosek lub wkład pracy</h2>
+<p>Prototyp pokazuje, że można uruchomić audytowalny łańcuch od dwóch filmów przez pozy i wspólne dopasowanie faz do odrębnych obserwacji ruchu oraz czasu, zachowując odwołania do oryginalnych klatek i możliwość wstrzymania oceny. Wkładem jest połączenie kontraktów danych, maskowania braków, diagnostyki niejednoznacznego dopasowania, testów interwencyjnych i jawnej bramki dopuszczenia feedbacku. Wyniki ujawniają zarazem niespełnione kryterium lokalizacji oraz niestabilność jednego seeda. Bez niezależnych nagrań z prawami do badań, ocen ekspertów i testu nowych typów ćwiczeń nie można twierdzić, że system poprawnie ocenia technikę użytkownika.</p>
+<h2 id="uruchamialna-wizja-pipelineu">Uruchamialna wizja pipeline'u</h2>
+<p>Poniższe etapy mają istniejące wejścia, programy i artefakty wyjściowe. Wariant rzeczywistych nagrań wymaga lokalnie dostępnych filmów i wag estymatora zgodnie z <a href="observation-extraction.md">instrukcją obserwacji</a> oraz <a href="data-access-audit.md">audytem dostępu</a>. Wariant syntetyczny, użyty do dołączonej wizualizacji, nie wymaga żadnych klatek osób.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Etap</th>
+<th>Wejście → operacja → wynik</th>
+<th>Działający element repozytorium</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. Dane i prawa</td>
+<td>Dwa pliki RGB, metadane i zgody → audyt źródła, hashy oraz podziału → manifest</td>
+<td><code>phaselens data audit</code>, <code>configs/data/</code></td>
+</tr>
+<tr class="even">
+<td>2. Obserwacja</td>
+<td>Każdy film → dekodowanie, estymacja 2D, maski widoczności, znaczniki czasu → dwa katalogi pose-run</td>
+<td><code>phaselens extract</code>, <code>configs/observation.yaml</code></td>
+</tr>
+<tr class="odd">
+<td>3. Porównanie</td>
+<td>Dwie sekwencje pose-run → resampling/DTW/ograniczone DTW → wspólna ścieżka i niedopasowane fragmenty</td>
+<td><code>phaselens compare</code>, <code>configs/pairs/</code></td>
+</tr>
+<tr class="even">
+<td>4. Wyniki</td>
+<td>Ścieżka i obserwacje → osobne wyniki ruchu i czasu, status wystarczalności danych → pliki JSON/CSV</td>
+<td><code>movement-events.json</code>, <code>timing.json</code>, <code>frame-pairs.csv</code></td>
+</tr>
+<tr class="odd">
+<td>5. Wyjaśnienie</td>
+<td>Zweryfikowane artefakty i hashe → rekordy dowodów, kontrolowany tekst, wizualizacja → materiał do przeglądu</td>
+<td><code>phaselens render-evidence</code>, <a href="visualization/phaselens-demo.mp4">nagranie MP4</a></td>
+</tr>
+<tr class="even">
+<td>6. Badanie modelu</td>
+<td>Dane proceduralne → dwugłowicowy model → walidacja i interwencje, bez zwolnienia feedbacku na realnych danych</td>
+<td><code>phaselens train</code>, <code>phaselens explain-check</code></td>
+</tr>
+</tbody>
+</table>
+<p>Minimalne odtworzenie dostępnej części syntetycznej z katalogu głównego repozytorium:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> venv .venv</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pip install <span class="at">-e</span> <span class="st">&#39;.[dev,learning]&#39;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> phaselens evaluate <span class="at">--protocol</span> configs/evaluation/plan3-synthetic-only.json <span class="at">--methods</span> resample dtw constrained-dtw <span class="at">--out</span> .artifacts/phaselens/evaluation/abstract-demo</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> seed <span class="kw">in</span> 20261018 20261019 20261020<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="ex">.venv/bin/python</span> <span class="at">-m</span> phaselens train <span class="at">--config</span> configs/training/dual-head-synthetic.json <span class="at">--model-seed</span> <span class="st">&quot;</span><span class="va">$seed</span><span class="st">&quot;</span> <span class="at">--out</span> <span class="st">&quot;.artifacts/phaselens/learning/abstract-seed-</span><span class="va">$seed</span><span class="st">&quot;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> phaselens explain-check <span class="at">--model</span> .artifacts/phaselens/learning/abstract-seed-20261018 <span class="at">--config</span> configs/training/dual-head-synthetic.json <span class="at">--out</span> .artifacts/phaselens/learning/abstract-interventions</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> scripts/render_phaselens_video.py <span class="at">--model</span> .artifacts/phaselens/learning/abstract-seed-20261018 <span class="at">--interventions</span> .artifacts/phaselens/learning/abstract-interventions</span></code></pre></div>
+<p>Ostatnia komenda czyta trzy właśnie utworzone przebiegi modelu i podsumowanie interwencji. Reprodukcję eksperymentów opisuje <a href="evidence/P4-01-through-P4-11-engineering.md">raport P4</a>; do samego obejrzenia dołączonego MP4 nie trzeba uruchamiać kodu. Ścieżkę z dwoma rzeczywistymi filmami i kontrolą bramki P3 dokumentuje <a href="comparison-baselines.md">przewodnik porównywarki</a>. Część syntetyczna jest uruchamialna dziś; późniejsze zwolnienie porad dla pacjenta wymaga nowego zbioru, kalibracji, recenzji ekspertów oraz zamknięcia <a href="evidence/P4-12-learned-feedback-gate.md">bramki P4-12</a>.</p>
+<p>Krótki opis architektury na prezentację: warstwa danych pilnuje pochodzenia i praw; warstwa obserwacji zamienia każdą klatkę na pozycję 2D z informacją o brakach; moduł porównania znajduje jedną wspólną korespondencję faz; moduł wyników rozdziela różnicę ruchu od różnicy czasu; renderer pokazuje dowód w klatkach źródłowych, a bramka jakości wstrzymuje poradę, jeśli obserwacja lub kalibracja nie wystarczają. Nazwa ćwiczenia nie wybiera ręcznie zakodowanych progów kątowych.</p>
+<h2 id="nagranie-demonstracyjne">Nagranie demonstracyjne</h2>
+<p><a href="visualization/phaselens-demo.mp4">Odtwórz lub pobierz nagranie PhaseLens (MP4, 32 s)</a>. Film pokazuje pięć <strong>abstrakcyjnych kanałów syntetycznych</strong>, faktycznie obliczoną ścieżkę DTW i zapisane wyniki eksperymentów P3–P4. Nie przedstawia człowieka, anatomii, gotowej aplikacji pacjenckiej ani porad medycznych. <a href="visualization/phaselens-demo.provenance.json">Pochodzenie i hash nagrania</a> oraz <a href="../../scripts/render_phaselens_video.py">kod generujący</a> pozwalają sprawdzić jego źródła.</p>
+<p><video controls preload="metadata" width="960" style="max-width:100%;border-radius:16px" src="visualization/phaselens-demo.mp4">Twoja przeglądarka nie odtwarza MP4; użyj linku powyżej.</video></p>
+<p>Pełne metody, wyniki, źródła i ograniczenia zawiera <a href="thesis/latex/README.md">praca magisterska w LaTeX-u</a> oraz <a href="thesis/latex/phaselens-praca-magisterska.pdf">PDF</a>.</p>
+<h2 id="przykładowe-zastosowanie-produkcyjne">Przykładowe zastosowanie produkcyjne</h2>
+<p>Aplikacja do zdalnego przeglądu ćwiczeń pozwalałaby trenerowi lub fizjoterapeucie przypiąć film wzorcowy do zadania, a użytkownikowi przesłać własne pełne powtórzenie. Po zakończeniu analizy aplikacja pokazywałaby dwa zsynchronizowane fragmenty, obserwowaną różnicę ruchu lub czasu i klatki stanowiące dowód. Specjalista mógłby zatwierdzić lub odrzucić komentarz, uwzględniając cel ćwiczenia i stan osoby. Gdy punkty są zasłonięte, powtórzenie niepełne albo model nie przeszedł kalibracji, interfejs wskazywałby brak podstaw do oceny. Taka aplikacja jest kierunkiem wdrożeniowym, a nie funkcją udostępnioną obecnie pacjentom.</p>
+</main><footer>PhaseLens · stan 18 października 2026 · dokumentacja badawcza</footer></body></html>

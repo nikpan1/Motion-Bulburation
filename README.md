@@ -7,6 +7,8 @@ Wybrany kierunek: **koncepcja 06 — PhaseLens**, zatwierdzona 18.10.2026. Nazwa
 ## Zacznij tutaj
 
 - [PhaseLens — zakres i następny etap](docs/phaselens/README.md).
+- [Abstrakt rozwiązania i pipeline](docs/phaselens/abstrakt-rozwiazania.md) ([HTML](docs/phaselens/abstrakt-rozwiazania.html)) oraz [nagranie demonstracyjne](docs/phaselens/visualization/phaselens-demo.mp4).
+- [Praca magisterska w LaTeX-u i PDF](docs/phaselens/thesis/latex/README.md).
 - [Pięć planów rozwoju PoC i pracy magisterskiej — po angielsku](.ai/Development%20Plans/README.md).
 - [Pełny raport PhaseLens — Markdown](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.md) i [HTML](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.html).
 - [Wszystkie 10 koncepcji i oba przewodniki](docs/README.md) oraz [lokalny indeks HTML](docs/index.html).
@@ -81,6 +83,6 @@ Manifest danych i audyt podziału są rozwijane w [planie fundamentów](.ai/Deve
 python docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/demo/demo.py --out .artifacts/phaselens-demo
 ```
 
-Demonstrator pokazuje dopasowanie DTW i lokalną różnicę na sygnałach syntetycznych. [Ekstraktor pozy z RGB](docs/phaselens/observation-extraction.md) jest już połączony z osobną [porównywarką Planu 3](docs/phaselens/comparison-baselines.md), ale encoder ruchu nie został jeszcze wytrenowany. Szczegóły wcześniejszego demonstratora i zapisane wyniki znajdują się w [jego instrukcji](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/demo/README.md).
+Demonstrator pokazuje dopasowanie DTW i lokalną różnicę na sygnałach syntetycznych. [Ekstraktor pozy z RGB](docs/phaselens/observation-extraction.md) jest już połączony z osobną [porównywarką Planu 3](docs/phaselens/comparison-baselines.md). Model dwugłowicowy wytrenowano na danych syntetycznych, ale jego feedback na realnych nagraniach pozostaje zablokowany do czasu kalibracji i oceny ekspertów. Szczegóły wcześniejszego demonstratora i zapisane wyniki znajdują się w [jego instrukcji](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/demo/README.md).
 
 Warunki dostępu do zewnętrznych danych i modeli opisano w raportach. Repozytorium nie zawiera chronionych zbiorów, nagrań uczestników ani checkpointów z zewnętrznych projektów.
