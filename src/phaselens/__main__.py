@@ -26,6 +26,17 @@ def build_parser() -> argparse.ArgumentParser:
     extract.add_argument("--out", required=True)
     extract.add_argument("--start", type=float, default=0.0, help="source-time crop start in seconds")
     extract.add_argument("--end", type=float, default=None, help="source-time crop end in seconds")
+    compare = commands.add_parser("compare", help="Compare verified pose run bundles offline")
+    compare.add_argument("--pair", required=True, help="versioned pair and completion-review configuration")
+    compare.add_argument("--config", default="configs/comparison-baselines.json")
+    compare.add_argument("--method", required=True, choices=("resample", "dtw", "constrained-dtw"))
+    compare.add_argument("--out", required=True)
+    evaluate = commands.add_parser("evaluate", help="Run the synthetic development baseline matrix")
+    evaluate.add_argument("--protocol", default="configs/evaluation/plan3-development.json")
+    evaluate.add_argument("--config", default="configs/comparison-baselines.json")
+    evaluate.add_argument("--methods", nargs="+", choices=("resample", "dtw", "constrained-dtw"),
+                          default=("resample", "dtw", "constrained-dtw"))
+    evaluate.add_argument("--out", required=True)
     return parser
 
 
@@ -51,6 +62,18 @@ def main(argv: Sequence[str] | None = None) -> int:
                                       start_s=args.start, end_s=args.end)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0 if result["status"] == "ok" else 1
+    if args.command == "compare":
+        from phaselens.comparison_cli import compare_to_directory
+
+        result = compare_to_directory(args.pair, args.config, args.method, args.out)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0 if result["status"] == "ok" else 1
+    if args.command == "evaluate":
+        from phaselens.baseline_evaluation import evaluate_development
+
+        result = evaluate_development(args.protocol, args.config, tuple(args.methods), args.out)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0
     parser.error("Unknown command")
     return 2
 

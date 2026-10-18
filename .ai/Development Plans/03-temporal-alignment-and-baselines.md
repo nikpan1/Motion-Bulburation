@@ -1,6 +1,6 @@
 # Plan 3 — Temporal Correspondence and Comparison Baselines
 
-**Status:** Not started.  
+**Status:** In progress.  
 **Depends on:** P2-12 and the frozen evaluation definitions from Plan 1.  
 **Unlocks:** [Plan 4](04-learning-and-explainable-feedback.md).  
 **Indicative effort:** Four active weeks.

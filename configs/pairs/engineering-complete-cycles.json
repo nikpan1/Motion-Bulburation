@@ -1,0 +1,15 @@
+{
+  "schema_version": "phaselens.compare-pair.v1",
+  "pair_id": "rohan_same_recording_complete_cycles_engineering",
+  "task_id": "bodyweight_squat_side_view_engineering",
+  "data_role": "engineering_smoke_only",
+  "reference_run": ".artifacts/phaselens/runs/p2-complete-reference-cycle-1",
+  "execution_run": ".artifacts/phaselens/runs/p2-complete-reference-cycle-2",
+  "reference_asset_alias": "rohan_correct_cycle_1_clip_asset",
+  "execution_asset_alias": "rohan_correct_cycle_2_clip_asset",
+  "reference_interval_s": [0.0, 5.5],
+  "execution_interval_s": [6.0, 11.5],
+  "completion_review": "complete",
+  "completion_basis": "P2-10 visual review; two complete cycles from one source recording, not independent subjects or expert labels",
+  "source_group_id": "rohan_bodyweight_squat_results_conservative_group"
+}

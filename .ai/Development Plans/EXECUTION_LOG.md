@@ -573,3 +573,21 @@ Acceptance criteria: All earlier gate checks still hold with a clean reproducibl
 Limitations / blockers: Research data and complete independent execution still pending.  
 Checkpoint action: P2-12 remains checked.  
 Next action: Handoff to Plan 3; do not treat this as expert-labeled comparison data.
+
+## 2026-10-18 — Plan 3 entry and data boundary
+
+Checkpoint ID: P3-01  
+State: in_progress  
+Execution date/time: 2026-10-18T19:45:00Z  
+Executor: root AI agent  
+Code revision: `9177e839545b6eec5b656494a4a70c44113908ed` clean entry baseline  
+Input/configuration IDs: P2-12 real 103/60-frame bundles; two complete 17-frame crops from the same source; P1 synthetic fixtures seed 20261018
+
+Work performed: Inspected Plan 3, P1 contracts/fixtures/evaluation protocol and P2 gate before implementing features. The real execution lacks a completed repetition; the complete crop pair shares one recording. Comparison must distinguish an engineering abstention from a complete independent test.  
+Verification actually executed: `git status --short --branch` (clean `master`); read Plan 3, P2-12, contracts and fixture generator; inspected local run directories.  
+Observed result: Two compatible real pose sequences and two complete reference crops exist; no authorized independent completed reference/execution pair or expert labels exist.  
+Evidence: `docs/phaselens/evidence/P2-12-observation-gate.md`, local ignored P2 bundles and this entry.  
+Acceptance criteria: P3-01 not yet met.  
+Limitations / blockers: Numeric research validity and final P3 gate may require new authorized complete execution/validation data.  
+Checkpoint action: Left P3-01 unchecked while implementing.  
+Next action: Implement generic masked features and timestamp-aware derivatives.

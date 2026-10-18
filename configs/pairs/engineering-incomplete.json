@@ -1,0 +1,15 @@
+{
+  "schema_version": "phaselens.compare-pair.v1",
+  "pair_id": "rohan_reference_incomplete_execution_engineering",
+  "task_id": "bodyweight_squat_side_view_engineering",
+  "data_role": "engineering_smoke_only",
+  "reference_run": ".artifacts/phaselens/runs/p2-reference-gate",
+  "execution_run": ".artifacts/phaselens/runs/p2-execution-gate",
+  "reference_asset_alias": "video-6462bf4e22f81a48",
+  "execution_asset_alias": "video-8888f825ddd06254",
+  "reference_interval_s": [0.0, 34.066667],
+  "execution_interval_s": [0.0, 19.8],
+  "completion_review": "incomplete",
+  "completion_basis": "P2-10 visual review: execution stays bent and never returns upright",
+  "source_group_id": "rohan_bodyweight_squat_results_conservative_group"
+}

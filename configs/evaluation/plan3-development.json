@@ -1,0 +1,25 @@
+{
+  "schema_version": "phaselens.plan3-development.v1",
+  "data_role": "synthetic_development_and_internal_real_smoke_only",
+  "synthetic_fixture_samples": 61,
+  "synthetic_validation_seeds": [20261019, 20261020, 20261021],
+  "synthetic_development_seed": 20261018,
+  "synthetic_cases": [
+    "global_speed",
+    "start_offset",
+    "local_deviation",
+    "shortened_hold",
+    "omitted_phase",
+    "reordered_movements",
+    "occlusion",
+    "repeated_ambiguous_pose"
+  ],
+  "threshold_candidates": [0.03, 0.04, 0.05, 0.06, 0.08, 0.10, 0.12],
+  "minimum_local_movement_recall": 0.80,
+  "tempo_only_cases": ["global_speed", "start_offset"],
+  "local_movement_cases": ["local_deviation"],
+  "real_complete_pair": "configs/pairs/engineering-complete-cycles.json",
+  "real_incomplete_pair": "configs/pairs/engineering-incomplete.json",
+  "research_test_eligible": false,
+  "note": "Synthetic oracle is for software baselines and threshold development only. Real pair has no expert labels; incomplete execution must abstain."
+}
