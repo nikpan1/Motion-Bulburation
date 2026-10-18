@@ -1,0 +1,26 @@
+\chapter{Dowody źródłowe i testy wyjaśnienia}
+\label{ch:evidence}
+
+\section{Co może stwierdzić renderer}
+
+Wersja wyjaśnienia rozpoczyna się od rekordu, nie od swobodnego generowania zdania. Rekord zawiera identyfikator pary i obserwacji, rodzaj ruch/czas, region, przedziały w obu filmach, numery oryginalnych klatek, wielkość i jednostkę, liczbę wspierających dopasowań, pokrycie punktów, źródło danych oraz status istotności. Jeżeli przedział obejmuje tylko jedną nieprzypisaną klatkę, jego czas trwania jest nieokreślony: różnica czasu między pierwszą a ostatnią klatką byłaby równa zeru, ale nie oznacza zerowego czasu zdarzenia. Renderer mówi wtedy o jednej niedopasowanej klatce i wprost stwierdza brak podstaw do oszacowania czasu.
+
+Szablon tekstowy opisuje wyłącznie pola, które przeszły walidację. Dla lokalnego zdarzenia może powiedzieć, że w określonym regionie i przedziale wykryto różnicę położenia o zadanej wielkości; dla czasu podaje zmierzony odstęp lub informację o braku pary. Zawsze dodaje, że znaczenie dla ćwiczenia nie zostało ocenione. Nie może dopisać diagnozy, kierunku korekty ani zadanego kąta tylko dlatego, że referencja ma inne współrzędne. Użycie modelu językowego do redakcji takiego zdania byłoby możliwe później, ale wymagałoby dodatkowej kontroli zgodności każdej treści z rekordem; obecny prototyp go nie wymaga.
+
+Renderer czyta podpisane hashami wyniki \emph{klasycznej} porównywarki P3. Sprawdza obecność wymaganych plików, ich hashe, kontrakty pary, korespondencji i zdarzeń oraz rzeczywiste komórki reszt wspierające zdanie. W teście po modyfikacji pliku \code{timing.json} bez aktualizacji hasha żadne nowe zdanie nie powstaje. Po usunięciu zdarzenia i ponownym podpisaniu lokalnego pakietu jego zdanie znika; w statusie niewystarczającej obserwacji lista zdań jest pusta. Nie ma obecnie połączenia tego renderera z realnie zwalidowanymi zdarzeniami modelu uczonego. To precyzyjna granica stopnia wdrożenia.
+
+\section{Definicja interwencji}
+
+W teście syntetycznym generator wskazuje kanał $j$ i fragment czasu $I$, na którym sam wprowadził zmianę lokalną. Interwencja referencyjna zastępuje wartości wykonania na $(j,I)$ interpolowanym ruchem referencji o tej samej fazie. Nie jest to zalecenie dla człowieka: kanały są abstrakcyjne, a wstawiona trajektoria nie musi być fizycznie możliwa. Kontrola losowa modyfikuje ten sam kanał i ten sam fragment o takiej samej wielkości kroku, lecz w losowym kierunku. Dodatkowa kontrola zmienia inny kanał, a wejście niezmienione wykrywa błąd samej procedury pomiaru.
+
+Niech $s(x;A,j,I)$ oznacza średni surowy logit ruchu w wyróżnionym regionie i czasie, gdzie $A$ jest ścieżką korespondencji. Dla wejścia $x$, edycji $x'$ i pierwotnej ścieżki $A(x)$ efekt przy stałej ścieżce to
+\begin{equation}
+\Delta_{\mathrm{fixed}}=s(x;A(x),j,I)-s(x';A(x),j,I).
+\end{equation}
+Efekt po pełnym ponownym dopasowaniu używa w drugim członie $A(x')$. Oba wyniki są potrzebne: model może poprawić pozornie lokalną ocenę jedynie dlatego, że po edycji przeniósł ścieżkę na inne klatki. Nakładanie ścieżek mierzy się indeksem Jaccarda par klatek. Zapisuje się również zmianę skoku trajektorii na brzegu edytowanego fragmentu oraz przycięcie współrzędnych do dopuszczalnego zakresu.
+
+\section{Kontrole wierności i ich ograniczenia}
+
+Procedura obejmuje zmianę referencji na źródło innej pary, wskazanie niewłaściwego przedziału i losową inicjalizację parametrów modelu. Jeśli informacyjność wyróżnionego fragmentu przetrwa całkowite zniszczenie wyuczonego zachowania sieci, może wynikać z samej konstrukcji interwencji, a nie z nauczenia. Jeśli efekt znika tylko przy stałej ścieżce, wyjaśnienie może dotyczyć mechanizmu dopasowania, a nie porównywanej kończyny. Analiza brakującego rekordu jest analogiczną kontrolą dla warstwy tekstowej: bez dowodu nie ma zdania.
+
+Wynik 11/12 wygranych interwencji referencyjnej nad kontrolą nie jest samodzielnym testem istotności ani wierności. Losowe parametry dały maleńki dodatni efekt, lecz także 12/12 wygranych względem tej samej kontroli. Kontrola losowa wprowadzała ponadto większe skoki na granicach fragmentu, więc nie stanowi idealnie dopasowanego fizycznie kontrfaktu. Średni Jaccard ścieżek po edycji wyniósł około 0,594, co wskazuje na znaczne przesunięcie dopasowania. Niezależna ocena specjalisty i realistyczne modyfikacje rzeczywistej pozy pozostają konieczne przed użyciem słowa \enquote{wierne} w sensie praktycznej porady.

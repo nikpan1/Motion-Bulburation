@@ -1,0 +1,50 @@
+\chapter{Architektura i kontrakty systemu}
+\label{ch:architecture}
+
+\section{Przepływ danych}
+
+\system{} jest prototypem lokalnego przetwarzania wsadowego. Jego wejściem są dwa pliki RGB z jawnie wybranymi przedziałami powtórzeń oraz konfiguracja mówiąca, który klip jest referencją. Pierwsza warstwa weryfikuje bajty, odczytuje znaczniki PTS i dekoduje klatki. Druga przewiduje punkty szkieletu z maskami widoczności i zapisuje obserwacje w kanonicznym kontrakcie. Trzecia buduje cechy geometryczne, wybiera wspólną korespondencję i liczy różnice. Czwarta może renderować komunikat tylko wtedy, gdy istnieje kompletny, sprawdzony rekord dowodowy. Osobny tor treningowy używa wyłącznie dozwolonych par i zapisuje kartę modelu. \Cref{fig:pipeline} przedstawia zależności; odgałęzienie uczone nie zastępuje kontroli klasycznych.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 6mm,
+  box/.style={draw=phaseblue!65,rounded corners=2pt,fill=phaseblue!5,align=center,text width=2.65cm,minimum height=1.0cm,font=\small},
+  result/.style={draw=phaseviolet!70,rounded corners=2pt,fill=phaseviolet!6,align=center,text width=2.65cm,minimum height=1.0cm,font=\small},
+  arrow/.style={-Latex,thick,draw=phaseblue!75}
+]
+\node[box] (video) {Dwa filmy RGB\\i przedziały źródłowe};
+\node[box,right=of video] (decode) {Dekoder wideo\\PTS, indeksy klatek};
+\node[box,right=of decode] (pose) {YOLO11n-pose\\17 punktów i maski};
+\node[box,below=of pose] (features) {Cechy szkieletu\\i jakość obserwacji};
+\node[box,left=of features] (align) {Resampling / DTW\\lub faza uczona};
+\node[result,left=of align] (evidence) {Ruch, czas, status\\rekord dowodowy};
+\node[result,below=of evidence] (render) {Szablon opisu\\albo wstrzymanie};
+\draw[arrow] (video)--(decode);
+\draw[arrow] (decode)--(pose);
+\draw[arrow] (pose)--(features);
+\draw[arrow] (features)--(align);
+\draw[arrow] (align)--(evidence);
+\draw[arrow] (evidence)--(render);
+\end{tikzpicture}
+\caption{Uruchamialny pipeline. Model uczony jest alternatywnym źródłem cech fazy; jego wynik z obecnych wag syntetycznych nie przechodzi do komunikatu dla pacjenta.}
+\label{fig:pipeline}
+\end{figure}
+
+Warstwy nie przekazują sobie jedynie tablic liczb. Każdy obiekt zawiera identyfikator zadania i aktywa, jednostki współrzędnych, oś czasu, status oraz pochodzenie. Dzięki temu operacja porównania może odrzucić mieszanie pikseli z ułamkami obrazu lub wejścia pochodzące z innych filmów niż te przypięte w konfiguracji. Projekcja czasu i indeksu próbki w klipie na \emph{rzeczywisty} numer klatki wideo zostaje zachowana po próbkowaniu. Wcześniejszy błąd, w którym eksportowane indeksy oznaczały próbki pozy zamiast klatek źródłowych, został wykryty podczas sprawdzania bramki i naprawiony; późniejsze testy używają rzadkiego próbkowania $0,10,20$ dla próbek $0,1,2$.
+
+\section{Kontrakty i statusy}
+
+\code{VideoAsset} opisuje pochodzenie i dozwolone zastosowanie filmu. \code{PoseSequence} definiuje kolejność stawów, reprezentację 2D lub 3D, układ współrzędnych, oryginalne czasy oraz brakujące punkty jako \code{null}. \code{PairSpec} wiąże dwa przedziały i rolę referencji z wykonaniem. \code{AlignmentResult} zawiera czasy korespondencji, metodę i status. \code{DifferenceEvent} oznacza region, przedział, rodzaj obserwacji i nieustaloną istotność. \code{RunManifest} wiąże kod, konfigurację, zależności, identyfikatory wejścia i skróty SHA-256. Aneks \ref{app:contracts} zbiera najważniejsze niezmienniki.
+
+Status \code{ok} mówi, że obliczenie spełniło warunki kontraktu, a nie że ruch człowieka był poprawny. \code{insufficient_observation} oznacza brak pełnego powtórzenia, za dużo brakujących punktów lub nadmierną liczbę odrzuconych korespondencji. \code{ambiguous_alignment} rezerwuje wynik niejednoznaczny, \code{unsupported_input} dotyczy niezgodnego materiału, a \code{technical_failure} awarii procesu. Porównanie niepełnego powtórzenia zapisuje diagnostykę i pustą listę zdarzeń; kod wyjścia CLI jest niezerowy, aby automatyzacja nie pomyliła go z gotowym wynikiem.
+
+\section{Granice pochodzenia i bezpieczeństwo wyniku}
+
+Weryfikacja wejścia obejmuje przypięty hash wideo, hash artefaktów obserwacji oraz zgodność przedziału i osi czasu. Odtwarzalny przebieg zapisuje również wersję kodu i informację, czy drzewo było zmodyfikowane. Wagi modelu mają własny hash, a przy ponownym wczytaniu sprawdza się hash pliku oraz konfiguracji treningowej. To chroni przed przypadkowym pomieszaniem przebiegów; samo hashowanie nie dowodzi pochodzenia licencji ani prawdziwości etykiet.
+
+Duże lub osobowe materiały trafiają do ignorowanego przez Git katalogu \code{.artifacts/}. Kod, schematy, konfiguracje i zwięzłe raporty bez klatek osób są wersjonowane. Mechanizm renderowania czyta tylko podpisane lokalnie pliki wyniku porównania i odrzuca brak pliku wymaganego do opisu. Należy odróżnić taką wewnętrzną kontrolę integralności od kryptograficznego podpisu niezależnej instytucji: plik \code{success.json} i dane znajdują się w tym samym środowisku. Wniosek o autentyczności cudzego badania wymagałby innego modelu zaufania.
+
+\section{Wariant produkcyjny jako oddzielny etap}
+
+Przykładowa przyszła aplikacja mogłaby umożliwiać terapeucie przypięcie demonstracji do planu ćwiczeń, użytkownikowi przesłanie pełnego powtórzenia, a terapeucie obejrzenie zsynchronizowanych fragmentów z widoczną przyczyną każdej obserwacji. Obecny kod nie jest taką aplikacją: ma interfejs poleceń i lokalne artefakty, nie zarządza kontami, zgodą, przeglądem specjalisty ani transmisją strumieniową. Logika statusów, źródłowych klatek i rozdzielonych kanałów wyniku jest jednak przygotowana tak, aby późniejszy interfejs nie zamieniał niewiedzy w sugestię błędu pacjenta.

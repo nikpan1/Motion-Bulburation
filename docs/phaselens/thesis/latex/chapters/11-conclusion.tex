@@ -1,0 +1,8 @@
+\chapter{Zakończenie}
+\label{ch:conclusion}
+
+W pracy zaprojektowano i uruchomiono \system{} jako powtarzalny system porównania referencji ćwiczenia z nagraniem wykonania. Tor przetwarza rzeczywiste pliki RGB do sekwencji 2D, zachowuje oryginalne czasy i indeksy klatek, wykrywa braki oraz oddziela dopasowanie faz od obserwacji ruchu i czasu. Wersja klasyczna zawiera trzy porównywalne metody, a wersja uczona dwugłowicowy model i kontrolowane interwencje syntetyczne. Rekord dowodowy umożliwia opis tylko tego, co znajduje wsparcie w sprawdzonych artefaktach.
+
+Na generatorze ograniczony DTW osiągnął 0,1047 s średniego błędu korespondencji wobec 0,2174 s liniowego przeskalowania i wykrył cztery z czterech oznaczonych zdarzeń czasowych. Nie zlokalizował jednak pojedynczej znanej zmiany ruchu w wymaganym przedziale: IoU 0,267 pozostał poniżej z góry przyjętego 0,30. Model uczony poprawił syntetyczny błąd fazy w dwóch próbach, a pogorszył w trzeciej. Interwencja referencyjna przewyższyła kontrolę w 11/12 przypadków, przy istotnych zmianach ścieżki i niedoskonałym dopasowaniu gładkości. Te wyniki wspierają dalsze badanie metody, ale nie potwierdzają jakości porad dla człowieka.
+
+Rzeczywisty materiał potwierdził działanie techniczne i prawidłową abstencję wobec niepełnego powtórzenia. Nie dostarczył niezależnego zbioru treningowego ani etykiet ekspertów. Dlatego pracy nie można zakończyć twierdzeniem o skuteczności klinicznej, transferze na nowe ćwiczenia lub gotowości aplikacji dla pacjentów. Najbardziej użytecznym wynikiem jest audytowalny punkt wyjścia: wskazuje, które elementy już działają, gdzie pomiar dał wynik negatywny i jakie konkretne dane są potrzebne, by sformułować mocniejszy wniosek.

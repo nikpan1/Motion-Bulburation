@@ -1,0 +1,110 @@
+% !TeX program = xelatex
+% PhaseLens thesis manuscript. Facts reflect the repository state of 2026-10-18.
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage[margin=2.45cm,left=2.9cm,right=2.35cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[Scale=0.87]
+\usepackage{polyglossia}
+\setdefaultlanguage{polish}
+\setotherlanguage{english}
+\usepackage{microtype}
+\usepackage{csquotes}
+\usepackage{setspace}
+\setstretch{1.06}
+\emergencystretch=3em
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage{graphicx,float}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{caption,subcaption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{enumitem}
+\setlist{itemsep=0.2em,topsep=0.35em}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[english,capitalise,noabbrev,nameinlink]{cleveref}
+% This TeX Live cleveref version has no Polish language option.
+\makeatletter\def\cref@language{english}\makeatother
+\crefname{chapter}{rozdział}{rozdziały}
+\Crefname{chapter}{Rozdział}{Rozdziały}
+\crefname{table}{tabela}{tabele}
+\Crefname{table}{Tabela}{Tabele}
+\crefname{figure}{rysunek}{rysunki}
+\Crefname{figure}{Rysunek}{Rysunki}
+\crefname{equation}{równanie}{równania}
+\hypersetup{pdftitle={Biomechanicznie i wyjaśnialnie wspomagana estymacja pozy człowieka — PhaseLens},pdfauthor={Autor do uzupełnienia},pdfsubject={Praca magisterska: porównanie ćwiczeń na podstawie wideo}}
+\definecolor{phaseblue}{HTML}{147D88}
+\definecolor{phaseorange}{HTML}{B45F45}
+\definecolor{phaseviolet}{HTML}{7659A7}
+\lstdefinestyle{phasecode}{basicstyle=\ttfamily\small,backgroundcolor=\color{blue!3},frame=single,rulecolor=\color{blue!18},breaklines=true,columns=fullflexible,showstringspaces=false}
+\lstset{style=phasecode}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small PhaseLens}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\system}{\textsf{\textbf{PhaseLens}}}
+\newcommand{\repo}{\texttt{ai-concept-masters}}
+\DeclareRobustCommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\placeholder}[1]{\textcolor{phaseorange}{[\,#1\,]}}
+\newcommand{\university}{\placeholder{nazwa uczelni}}
+\newcommand{\faculty}{\placeholder{wydział/kierunek}}
+\newcommand{\student}{\placeholder{imię i nazwisko autora}}
+\newcommand{\supervisor}{\placeholder{opiekun naukowy}}
+\newcommand{\thesistitle}{Biomechanicznie i wyjaśnialnie wspomagana estymacja pozy człowieka z wykorzystaniem wizji komputerowej}
+
+\begin{document}
+\begin{titlepage}
+\centering
+{\Large\university\par}
+\vspace{0.6cm}
+{\large\faculty\par}
+\vfill
+{\large Praca magisterska\par}
+\vspace{1.1cm}
+{\Huge\bfseries\thesistitle\par}
+\vspace{0.6cm}
+{\Large Studium projektu PhaseLens: porównanie nagrania wzorcowego i wykonania ćwiczenia\par}
+\vfill
+\begin{tabular}{rl}
+Autor: & \student\\[0.35cm]
+Promotor: & \supervisor
+\end{tabular}
+\vfill
+{\large 2026\par}
+\end{titlepage}
+\pagenumbering{roman}
+\chapter*{Streszczenie}
+\addcontentsline{toc}{chapter}{Streszczenie}
+\input{front/abstract-pl}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\begin{english}\input{front/abstract-en}\end{english}
+\tableofcontents
+\clearpage\pagenumbering{arabic}
+\include{chapters/01-introduction}
+\include{chapters/02-related-work}
+\include{chapters/03-methodology}
+\include{chapters/04-architecture}
+\include{chapters/05-pose-observation}
+\include{chapters/06-classical-comparison}
+\include{chapters/07-learned-model}
+\include{chapters/08-evidence}
+\include{chapters/09-results}
+\include{chapters/10-discussion}
+\include{chapters/11-conclusion}
+\appendix
+\include{appendices/reproducibility}
+\include{appendices/contracts}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

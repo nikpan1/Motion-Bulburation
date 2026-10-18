@@ -1,0 +1,55 @@
+\chapter{Korespondencja faz i klasyczne metody porównania}
+\label{ch:baselines}
+
+\section{Cechy i wspólny koszt lokalny}
+
+Po sprawdzeniu zgodności jednostek i nazw punktów każda para wybranych przedziałów zamienia się na cechy zależne od oryginalnego czasu. Obok pozycji $p_{ij}$ używa się kierunku widocznego segmentu $(a,b)$,
+\begin{equation}
+ d_{i,(a,b)}=\frac{p_{ib}-p_{ia}}{\|p_{ib}-p_{ia}\|_2},
+\end{equation}
+jeśli oba punkty są dostępne i mianownik jest dodatni. Prędkość punktu w środku sekwencji jest różnicą centralną
+\begin{equation}
+ v_{ij}=\frac{p_{i+1,j}-p_{i-1,j}}{t_{i+1}-t_{i-1}},
+\end{equation}
+a na brzegu stosuje się dostępne sąsiedztwo. Brak jednego z wymaganych punktów daje cechę niedostępną. Nie istnieje tu standardyzacja uczona z nazw ćwiczeń ani katalog indywidualnych progów zgięcia stawu.
+
+Dla klatki referencji $i$ i wykonania $k$ niech $J_{ik}$ oznacza zbiór wspólnie zaobserwowanych stawów, a $q_{ik}=|J_{ik}|/J$ ich ułamek względem całego schematu. Przy $q_{ik}<0{,}60$ koszt jest niedostępny. W pozostałych przypadkach zamrożony koszt inżynierski ma postać
+\begin{equation}
+\label{eq:local-cost}
+c(i,k)=
+\overline{\|p_i^R-p_k^E\|_2^2}
++0{,}015(1-q_{ik})
++0{,}002\,\overline{\|d_i^R-d_k^E\|_2^2}
++0{,}0005\,\overline{\|v_i^R-v_k^E\|_2^2}.
+\end{equation}
+Kreska oznacza średnią po komponentach dostępnych \emph{po obu} stronach. Jeśli żadna para kierunków lub prędkości nie jest dostępna, odpowiednia składowa nie wnosi wkładu; dodatnia kara pokrycia przeciwdziała pozornie małemu kosztowi po utracie wielu punktów. Współczynniki nie są interpretowane jako wagi kliniczne. Należy je uznać za zamrożone parametry demonstratora.
+
+\section{Trzy drogi do jednej ścieżki}
+
+Najprostszy baseline przypisuje klatce referencyjnej $t_i^R$ czas wykonania o tym samym względnym położeniu w przedziale:
+\begin{equation}
+u_i=t_0^E+
+\frac{t_i^R-t_0^R}{t_{\mathrm{last}}^R-t_0^R}
+(t_{\mathrm{last}}^E-t_0^E).
+\end{equation}
+Jeśli czas $u_i$ wypada między dwoma prawdziwymi klatkami, interpoluje się tylko wspólnie wspierane komponenty, o ile odstęp klatek nie przekracza 0,60 s. Eksport zawiera oba indeksy klatek wspierających interpolację. Przeskalowanie pokazuje globalną zmianę czasu, ale zakłada liniowy postęp faz i z tego powodu bywa mylone przez opóźniony start lub nierówne tempo.
+
+Zwykły DTW minimalizuje sumę kosztów po monotonicznej ścieżce z dozwolonym krokiem ukośnym, pionowym lub poziomym. Dla komórki $(i,k)$ rekurencja jest
+\begin{equation}
+D(i,k)=c(i,k)+\min\{D(i-1,k-1),D(i-1,k),D(i,k-1)\}.
+\end{equation}
+Przy remisie implementacja wybiera po kolei przekątną, krok w górę i krok w lewo. Pełna macierz oraz wszystkie pary klatek są zapisywane, także gdy jedna klatka referencji odpowiada kilku klatkom wykonania. Niedostępna komórka otrzymuje wysoką karę diagnostyczną zamiast zerowej odległości. Zwykły DTW wymusza jednak przejście od początku do końca obu sekwencji; może więc rozciągnąć niewłaściwą fazę nad brakującym fragmentem.
+
+Wersja z ograniczeniami dodaje przejścia \emph{dopasuj}, \emph{pomiń klatkę referencji} i \emph{pomiń klatkę wykonania}. Dopasowanie wymaga pokrycia 0,60 i różnicy znormalizowanych faz co najwyżej 0,25. Każde pominięcie kosztuje 0,003. Indeksy niedopasowane są osobnym wynikiem; ponad 25\% braków po którejkolwiek stronie oznacza \code{insufficient_observation}. Ścieżka dla wszystkich regionów jest wspólna. Pozwalanie lewej i prawej kończynie na osobne zginanie osi czasu ukrywałoby rozbieżność ich koordynacji.
+
+\section{Reszty przestrzenne, czas i niejednoznaczność}
+
+Po ustaleniu ścieżki liczy się średnią odległość euklidesową punktów każdego regionu dla wspieranych komórek. Mapa reszt zachowuje wartość, maskę, liczbę punktów i czas. Jawny detector rozwojowy wymaga co najmniej dwóch sąsiadujących próbek referencji ze średnią resztą regionu co najmniej 0,12. Jest to próg wybrany na syntetycznej walidacji, nie na ocenach ludzi. Emitowane zdarzenie nie zawiera automatycznie instrukcji korekty.
+
+Kanał czasu bierze oryginalne PTS, a nie liczbę kroków ścieżki. Raportuje długość obserwowanego powtórzenia, stosunek czasów, kwartyli fazy, diagnostykę zatrzymań i jawne przedziały bez dopasowania. Odwzorowanie średniego czasu wykonania dla danej klatki referencji jest tylko agregacją ścieżki do podsumowania; pełne pary pozostają w danych. Kroki DTW nie są prędkością fizyczną człowieka, a próg małej prędkości punktów dla zatrzymania nie jest oceną, czy czas ćwiczenia był prawidłowy.
+
+Powtarzalna poza tworzy kilka ścieżek o zbliżonym koszcie. Diagnostyka zaburza lokalne koszty i zapisuje alternatywne mapowania czasu oraz ich rozpiętość. Mała rozpiętość alternatyw nie oznacza automatycznie małego błędu względem ręcznej etykiety; mierzy jedynie stabilność na przyjęte zaburzenie. Właśnie dlatego protokół oddziela błąd korespondencji od niejednoznaczności algorytmicznej i od jakości końcowego zdarzenia.
+
+\section{Znaczenie ograniczeń dla wyniku}
+
+Przypadek pominiętej fazy w generatorze pozostawił w ograniczonej wersji po cztery próbki bez dopasowania po każdej stronie. Zmiana kolejności dała 16 niedopasowanych próbek po każdej stronie i wstrzymanie wyniku. Usunięcie praktycznie całej kary za pominięcie nie jest neutralnym wyborem: zbyt wysoki koszt pominięcia wymusił na niewłaściwym porządku sześć zdarzeń ruchu zamiast abstencji. Z kolei usunięcie wymogu pokrycia pozwoliło pojedynczemu wspólnemu punktowi spośród czterech nadać całej parze koszt zerowy. Te testy są argumentem za kontrolą braków, nie dowodem, że przyjęte stałe są optymalne dla wszystkich ćwiczeń.

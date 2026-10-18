@@ -1,0 +1,45 @@
+\chapter{Tło naukowe i prace pokrewne}
+\label{ch:related}
+
+\section{Od obrazu do obserwacji ruchu}
+
+Estymator pozy przewiduje punkty charakterystyczne ciała na obrazie. Przyjęty w prototypie układ 17 punktów odpowiada porządkowi COCO \citep{coco2014}; bieżący backend korzysta z YOLO11n-pose przez bibliotekę Ultralytics \citep{ultralytics2026}. Jest to metoda wykrywania \emph{punktów obrazowych}. Obliczone współrzędne nie są automatycznie współrzędnymi środka stawu w układzie fizycznym, a odległość w znormalizowanym obrazie nie jest odległością w metrach. Jedna kamera nie usuwa niejednoznaczności głębi i perspektywy. Błąd obserwacji może mieć tę samą postać liczbową co faktyczna różnica wykonania.
+
+Ta niejednoznaczność wpływa na projekt algorytmu. Brak punktu nie może oznaczać położenia $(0,0)$; musi pozostać brakiem z oznaczeniem przyczyny i zasięgu czasowego. Kontrola prędkości punktu lub zmienności długości rzutu segmentu może wykryć podejrzany skok, ale nie potwierdza fizycznej wiarygodności całego ruchu. Szczególnie w ujęciu bocznym bliższa i dalsza kończyna mogą nakładać się na siebie. W praktyce ograniczenie pewności twierdzenia jest równie ważne jak zmniejszenie błędu średniego.
+
+\section{Ocena ćwiczeń i informacja zwrotna}
+
+AIFit porównuje ruchy treningowe i generuje lokalne, zrozumiałe dla człowieka komentarze, korzystając z reprezentacji 3D i wzorców wyprowadzonych z demonstracji trenerów \citep{aifit2021}. Jest istotnym poprzednikiem problemu; samo połączenie estymacji pozy z komentarzem nie stanowi nowości PhaseLens. Projekt Fit3D udostępnia narzędzia do pracy z danymi, ale publiczna dostępność takich narzędzi nie oznacza udostępnienia pełnego algorytmu AIFit ani praw do wszystkich mediów. Warunki Fit3D ograniczają użycie komercyjne i wymagają oddzielnego sprawdzenia przed treningiem \citep{fit3dterms}.
+
+MV-EQA jest bliższym odpowiednikiem scenariusza instruktor--ćwiczący. Dostępny opis mówi o mapowaniu szkieletu i widoku, wielocechowym DTW oraz komentarzach do ruchu \citep{mveqa2026}. Pełny tekst i kod nie były w projekcie zweryfikowane, dlatego nie podaje się rzekomej reprodukcji tej metody ani liczbowego porównania z jej artykułem. W szczególności dopasowanie wielu widoków oraz transfer na nowe akcje nie mogą być deklarowane jako własny, sprawdzony wynik, gdy PhaseLens stosuje obecnie niekalibrowany obraz 2D z jednej perspektywy.
+
+KIMORE pokazuje możliwość powiązania ruchu z ocenami rehabilitacyjnymi, lecz globalne oceny kliniczne i obraz RGB-D nie zastępują pary: \emph{referencja, wykonanie, lokalne zdarzenie, ocena istotności} \citep{kimore2019}. FitAQA zawiera nowsze zadania jakości i ugruntowania czasowego, jednak jego format pytań i odpowiedzi nie jest bezpośrednio miarą zgodności przedziałów ruchu. Metadane i prawa do filmów wymagają osobnego audytu przed wykorzystaniem go jako zbioru PhaseLens \citep{fitaqa2026}. Przegląd ten uzasadnia protokół wspólnego wejścia, wspólnych etykiet i porównywalnego budżetu obserwacji zamiast zestawiania liczb z innych publikacji.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Miejsce PhaseLens względem wybranych kierunków. Brak pomiaru oznacza, że nie uruchomiono danej cudzej metody w repozytorium.}
+\label{tab:related}
+\begin{tabularx}{\textwidth}{@{}p{2.4cm}X X@{}}
+\toprule
+Kierunek & Zweryfikowana rola & Różnica warunków względem prototypu \\
+\midrule
+AIFit \citep{aifit2021} & Sprzężenie zwrotne dla ćwiczeń z lokalizacją; poprzednik zadania. & Standard trenera i dane 3D; brak pomiaru wspólnego wejścia.\\
+MV-EQA \citep{mveqa2026} & Mapowanie widoku/szkieletu, MF-DTW i komentarz; bliski konkurent. & Pełna implementacja i podział danych niezweryfikowane; brak pomiaru.\\
+TCC, CARL \citep{tcc2019,carl2022} & Uczenie reprezentacji fazowej/klatkowej. & Nie są gotowymi systemami oceny istotności ćwiczenia; brak lokalnej reprodukcji.\\
+Soft-DTW \citep{softdtw2017} & Różniczkowalna funkcja kosztu sekwencji. & Komponent dopasowania, a nie wynik jakości wykonania.\\
+PhaseLens & Wspólna ścieżka faz, oddzielny ruch i czas, ślad klatek. & Sprawdzony inżyniersko i syntetycznie; bez walidacji eksperckiej.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Dopasowanie sekwencji i reprezentacje fazy}
+
+Klasyczne DTW szuka monotonicznej ścieżki o małym koszcie przez macierz odległości dwóch sekwencji. Jego tradycyjne zastosowania, w tym rozpoznawanie mowy, ilustrują korzyść z elastyczności względem lokalnej prędkości \citep{sakoe1978}. Dla ćwiczenia ta sama elastyczność może być wadą: długie zatrzymanie w jednej fazie może zostać skojarzone z krótkim zatrzymaniem w drugiej bez dużej kary geometrycznej. Ścieżka musi być więc pokazywana razem z czasem źródłowym, a pominięcia nie mogą znikać z raportu.
+
+TCC uczy zgodności momentów poprzez spójność cyklu przejść między filmami \citep{tcc2019}; autorzy ostrzegają również przed rozwiązaniami, które wykorzystują wskazówki o położeniu w sekwencji zamiast obrazu ruchu. CARL proponuje uczenie kontrastowe reprezentacji klatek w długich nagraniach \citep{carl2022}. Soft-DTW zastępuje minimum ścieżek miękkim minimum i może służyć jako funkcja straty \citep{softdtw2017}. PhaseLens nie reprodukuje tych architektur: używa mniejszego, jawnie opisanego kodera i nadzoru fazowego znanego z generatora. Stanowi to test mechaniki rozdzielenia fazy i ruchu, a nie dowód przewagi nad TCC lub CARL.
+
+\section{Wyjaśnienie a związek z modelem}
+
+Użytkownik może uznać podświetlony staw za przyczynę wyniku nawet wtedy, gdy wskazanie powstało z przypadkowej cechy. Badania nad mapami saliencyjnymi pokazują potrzebę testów wrażliwości na parametry i dane, a nie samej oceny wyglądu wizualizacji \citep{sanity2018}. Pojęcie wierności wyjaśnienia wymaga zdefiniowania relacji między komunikatem a faktycznym zachowaniem modelu \citep{jacovi2020}. Interwencje kontrfaktyczne mogą zbadać, czy zmiana wskazanego fragmentu zmienia wynik, lecz ich interpretacja zależy od realizmu edycji i dobranej kontroli \citep{wachter2018}.
+
+W tej pracy stosuje się dwa poziomy. Pierwszy to \emph{śledzalność}: każde zdanie opisowe ma region, czas, klatki, miarę i źródło danych. Drugi to \emph{test interwencyjny}: przy stałej i ponownie obliczonej korespondencji mierzy się reakcję modelu na edycję wyróżnionego fragmentu i na kontrolę losową o zbliżonym rozmiarze. Żaden z poziomów sam w sobie nie dowodzi istotności klinicznej. Ta wymaga instrukcji zadania, prawidłowego materiału i niezależnej oceny specjalisty.

@@ -1,0 +1,35 @@
+\chapter{Obserwacja wideo i poza człowieka}
+\label{ch:observation}
+
+\section{Czas źródłowy i próbkowanie}
+
+FFprobe odczytuje znaczniki prezentacji klatek PTS i metadane obrotu obrazu; FFmpeg dekoduje obraz RGB w orientacji wyświetlania. Wybrany przedział czasowy jest traktowany w sekundach oryginalnego źródła. Siatka pobierania ma 3 próbki na sekundę licząc od początku wycinka i wybiera pierwszą \emph{istniejącą} klatkę o czasie nie wcześniejszym niż punkt siatki. Nie tworzy klatki z fikcyjnym znacznikiem. Zapisana mapa wiąże numer próbki, rzeczywisty indeks klatki oraz PTS. Jest to ważne zarówno dla filmów ze zmienną częstotliwością, jak i dla późniejszego przeskoku z wykresu do materiału źródłowego.
+
+Niepoprawne, niemonotoniczne lub brakujące znaczniki czasu powodują odmowę przetwarzania. Taka decyzja zmniejsza liczbę przyjmowanych nagrań, ale zapobiega dzieleniu różnicy położeń przez przypadkowy odstęp czasowy. Prędkości obliczane dalej mają jednostkę ułamka wymiaru obrazu na sekundę; przy błędnym PTS ta jednostka nie byłaby wiarygodna.
+
+\section{Backend detekcji i polityka jednej osoby}
+
+Backend jest przypięty do YOLO11n-pose przez Ultralytics 8.4.182, modelu uruchamianego w pomiarach na CPU, z obrazem wejściowym 640 i progiem detekcji 0,25. Plik wag jest lokalny, nie trafia do repozytorium i jest sprawdzany względem hasha konfiguracji przed inferencją. Detektor może zwrócić więcej niż jedną osobę, ale PhaseLens nie ma modułu rozpoznawania tożsamości. Polityka przyjmuje jedną osobę, odrzuca ramki z wieloma kandydatami lub zbyt dużym przeskokiem środka ramki ograniczającej i przerywa po utracie detekcji połączonej z ponownym pojawieniem się. Dzięki temu późniejszy szkielet nie jest po cichu składany z dwóch osób.
+
+Wynik detektora przechodzi deterministyczny adapter do kolejności 17 punktów COCO. Dla punktu $j$ w klatce $i$ zapisuje się współrzędne
+\begin{equation}
+ p_{ij}=\left(\frac{x_{ij}}{W_i},\frac{y_{ij}}{H_i}\right), \qquad
+ m_{ij}\in\{0,1\},
+\end{equation}
+gdzie $W_i,H_i$ są wymiarami obrazu po uwzględnieniu obrotu, a $m_{ij}$ wskazuje obserwację. Niewidoczny lub odrzucony punkt ma wartość \code{null}, nie $(0,0)$. Surowy wynik i jego pewność detekcyjna pozostają w osobnym pliku. Pewność modelu nie jest skalibrowanym prawdopodobieństwem, że punkt leży w prawidłowym anatomicznie miejscu.
+
+\section{Współrzędne, maski i biomechaniczna ostrożność}
+
+Oś $x$ rośnie w prawo, a $y$ w dół od lewego górnego rogu. Dwie kończyny mają stabilne nazwy i przynależność do obszarów: tułów, lewa i prawa kończyna górna oraz dolna. Wirtualny środek bioder lub barków można wyliczyć do normalizacji, ale nie jest to nowy punkt zaobserwowany przez kamerę. Opcjonalny widok porównawczy odejmuje środek bioder i skaluje przez jedną medianę rzutowanej długości tułowia dla całego klipu. Transformacja i jej parametry są zapisane i odwracalne. Nie dopasowuje się osobnej rotacji w każdej klatce ani skali do największego wychylenia ćwiczenia, co mogłoby wyzerować interesującą różnicę.
+
+Takie przekształcenie nie usuwa skrótu perspektywicznego. Rzutowana długość uda może się zmienić, choć długość fizyczna pozostaje stała. Podobnie położenie stawu skokowego w 2D nie rozstrzyga, czy pięta utraciła kontakt z podłożem. W module jakości oblicza się zmienność rzutowanych odcinków i nagłe prędkości punktów jako \emph{diagnostykę}; nie są to ćwiczeniowe kryteria poprawności. Zmienność może wskazywać na błąd detekcji lub na zmianę perspektywy. Bez kalibracji kamery, dodatkowego widoku i oceny osoby nie można nadać jej jednoznacznej przyczyny.
+
+Krótkie braki mogą mieć osobny podgląd interpolowany, ale kanoniczna sekwencja pozostaje nietknięta. Interpolacja wymaga obserwacji z obu stron i przerwy nie dłuższej niż 0,25 s; przy próbkowaniu 3 Hz nawet pojedynczy pełny brak często przekracza tę granicę. Podgląd korekcji może przesunąć słabo pewny punkt najwyżej o 0,01 jednostki obrazu i jest domyślnie wyłączony. Ograniczenie wynika z zasady, że wygładzony sygnał nie stanowi nowego pomiaru.
+
+\section{Weryfikacja obserwacji i koszt}
+
+Dla dwóch pełnych filmów z audytu zapisano 103 i 60 próbek na osiach odpowiednio $0$--$34{,}0$ oraz $0$--$19{,}666667$ s. Dostępnych było 1567 z 1751 oraz 900 z 1020 potencjalnych punktów. Dwa pochodne wycinki pełnych cykli, użyte później do sprawdzenia porównania, mają po 17 próbek od $0$ do $5{,}366667$ s; w obu obserwowano 258 z 289 punktów, czyli 0,8927. Te liczby mówią o pokryciu detekcji, nie o dokładności położenia względem ręcznie oznaczonych stawów.
+
+Sekwencyjny zimny przebieg referencyjnego pełnego filmu trwał 12,075 s, a ciepły odczyt z cache 3,254 s. Dla drugiego pełnego filmu wcześniejszy zimny przebieg trwał 7,953 s. Pomiar obejmował uruchomienie CLI, odczyt danych, inferencję i zapis artefaktów; raportowane około 490 MiB szczytowej pamięci procesu nie jest kosztem wyłącznie sieci. Przebiegi równoległe trwały dłużej z powodu współdzielenia CPU. Żaden z tych wyników nie dowodzi działania w czasie rzeczywistym.
+
+Na koniec toru obserwacji oba realne pliki miały poprawne kontrakty, hashe, mapy klatek i status \code{ok}. Film z nazwą incorrect kończył się jednak w pozycji zgiętej; kontrola pełnego powtórzenia później prawidłowo nadała parze status \code{insufficient_observation}. Ta różnica między \enquote{udało się zobaczyć punkty} a \enquote{można ocenić całe ćwiczenie} jest podstawowym wymaganiem bezpieczeństwa interpretacji.

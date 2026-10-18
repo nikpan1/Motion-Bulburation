@@ -1,0 +1,46 @@
+\chapter{Dyskusja, zagrożenia trafności i zastosowanie}
+\label{ch:discussion}
+
+\section{Co wynika z eksperymentu, a co nie}
+
+Zaimplementowany tor rozwiązuje praktyczny problem śledzenia, skąd wziął się wynik porównania: wiadomo, które filmy, przedziały, klatki, punkty i wersje algorytmu zostały wykorzystane. Zwykły DTW w syntetycznym przypadku startowego przesunięcia wyeliminował pozorne regionalne różnice powstałe przy liniowym porównaniu czasu, a wersja ograniczona potrafiła pokazać niedopasowane fragmenty. Te obserwacje potwierdzają zasadność rozdzielenia fazy, czasu i braku materiału. Zarazem prototyp nie wykazał rzetelnej lokalizacji całego syntetycznego przedziału zmiany: IoU 0,267 przy wymaganym 0,30 jest wynikiem negatywnym.
+
+Druga grupa wniosków dotyczy uczenia. Syntetyczna sieć przeszła test gradientów, zapisu i ponownego odczytu wag, ale nie dała stabilnej poprawy dla trzech inicjalizacji. Dwie próby były lepsze od stanu nieuczonego, jedna gorsza. Próba wyjaśnienia wykazała związek między edytowanym fragmentem a logitem w większości syntetycznych par, lecz ujawniła jednocześnie kontrprzykład, silną zmianę korespondencji i zbyt łatwą, mniej gładką kontrolę. Nie można z tego wyprowadzić przewagi modelu nad baseline'ami w ocenie ćwiczeń ludzi ani uznać lokalizacji za wierną biologicznie.
+
+Trzecia grupa to obserwacja rzeczywista. Dwa pochodne pliki dały pełną, technicznie poprawną ścieżkę od obrazu do wyniku. Stanowią jednak jedną osobę i źródło. Film oznaczony przez autora upstream jako incorrect nie tworzy pełnego powtórzenia, więc jego abstencja jest pożądanym zachowaniem, a nie sprawdzeniem rozpoznania błędu formy. Bez etykiet eksperckich nie wiadomo, czy brak zdarzenia w drugim wycinku jest prawidłowy, ani czy dwa niedopasowane punkty ograniczonego DTW były istotne.
+
+\section{Zagrożenia trafności}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Najważniejsze zagrożenia trafności i zastosowane ograniczenie twierdzenia.}
+\label{tab:validity}
+\begin{tabularx}{\textwidth}{@{}p{2.8cm}X X@{}}
+\toprule
+Rodzaj zagrożenia & Konkretny mechanizm & Ograniczenie w tej pracy \\
+\midrule
+Konstruktu & Bliskość punktów 2D nie jest poprawnością ruchu ani korzyścią zdrowotną. & Oddzielono różnicę, istotność i rekomendację; ta ostatnia nie powstaje.\\
+Wewnętrznej & Generator modyfikuje sygnał według znanej formuły; kontrola może być mniej gładka. & Wyniki nazwano diagnostycznymi, zachowano kontrprzykład i skoki brzegowe.\\
+Zewnętrznej & Jedna osoba, kamera i ekranowy film z nakładkami. & Brak twierdzeń o przeniesieniu na nowych ludzi, zadania i widoki.\\
+Pomiaru & 3 Hz i model COCO mogą ominąć szybki ruch albo zasłonięty staw. & Przechowywane są braki, PTS, pokrycie i status wstrzymania.\\
+Statystycznej & 12 par dodatnich z jednego generatora nie jest 12 niezależnymi pacjentami. & Nie podaje się wartości $p$ ani przedziału ufności dla skuteczności klinicznej.\\
+Pochodzenia & Licencja kodu źródłowego nie określa praw do twarzy i filmów. & Media nie są wersjonowane ani używane do treningu.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Własności 2D ograniczają także interpretację \enquote{biomechaniczności}. Moduł kontroluje ogólną ciągłość punktów i spójność rzutowanych odcinków, lecz nie mierzy momentu siły, kontaktu stopy z podłożem, położenia kręgosłupa w 3D ani obciążeń tkankowych. Perspektywa boczna nie uzasadnia wniosku o ruchu w osi czołowej. Wymóg ćwiczeniowo niezależnej metody nie upoważnia do usunięcia z opisu kontekstu zadania: to ekspert musi podać, czy tempo, zakres i wariant mają znaczenie dla konkretnej osoby.
+
+\section{Warunki ukończenia badania}
+
+Pierwszy następny krok to pozyskanie nagrań z jednoznaczną zgodą na analizę i trening, z identyfikatorami osób, sesji, rodzin ćwiczeń oraz wariantów kamery. Potrzebne są co najmniej odrębne źródła dla treningu, walidacji i zamkniętego testu, zgodnie z audytem przecieku. Referencje i wykonania powinny przedstawiać pełne powtórzenia; trudne przypadki nie mogą być wykluczane dopiero po obejrzeniu wyniku systemu. Drugim krokiem są niezależne adnotacje faz, lokalnych różnic, czasu, widoczności i istotności dla instrukcji. Rozbieżności oceniających należy zachować, a nie zastępować jedną arbitralną etykietą.
+
+Następnie model fazy i ruchu powinien być trenowany albo adaptowany na dopuszczonym realnym materiale. Wymaga to testu niezmienniczości wobec tempa, wrażliwości na lokalną różnicę, obsługi zmiennej długości batchy oraz kontrolowanego porównania z jedną reprezentacją, resamplingiem i DTW. Na walidacji należy zamrozić próg zdarzeń, zakres abstencji, górny limit dwóch komunikatów i metody agregacji. Dopiero na zamkniętym teście można ocenić H1--H4, z osobnymi mianownikami dla nowych osób, nowych ćwiczeń i nowych warunków kamery. Jeśli pierwszy model nie przewyższy baseline'u, dokumentacja ma zachować ten wynik i nadać interfejsowi odpowiednio węższą rolę.
+
+Wyjaśnienie wymaga nowych interwencji z trajektorią o kontrolowanej gładkości i wiarygodności anatomicznej, kontroli o dopasowanej widoczności oraz ponownego wyrównania. Sam efekt logitu trzeba oddzielić od zmiany ścieżki. Specjalista powinien ocenić, czy podświetlony fragment pomaga poprawnie rozumieć wykonanie, a użytkownik czy nie interpretuje zdania opisowego jako diagnozy. Bez tych danych udostępnianie komunikatów pacjentowi byłoby nieuzasadnione.
+
+\section{Możliwa aplikacja i decyzja produktowa}
+
+Możliwe użycie produkcyjne ma postać narzędzia do asynchronicznego przeglądu ćwiczeń przez trenera lub fizjoterapeutę. Specjalista przesyła demonstrację i opis celu, pacjent nagrywa własne powtórzenie, a aplikacja pokazuje zsynchronizowane fazy, dostępność punktów i maksymalnie dwie obserwacje o znanym materiale źródłowym. Specjalista potwierdza lub odrzuca istotność obserwacji i dopiero jego decyzja trafia do użytkownika jako instrukcja. Przypadek z niepełnym ruchem lub słabym widokiem prosi o nowe nagranie zamiast wymyślać radę.
+
+W obecnej wersji wdrożenie takiego przepływu nie jest uprawnione. Brakuje realnej kalibracji, oceny eksperckiej, praw do treningu na dostępnych nagraniach, zarządzania zgodą i prywatnością oraz zmierzonej niezawodności w warunkach domowych. Tabela skuteczności syntetycznej i renderowany opis dwóch niedopasowanych klatek nie uzasadniają produktu terapeutycznego. Praktyczny wkład pracy polega na zdefiniowaniu granicy, przy której przyszły interfejs może odmówić udzielenia pozornie pewnej porady.

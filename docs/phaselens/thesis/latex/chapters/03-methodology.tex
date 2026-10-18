@@ -1,0 +1,44 @@
+\chapter{Pytania, materiał i plan pomiaru}
+\label{ch:methodology}
+
+\section{Jednostka analizy i hipotezy}
+
+Podstawową jednostką jest para filmów z jednym zakończonym powtórzeniem ćwiczenia: demonstracja $R$ i wykonanie $E$, z jawnie wybranymi przedziałami czasu źródłowego. Pozycja obu osób, układ widoku, opis zadania oraz zgoda na wykorzystanie stanowią metadane, ale nie są ukrytymi etykietami jakości. Referencja może zostać użyta podczas inferencji; jej etykiety faz lub ocen nie mogą przenikać do doboru progów testowych. Wersja badawcza protokołu zakłada osobne grupy osób i rodzin ćwiczeń, ponieważ wiele wycinków jednego nagrania nie jest wieloma niezależnymi obserwacjami.
+
+Hipoteza H1 przewiduje mniej fałszywych obserwacji ruchu wynikających tylko ze zmiany tempa przy zachowaniu czułości lokalnej. Docelowe kryterium opisane przed testem wymaga zmniejszenia średniej liczby takich fałszywych obserwacji o co najmniej 20\% względem liniowego przeskalowania czasu oraz utraty nie więcej niż 5 punktów procentowych czułości na lokalne zdarzenia. Gdy baseline ma zero fałszywych obserwacji, procentowej redukcji nie da się obliczyć; wymagany jest co najwyżej również wynik zerowy. H2 dotyczy wykrycia różnic czasu, H3 wierności wyróżnionego dowodu, a H4 przeniesienia na nowych ludzi i zadania przy jawnej obsłudze niepewności. Są to kryteria przyszłego badania, nie osiągnięte wyniki.
+
+\section{Trzy rodzaje materiału}
+
+W repozytorium współistnieją materiały o różnym statusie dowodowym. Pierwszy to generator kontrolowanych sygnałów. Wersja czterokanałowa służyła wczesnej demonstracji DTW, a zestaw ośmiu przypadków rozwojowych bada start z opóźnieniem, globalne tempo, lokalną zmianę, skrócenie zatrzymania, pominięcie fazy, zmianę kolejności, zasłonięcie i powtarzalną pozę. Nadzór jest tam dokładnie znany, lecz odpowiada regułom generatora, nie ocenie eksperta. Drugi rodzaj to dwa rzeczywiste filmy przykładowe z projektu analizy przysiadu. Audyt potwierdził ich dekodowalność i hashe; nazwy correct i incorrect są nazwami plików źródłowych, nie niezależną oceną jakości. Film incorrect nie zawiera pełnego powrotu do pozycji wyjściowej. Dwa wycinki pełnych cykli utworzone z filmu correct służą tylko do sprawdzenia całego toru technicznego i pozostają w jednej grupie pochodzenia. Trzeci, pożądany rodzaj — wiele niezależnych, uprawnionych nagrań z ocenami — w aktualnym stanie nie istnieje.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Materiał i dopuszczalny wniosek. Zero oznacza potwierdzony brak takiego materiału w zestawie, nie brak zdarzeń w filmie.}
+\label{tab:data}
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}p{3cm}X@{}}
+\toprule
+Materiał & Liczność & Dozwolona interpretacja \\
+\midrule
+Zestaw klasyczny & 8 przypadków syntetycznych; macierz 24 wierszy metod & Mechanika porównania, znane zmiany i kontrola błędów.\\
+Generator uczenia & 12 źródeł/72 pary train; 4 źródła/24 pary validation & Wyłącznie zbieżność i diagnostyka na abstrakcyjnych sygnałach.\\
+Rzeczywiste pliki & 2 pliki źródłowe, jedna zachowawcza grupa pochodzenia & Dekodowanie, estymacja i abstencja; nie próba kliniczna.\\
+Rzeczywista walidacja ekspercka & 0 par & Nie można szacować jakości feedbacku ani transferu.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Prawa do użycia filmów źródłowych obejmują w projekcie ograniczony wewnętrzny test inżynierski. Repozytorium projektu źródłowego deklaruje licencję MIT, lecz nie potwierdza odrębnie autorstwa nagrań, zgody osoby filmowanej ani zakresu licencji dla treningu modeli. Dlatego media, wycięte klatki i wytrenowane z nich wagi nie są publikowane, a szkolenie na tych klipach pozostaje zablokowane. Inne potencjalne zbiory, w tym Fit3D i KIMORE, wymagałyby sprawdzenia warunków, dopasowania etykiet i rzeczywistego pozyskania danych przed ich wymienieniem jako wykorzystanego materiału \citep{fit3dterms,kimore2019}.
+
+\section{Etykiety i rozdzielenie obserwacji od oceny}
+
+Protokół adnotacji rozróżnia fazę, różnicę ruchu, różnicę czasu, zmianę kolejności, pominięcie i niepewność obserwacji. Każda lokalna różnica ma stronę filmu, przedział w oryginalnych sekundach, region ciała i dostępne klatki. Osobną etykietą jest istotność dla instrukcji zadania: może być istotna, nieistotna albo nieustalona. Ruch niezgodny geometrycznie z demonstracją może być celową adaptacją ćwiczenia; z drugiej strony niemal identyczny obraz 2D nie gwarantuje prawidłowego obciążenia. W implementacji bez adnotacji eksperta pole istotności ma wartość \code{unknown}. Generator syntetyczny nadaje etykietę miejsca własnej modyfikacji, nigdy etykietę medyczną.
+
+Przyszłe oceny osób powinny powstać niezależnie od podpowiedzi algorytmu. Dwaj obserwatorzy mogliby osobno oznaczać fakty widoczne na filmach, po czym specjalista z instrukcją ćwiczenia oceniłby ich znaczenie. Oryginalne oceny, zgodność i późniejszą adjudykację należałoby zachować jako trzy różne warstwy. Takiego procesu nie przeprowadzono; liczność ocen ekspertów w \cref{tab:data} wynosi zero.
+
+\section{Miary, podziały i zasada uczciwego porównania}
+
+Przewidziana miara lokalizacji zdarzeń używa przecięcia przedziałów w czasie wykonania, $\operatorname{IoU}(A,B)=|A\cap B|/|A\cup B|$, i zgodności zbiorów regionów według indeksu Jaccarda. Dopasowanie zdarzenia wymaga zgodnego rodzaju, $\operatorname{IoU}\ge 0{,}30$ i zgodności regionów co najmniej $0{,}50$. Predykcje i etykiety kojarzy się jeden do jednego w obrębie pary. Duplikat wskazujący ten sam prawdziwy przedział jest fałszywą obserwacją, a para bez sprawdzonych etykiet nie jest automatycznie bez błędów. Raport ma podawać $TP$, $FP$, $FN$, precyzję, czułość, $F_1$ oraz liczbę kwalifikujących się par; mianownik zerowy daje wynik niezdefiniowany, a nie dogodnie wybraną wartość.
+
+Błąd korespondencji faz liczy się w sekundach na znanych, dopasowanych kotwicach, z obowiązkowym podaniem odsetka kotwic objętych wynikiem. Mniejszy błąd po odrzuceniu większości przypadków nie jest bezwarunkową poprawą. Osobno mierzy się wykrycie zdarzeń czasowych i odsetek wyników \code{insufficient_observation}, \code{ambiguous_alignment}, \code{unsupported_input} oraz awarii. Próg emisji zdarzeń i wybór modelu muszą zostać ustalone na walidacji; test zamknięty nie może uczestniczyć w doborze.
+
+Podział źródłowy obejmuje nagranie, osobę i sesję. Wszystkie wycinki i pochodne jednego źródła muszą trafić do tej samej części. Docelowy test ma oddzielnie uwzględnić nową osobę, nową rodzinę ćwiczenia oraz kombinację obu. W bieżącym manifeście rzeczywiste pliki należą wyłącznie do \code{development}; zbiory \code{train}, \code{validation} i \code{locked\_test} dla realnego ruchu są puste. Trzy metody klasyczne można porównać na tych samych syntetycznych wejściach, natomiast wyniku modelu uczonego na pięciu kanałach abstrakcyjnych nie można zestawić jako klinicznego konkurenta metody na 17 punktach człowieka.

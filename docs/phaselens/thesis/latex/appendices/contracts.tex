@@ -1,0 +1,45 @@
+\chapter{Kontrakty, statusy i słownik}
+\label{app:contracts}
+
+\section{Minimalny rekord porównania}
+
+Każdy użyteczny wynik porównania ma wskazywać parę, metodę, status i pochodzenie źródłowe. Struktura w \cref{tab:contract-fields} jest skrótem rzeczywistych kontraktów \code{PairSpec}, \code{AlignmentResult}, \code{DifferenceEvent} i rekordu dowodowego. W pełnych plikach schematu obowiązują dodatkowe walidacje typu, przedziału i nazwy jednostki.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Pola wymagane do prześledzenia obserwacji z opisu do klatek wideo.}
+\label{tab:contract-fields}
+\begin{tabularx}{\textwidth}{@{}p{3.8cm}X@{}}
+\toprule
+Pole & Cel i warunek\\
+\midrule
+Para, zadanie, metoda & Identyfikują kontekst i algorytm bez wybierania ćwiczeniowej reguły jakości.\\
+Asset ID i video SHA-256 & Zapobiegają przypadkowemu pomieszaniu filmów i wycinków.\\
+Przedziały referencji/wykonania & Oryginalne sekundy źródła; początek mniejszy od końca.\\
+Indeksy klatek źródłowych & Pochodzą z mapy dekodera, nie z pozycji w rzadkiej próbce.\\
+Region i rodzaj zdarzenia & Kontrolowany słownik, np. ruch albo czas.\\
+Wielkość i jednostka & Ułamek wymiaru obrazu lub sekundy; bez niejawnego przeliczenia na metry.\\
+Wsparcie i pokrycie & Liczba dopasowań i widocznych punktów; brak pokrycia ma wartość nieokreśloną.\\
+Istotność zadaniowa & \code{unknown}, o ile nie istnieje odrębna ocena ekspercka.\\
+Status wyniku & \code{ok}, \code{insufficient_observation}, \code{ambiguous_alignment}, \code{unsupported_input} lub \code{technical_failure}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Przykład pojedynczej klatki bez dopasowania pokazuje potrzebę rozróżnienia liczby próbek od czasu trwania. Gdy jedyna klatka ma PTS 1,366667 s, \emph{odstęp między skrajnymi zaobserwowanymi klatkami} wynosi 0, ale prawdziwego czasu trwania niezauważonego fragmentu nie znamy. Rekord może zachować indeks tej klatki i liczbę wspierających próbek równą jeden, lecz pole przedziału o dodatniej długości jest puste. Szablon nie zamienia zera obliczeniowego w twierdzenie, że zdarzenie trwało dokładnie 0 sekund.
+
+\section{Znaczenie najczęstszych terminów}
+
+\begin{description}[style=nextline,leftmargin=2.2cm]
+\item[Faza ruchu] Położenie w strukturze jednego powtórzenia. Nie jest tym samym co absolutna sekunda filmu.
+\item[Korespondencja] Para lub ścieżka par klatek uznanych przez algorytm za porównywalne fazowo; może być błędna.
+\item[Reszta ruchu] Zmierzone odstępstwo w regionie po korespondencji. Nie określa, czy ruch jest niewłaściwy.
+\item[Pokrycie] Ułamek punktów lub przypadków, dla których da się zwrócić wspartą obserwację. Należy go podawać obok błędu.
+\item[Abstencja] Jawny brak merytorycznego wyniku przy niewystarczającej obserwacji lub niezgodnym zadaniu, nie milcząca negatywna etykieta.
+\item[Wierność wyjaśnienia] Związek wskazanego dowodu z rzeczywistą zmianą zachowania modelu pod kontrolowaną interwencją; nie dowód fizycznej przyczynowości.
+\item[Istotność zadaniowa] Ocena, czy widoczna różnica ma znaczenie dla konkretnej instrukcji ćwiczenia i osoby; wymaga kontekstu i oceny odpowiedzialnego specjalisty.
+\end{description}
+
+\section{Stan bramek rozwoju}
+
+Plan 1 i Plan 2 przeszły swoje bramki inżynierskie, podobnie Plan 3 dla klasycznego porównania. W Planie 4 ukończono specyfikację celu i budżetu modelu (P4-01), a inne części dostarczono częściowo jako diagnostykę. Bramka P4-12 nie przeszła, ponieważ wymaga treningu i oceny na uprawnionym realnym materiale oraz feedbacku opartego na dowodach dla metody uczonej. Plan 5 aplikacji i zamkniętej ewaluacji nie został rozpoczęty jako spełniona kontynuacja. Niniejszy manuskrypt jest opisem istniejącego stanu, a nie raportem z nieprzeprowadzonego etapu.

@@ -1,0 +1,36 @@
+\chapter{Reprezentacja fazy i ruchu uczona na sygnałach syntetycznych}
+\label{ch:learning}
+
+\section{Założenie rozdzielenia}
+
+W klasycznych metodach ta sama ręcznie dobrana odległość pozy służy korespondencji i ocenie różnicy. Jest to wygodne, ale konfliktowe: lokalne przesunięcie ręki powinno pozostać widoczne dla oceny wykonania, a jednocześnie nie powinno zmienić tego, która część powtórzenia jest fazowo odpowiadająca. W modelu dwugłowicowym wejściowa sieć współdzieli wczesne cechy, lecz zwraca dwa wyjścia. Token fazy $z_i^\phi$ służy do znalezienia ścieżki, a token ruchu $z_{ij}^m$ zachowuje informację o punkcie $j$ i jest oceniany względem tokenu referencji w fazie odpowiadającej.
+
+To rozdzielenie jest hipotezą konstrukcyjną, a nie gwarancją statystyczną. Sama liczba dwóch głowic nie zapewnia, że pierwsza jest niezmiennicza na tempo lub że druga nie koduje osoby. Wymagana jest etykieta lub odpowiednio zaprojektowany kontrast, badanie transferu i testy destrukcyjne. Obecne dane nie pozwalają wykonać takiej walidacji dla ludzi, dlatego implementacja stanowi sprawdzian możliwości uczenia i połączenia modułów.
+
+\section{Wejście, sieć i funkcje strat}
+
+Tensor wejścia ma kształt $(B,T,J,3)$: dwie współrzędne i bit obserwacji. Brakujące współrzędne są liczbowo zerowane \emph{dopiero} po dołączeniu maski, więc sieć widzi, że zero nie jest zwykłą pozycją. Wspólna sieć MLP o szerokości 24 przekształca każdy punkt; pula maskowana po $J$ punktach przechodzi przez dwa sploty czasowe o szerokości 32. Liniowa głowica daje 16-wymiarowy znormalizowany token fazy. Osobna projekcja każdego punktu daje 16-wymiarowy token ruchu. Scorer otrzymuje token referencji, token wykonania i ich różnicę bezwzględną, zwracając surowy logit dla danego punktu. Cała sieć liczy 9801 parametrów i nie korzysta z wag innego modelu w tej części.
+
+Generator zna funkcję fazy $\pi(k)$, która dla próbki wykonania $k$ wskazuje postęp referencji. Strata fazowa jest średnią dwóch kierunków entropii krzyżowej:
+\begin{equation}
+\mathcal L_\phi =
+\frac12\left[
+\operatorname{CE}\!\left(\frac{Z_R^\phi (Z_E^\phi)^\top}{\tau},\,y_{R\to E}\right)
++\operatorname{CE}\!\left(\frac{Z_E^\phi (Z_R^\phi)^\top}{\tau},\,y_{E\to R}\right)
+\right],\quad \tau=0{,}12,
+\end{equation}
+gdzie cele wybierają najbliższą próbkę referencji lub wykonania według znanej fazy generatora. Negatywnymi przykładami są inne fazy tej samej pary, więc całkowicie stały token nie może osiągnąć niskiej straty przez samą długość klipu. Dodatkowa strata $\mathcal L_m$ jest maskowaną binarną entropią krzyżową logitu z etykietą wstrzykniętej lokalnej zmiany. Komórki pozytywne mają wagę 5, a komórki niewidoczne nie wnoszą wkładu. Podczas treningu token referencji dla próbki wykonania jest interpolowany przy \emph{znanej} fazie generatora; w inferencji odpowiadającą parę proponuje ścieżka modelu.
+
+Optymalizacja używa Adama z krokiem 0,003, maksymalnie 18 epok, ograniczeniem normy gradientu 2 i cierpliwością 5 epok. Obecny mały eksperyment przetwarza jedną parę w batchu. Długość pary jest stała ($T=33$), więc nie opracowano jeszcze pełnej obsługi batchy o różnych długościach i maski paddingu. Wybór checkpointu minimalizuje błąd korespondencji na walidacji w sekundach, a przy remisie masked BCE ruchu. Surowy logit po sigmoidalnym przekształceniu nie jest kalibrowanym prawdopodobieństwem niewłaściwego wykonania.
+
+\section{Generator i audyt przecieku}
+
+Zestaw tworzy 16 różnych źródeł proceduralnych, po sześć wariantów pary na źródło. Dwanaście źródeł stanowi część treningową, cztery walidacyjną. Wszystkie pochodne jednego źródła pozostają w jednym podziale. Krzywe pięciu abstrakcyjnych kanałów składają się z ruchu fazowego i niewielkich wariantów bazowych. Czas wykonania wynosi od 2,8 do 4,8 s; wykładnik globalnej zmiany fazy pochodzi z przedziału 0,75--1,35. Pozytywna zmiana lokalna przemieszcza jeden kanał w oznaczonym wycinku o szczyt od 0,10 do 0,22 jednostki abstrakcyjnej. Część par ma osobny brak obserwacji, lecz generator nie zasłania całej pozytywnej zmiany.
+
+Audyt policzył 72 pary treningowe i 24 walidacyjne oraz odpowiednio 46 i 12 par z lokalną zmianą. Nie znalazł źródła obecnego w obu podziałach, ukrytej w całości etykiety dodatniej ani niemonotonicznej osi czasu. Liczba par realnych, ocen ekspertów i par w teście zamkniętym wynosi zero. Pięć kanałów nie odpowiada pięciu anatomicznym stawom. Ich wartości uczą model tylko regularności generatora, co uniemożliwia interpretację wyników jako transferu na nowe ćwiczenia.
+
+\section{Inferencja na pozie i bramka informacji zwrotnej}
+
+Te same operacje tensorowe mogą przyjąć 17 punktów z P2, bo MLP stosuje się niezależnie do każdego punktu, a faza korzysta z puli. Dla każdej pary klatek liczy się koszt $1-\langle z_i^\phi,z_k^\phi\rangle$ i prowadzi zwykły DTW. Regionalne logity ruchu wyprowadza się z tokenów po korespondencji. Każda pozycja wyniku zachowuje PTS i oryginalny indeks klatki. Czas pozostaje osobnym wynikiem obliczanym na tych samych obserwacjach.
+
+To, że kod może przetworzyć inną liczbę punktów, nie znaczy, że nauczył się anatomii. W rzeczywistym przebiegu rola karty modelu brzmi \code{synthetic\_generator\_diagnostic\_only}, liczba realnych par treningowych wynosi zero, a stan udostępnienia komunikatu to \code{blocked\_uncalibrated\_real\_domain}. Lista zdarzeń ruchu i lista feedbacku są puste. Bieżąca uczona odmiana zwykłego DTW nie odwzorowuje jeszcze jawnych niedopasowań wersji ograniczonej; jest to osobny otwarty wymóg planu. Wynik diagnostyczny nie jest ukrytą wersją produktu.

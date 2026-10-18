@@ -1,0 +1,36 @@
+\chapter{Wprowadzenie}
+\label{ch:introduction}
+
+\section{Kontekst i problem}
+
+Nagranie wzorcowego wykonania ćwiczenia jest łatwe do przygotowania i przekazania osobie ćwiczącej. Trener lub fizjoterapeuta może pokazać cały ruch, wybrane tempo i zakres zgodny z konkretnym zadaniem. Znacznie trudniejsza jest odpowiedź na pytanie, co rzeczywiście różni późniejsze nagranie użytkownika od tej demonstracji. Dwa obrazy wykonane w tej samej sekundzie filmu nie muszą przedstawiać tej samej fazy ćwiczenia. Nawet przy jednakowym zadaniu osoby mogą rozpocząć później, poruszać się w odmiennym tempie, zatrzymać ruch na różny czas lub znajdować się w nieco innym miejscu kadru. Do tego dochodzą odmienna budowa ciała, perspektywa kamery i błędy estymatora pozy. Bez rozdzielenia tych źródeł zmienności prosta liczba podobieństwa jest niejednoznaczna.
+
+Problem pracy dotyczy zatem \emph{warunkowego} porównania dwóch nagrań: jedno stanowi referencję dla danego zadania, drugie jest wykonaniem. Referencja nie jest uniwersalną definicją poprawności biomechanicznej. Może przedstawiać świadomie dobrany wariant ruchu, a użytkownik może mieć inny zakres mobilności lub inne zalecenie. Położenie punktu w obrazie także nie określa obciążenia stawu ani ruchu w niewidocznej osi. System powinien umieć powiedzieć, \emph{co zaobserwował i w których klatkach}, oraz odróżnić to od odpowiedzi, czy różnica ma znaczenie dla celu ćwiczenia.
+
+Przykład obrazuje trudność. Na filmie referencyjnym osoba wykonuje przysiad przez cztery sekundy, a na drugim ten sam układ faz trwa trzy sekundy. Porównanie klatka do klatki przy wspólnym zegarze będzie sugerowało liczne zmiany położenia kolan i bioder. Elastyczne dopasowanie czasu może poprawnie połączyć podobne fazy i usunąć te pozorne różnice przestrzenne, lecz równocześnie ukryć istotną zmianę czasu zatrzymania w dole ruchu. Gdy wykonanie naprawdę pomija fragment powrotu do pozycji stojącej, algorytm zmuszony do dopasowania wszystkich klatek może przypisać błędną fazę i przedstawić fałszywie mały błąd. Te scenariusze wymagają osobnych wyników dla korespondencji faz, ruchu, czasu i braku wystarczającej obserwacji.
+
+\section{Cel i pytania badawcze}
+
+Celem pracy jest zaprojektowanie i sprawdzenie uruchamialnego toru analizy wideo, który:
+\begin{enumerate}[label=\arabic*.]
+  \item pozyskuje dwuwymiarowe punkty szkieletu wraz z oryginalnymi znacznikami czasu, maską braków i pochodzeniem danych;
+  \item szacuje wspólną korespondencję faz jednego powtórzenia z demonstracji i wykonania;
+  \item osobno przedstawia różnice ruchu i czasu;
+  \item zapisuje dowody źródłowe pozwalające odtworzyć każdą obserwację i wstrzymuje się od wnioskowania, gdy dane są niepełne;
+  \item bada reprezentację uczoną, której część fazowa toleruje zmianę tempa, a część ruchowa zachowuje lokalną różnicę.
+\end{enumerate}
+W odróżnieniu od katalogu progów dla konkretnych ćwiczeń nazwa ćwiczenia nie wybiera ścieżki obliczeniowej ani tabeli dopuszczalnych kątów. Nowe ćwiczenie można warunkować nowym nagraniem referencyjnym, choć skuteczność takiego przeniesienia pozostaje hipotezą wymagającą niezależnego testu.
+
+Praca odpowiada na cztery pytania. Po pierwsze, czy dopasowanie faz ogranicza fałszywe obserwacje ruchu spowodowane samym tempem, nie usuwając prawdziwych zmian lokalnych? Po drugie, czy niezależny kanał czasu ujawnia skrócenie zatrzymania, pominięcie fazy lub zmianę kolejności? Po trzecie, czy wskazany region i odcinek filmu rzeczywiście wpływają na wynik modelu pod kontrolowaną interwencją? Po czwarte, w jakich warunkach obserwacji, osoby, zadania lub widoku system powinien zrezygnować z twierdzenia? Protokół badań przewiduje cele liczbowe dla pierwszego pytania, ale aktualny zasób danych nie pozwala ich rozstrzygnąć na ludziach; ten brak jest wynikiem audytu, a nie pominięciem w tabeli.
+
+\section{Charakter wkładu i granice badania}
+
+Wkład niniejszej pracy jest przede wszystkim inżyniersko-metodyczny. Zaimplementowano spójny prototyp \system{}: dekodowanie klatek, estymację pozy, kontrakty danych, trzy klasyczne metody korespondencji, diagnostyczny model dwugłowicowy, kontrolowane testy wyjaśnienia oraz mechanizm wiążący zdanie z dowodami. Każdy etap ma jawny status i pliki pochodzenia. Własne rezultaty obejmują również niepowodzenie lokalizacji syntetycznego zdarzenia przy zamrożonym kryterium i niestabilność jednego z trzech przebiegów uczenia. Opisanie tych faktów jest istotniejsze niż nazwanie działającego programu systemem klinicznym.
+
+Prace AIFit i MV-EQA już opisują ocenę ćwiczeń z informacją zwrotną \citep{aifit2021,mveqa2026}. Temporal Cycle-Consistency Learning (TCC), CARL i soft-DTW dostarczają znanych metod reprezentacji oraz dopasowania sekwencji \citep{tcc2019,carl2022,softdtw2017}. Nie zgłasza się więc pierwszeństwa dla estymacji szkieletu, porównania faz ani lokalizowanego komunikatu. Propozycją poddawaną ocenie jest połączenie tych części z rozdzieleniem obserwacji i oceny zadania, jawnym czasem źródłowym oraz interwencyjnym testem związku wyjaśnienia z zachowaniem modelu.
+
+Zakres prototypu obejmuje analizę offline jednego człowieka i jednego wskazanego powtórzenia w dwóch plikach RGB. Nie obejmuje przesyłania obrazu z kamery na żywo, automatycznej segmentacji całej sesji, rekonstrukcji sił, diagnozy ani samodzielnego zalecania terapii. Dostępne rzeczywiste filmy służą wyłącznie sprawdzeniu technicznemu: pochodzą z jednego źródła, a prawa do treningu na nich i oceny ekspertów nie są potwierdzone. Część uczona została zatem sprawdzona na generatorze syntetycznym, a wynik z rzeczywistego filmu nie uruchamia porady dla pacjenta. Rozróżnienie tych poziomów obowiązuje w całej pracy.
+
+\section{Układ pracy}
+
+\Cref{ch:related} przedstawia literaturę i granice porównania z istniejącymi metodami. \Cref{ch:methodology} formułuje jednostkę analizy, dane, etykiety i miary. \Cref{ch:architecture,ch:observation} opisują architekturę oraz obserwację pozy. \Cref{ch:baselines,ch:learning,ch:evidence} omawiają dopasowanie, model uczony i sposób wyprowadzania dowodów. \Cref{ch:results} zbiera wyniki techniczne, syntetyczne i negatywne. Ograniczenia, scenariusz zastosowania i warunki dalszych badań zawierają \cref{ch:discussion,ch:conclusion}. Aneksy podają odtwarzanie i podstawowe kontrakty danych.

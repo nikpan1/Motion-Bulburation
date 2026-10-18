@@ -1,0 +1,118 @@
+\chapter{Wyniki i analiza błędów}
+\label{ch:results}
+
+\section{Zakres raportowanych pomiarów}
+
+Wyniki poniżej dzielą się na trzy niezamienne grupy: kontrolowany generator z prawdą znaną z procedury, rzeczywiste wideo służące do sprawdzenia uruchamialności i błędów technicznych oraz nieobecny jeszcze zbiór z niezależną oceną ekspertów. Dla pierwszej grupy można policzyć błąd fazy i wykrycie wstrzykniętej zmiany. Dla drugiej można potwierdzić odczyt plików, źródłowe klatki, statusy i pokrycie, ale nie czułość względem jakości ćwiczenia. Liczby dla trzeciej grupy nie istnieją; nie są szacowane z pierwszej ani drugiej.
+
+Weryfikacja kodu po wdrożeniu części P4 obejmowała 113 testów oraz 8 podtestów, a kontrola dokumentacji zweryfikowała lokalne odnośniki i manifesty raportów. Testy jednostkowe sprawdzają arytmetykę i kontrakty; ich liczba nie zastępuje zbioru z etykietami ludzi. Czyste przebiegi treningowe mają niezmienione hashe wag w powtórzeniu, zaś manifesty zapisują kod bez lokalnych modyfikacji. W rzeczywistym torze weryfikator kontroluje każdą parę oryginalnych klatek względem mapy P2.
+
+\section{Baseline’y na syntetycznej macierzy rozwojowej}
+
+\Cref{tab:baseline-results} podaje rezultaty trzech metod przy wspólnych cechach i zadaniach generatora. Kolumna fałszywych obserwacji dotyczy dwóch przypadków zmiany samego tempa; kolumna lokalizacji ma jeden znany przypadek lokalnej zmiany. Siedem przypadków ma jednoznaczny cel korespondencji i wchodzi do średniej MAE. Cztery przypadki mają oznaczone zdarzenie czasu. Macierz zawiera 24 wiersze syntetyczne, po jednym na metodę i przypadek. Oprócz tego uruchomiono sześć nieetykietowanych wierszy rzeczywistych jako kontrolę techniczną; nie weszły one do kolumn syntetycznych.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Zamrożone wyniki rozwojowe na generatorze P1. Recall lokalizacji wymaga zgodnego regionu i $\mathrm{IoU}\ge0{,}30$.}
+\label{tab:baseline-results}
+\begin{tabularx}{\textwidth}{@{}Xcccc@{}}
+\toprule
+Metoda & Fałszywe ruchy / powt. & Recall lokalny & Trafienia czasu & MAE fazy [s] \\
+\midrule
+Liniowe przeskalowanie & 1,0 & 0,0 & 2/4 & 0,2174\\
+Zwykły DTW & 0,0 & 0,0 & 2/4 & 0,1203\\
+DTW z ograniczeniami & 0,0 & 0,0 & 4/4 & 0,1047\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+W przypadku opóźnionego startu liniowe przeskalowanie wygenerowało dwa nieprawdziwe lokalne zdarzenia, podczas gdy DTW nie wygenerował żadnego. Nie oznacza to jeszcze spełnienia hipotezy H1 na ludziach: zbiór ma jedynie dwa syntetyczne przykłady nuisance, a obie metody DTW mają \emph{zerowy} recall lokalizacji przy zamrożonej miarze. System znalazł właściwy region prawej kończyny górnej, lecz oznaczył interwał $[2{,}2;2{,}466667]$ s względem interwału generatora $[1{,}8;2{,}8]$ s. Ich temporalny IoU wynosi 0,267, poniżej wymaganego 0,30. Nie zmieniano progu po zobaczeniu tej porażki. Inna kontrola, skracająca czas wykonania do 70\%, zachowała jedną obserwację właściwego regionu w zwykłym DTW i stosunek czasu 0,7; to wynik mechaniczny, nie miara trafnej lokalizacji pełnego zdarzenia.
+
+Ograniczony DTW wydobył wszystkie cztery syntetyczne zdarzenia czasowe, w tym jawną informację o pominięciu fragmentu; zwykły DTW wskazał dwa. Błąd korespondencji nie poprawia się jednak monotonicznie w każdej sytuacji: w przypadku pominięcia fazy wersja ograniczona miała MAE 0,1526 s, a zwykła 0,0880 s. Niższy błąd na dostępnych kotwicach zwykłego DTW nie unieważnia faktu, że może on wymusić nieadekwatną ścieżkę. Przy zmienionej kolejności faz ograniczona odmiana wstrzymała wynik, a zwykły DTW wyemitował dwa zdarzenia ruchu. Dla praktycznego użycia należy równocześnie raportować błąd fazy, pominięcia i pokrycie.
+
+\section{Dwa pochodne klipy wideo}
+
+Pełne cykle wycięte z jednego filmu utworzyły dwa odrębne pliki, ale nie dwóch niezależnych uczestników. Każdy miał 17 próbek pozy i pokrycie 258/289 punktów. W \cref{tab:real-results} liczbę komórek ścieżki odnosimy do oryginalnych indeksów klatek w wyciętych filmach. Różne metody mogą zwrócić różną długość ścieżki, choć otrzymują te same punkty. Wersja ograniczona zwróciła dwa zawiadomienia o pojedynczej niedopasowanej klatce. Ich poprawność jako zdarzeń istotnych dla ćwiczenia jest nieznana. Wszystkie metody powstrzymały się od oceny pierwotnej pary z niepełnym wykonaniem.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Sprawdzenie techniczne na dwóch fizycznych plikach pochodnych jednego nagrania. Zero zdarzeń nie jest miarą swoistości.}
+\label{tab:real-results}
+\begin{tabularx}{\textwidth}{@{}XccX@{}}
+\toprule
+Metoda & Pary klatek & Ruch & Czas i status niepełnej pary\\
+\midrule
+Liniowe przeskalowanie & 17 & 0 & 0; \code{insufficient\_observation}\\
+Zwykły DTW & 17 & 0 & 0; \code{insufficient\_observation}\\
+DTW z ograniczeniami & 16 & 0 & 2 niedopasowane klatki; \code{insufficient\_observation}\\
+Faza uczona syntetycznie & 19 & 0 udostępnionych & Tylko diagnostyka; feedback zablokowany\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Wiersz modelu uczonego nie jest porównywalną oceną jakości. Model generuje surowe logity po treningu na pięciu abstrakcyjnych kanałach, a rzeczywista obserwacja ma 17 punktów COCO. Brak kalibracji i etykiet oznacza, że liczba \enquote{0 udostępnionych} wynika z bramki informacyjnej, a nie z twierdzenia, iż żaden ruch się nie różnił. Osobny przebieg na niepełnym wykonaniu zwrócił zero komórek i \code{insufficient\_observation}. Renderer klasycznego wyniku ograniczonego utworzył dwa zdania o niedopasowanych klatkach, podając, że czasu trwania pojedynczej klatki nie da się wyznaczyć.
+
+\section{Trzy inicjalizacje modelu}
+
+Wszystkie trzy próby uczenia użyły tych samych 72/24 par proceduralnych; zmieniały inicjalizację wag i kolejność uczenia. \Cref{tab:seeds} pokazuje stan sprzed uczenia i najlepszy wybrany checkpoint każdej próby. Optymalizacja poprawiła walidacyjny błąd fazy dla dwóch prób, lecz pogorszyła go w trzeciej. Wybór checkpointu według MAE nie gwarantuje wyniku lepszego od losowego modelu, ponieważ pierwszy zapis pochodzi po pierwszej epoce; należałoby rozważyć kontrolę nieuczonego modelu jako pełnoprawnego kandydata.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Walidacja fazy na tym samym generatorze i tych samych źródłach; niższy MAE jest lepszy.}
+\label{tab:seeds}
+\begin{tabularx}{\textwidth}{@{}Xcccc@{}}
+\toprule
+Seed modelu & MAE przed [s] & MAE po wyborze [s] & BCE ruchu & Wybrana epoka\\
+\midrule
+20261018 & 0,2167 & 0,1317 & 0,2842 & 3\\
+20261019 & 0,1395 & 0,1266 & 0,2998 & 1\\
+20261020 & 0,2386 & 0,2875 & 0,2978 & 1\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ width=.86\textwidth,height=6.0cm,ybar,bar width=11pt,
+ ymin=0,ymax=.33,ylabel={MAE korespondencji [s]},
+ symbolic x coords={20261018,20261019,20261020},
+ xtick=data,xlabel={Seed modelu},ymajorgrids=true,
+ legend style={at={(.5,1.02)},anchor=south,legend columns=2,draw=none},
+ nodes near coords,nodes near coords style={font=\scriptsize},
+ every axis plot/.append style={fill opacity=.92}
+]
+\addplot[fill=phaseorange] coordinates {(20261018,.2167) (20261019,.1395) (20261020,.2386)};
+\addplot[fill=phaseblue] coordinates {(20261018,.1317) (20261019,.1266) (20261020,.2875)};
+\legend{Inicjalizacja,Wybrany checkpoint}
+\end{axis}
+\end{tikzpicture}
+\caption{Zróżnicowanie wyniku treningu. Trzecia próba jest niepowodzeniem, którego nie wolno usuwać z podsumowania.}
+\label{fig:seeds}
+\end{figure}
+
+W pierwszej próbie średnia wartość sigmoidy dla komórek z wstrzykniętą zmianą wyniosła 0,1576, a dla komórek bez zmiany 0,1219. Różnica znaku jest zgodna z działaniem generatora, lecz liczby nie są skalibrowanym prawdopodobieństwem błędu ludzkiego. Nie ma tu testu nowych rodzin ćwiczeń ani wariantu z jedną głowicą na porównywalnym wejściu. Wyniki stanowią diagnostykę uczenia, nie zamkniętą ablację naukową.
+
+\section{Interwencje i negatywne kontrole}
+
+Na 12 dodatnich parach walidacyjnych średni spadek docelowego surowego logitu po edycji referencyjnej wyniósł 0,1370 przy stałej ścieżce. Kontrola zmieniająca ten sam kanał i ten sam czas o dopasowanej wielkości w losowym kierunku dała średnio $-0{,}0196$. Edycja referencyjna była większa od kontroli w 11/12 przypadków. Kontrprzykład miał odpowiednio 0,0975 i 0,1108. Po ponownym dopasowaniu średni efekt edycji wyniósł 0,1513, ale średni Jaccard starej i nowej ścieżki był tylko 0,5944. Nie można więc traktować wyniku po ponownym dopasowaniu jako lokalnego efektu o nieruchomej osi czasu.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Diagnostyka interwencji na abstrakcyjnych sygnałach; dodatni efekt to spadek surowego logitu po edycji.}
+\label{tab:interventions}
+\begin{tabularx}{\textwidth}{@{}XcX@{}}
+\toprule
+Kontrola lub miara & Wynik & Granica interpretacji\\
+\midrule
+Referencja kontra losowy kierunek, stała ścieżka & 11/12 & Jedna przegrana; nie jest to test pacjentów.\\
+Średni efekt edycji, stała ścieżka & 0,1370 & Surowa jednostka logitu, bez kalibracji.\\
+Średni efekt po ponownym DTW & 0,1513 & Zmieniona ścieżka, Jaccard 0,5944.\\
+Zmiana referencji / zły interwał & 12/12 / 12/12 & Wynik się zmienił, ale brak miary trafności znaczenia.\\
+Losowe parametry, średni efekt edycji & 0,00017 & Dodatni, lecz około trzy rzędy wielkości mniejszy.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Niezmienione wejście dało dokładnie zerowy efekt i tę samą ścieżkę. Największy przyrost skoku na granicy edycji referencyjnej wyniósł 0,0069 jednostki abstrakcyjnej, a dla losowej kontroli 0,0343. Kontrola była zatem mniej gładka; części różnicy wyniku nie można przypisać samej zgodności z referencją. Losowo zainicjalizowany model także osiągnął 12/12 \enquote{wygranych} referencji nad kontrolą, choć średni efekt wyniósł jedynie 0,00017. To przykład, dlaczego sama liczba wygranych nie wystarcza do oceny wierności wyjaśnienia. Potrzebne są efekty o sensownych jednostkach, dopasowanie realistyczności kontroli i niezależne sprawdzenie człowieka.

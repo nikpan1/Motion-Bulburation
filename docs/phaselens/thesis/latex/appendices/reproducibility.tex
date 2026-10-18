@@ -1,0 +1,71 @@
+\chapter{Odtworzenie przebiegów}
+\label{app:repro}
+
+\section{Wersje i artefakty}
+
+Opis dotyczy publicznego kodu repozytorium \repo{} w stanie odnotowanym 18 października 2026 r., po commicie \code{1b1856e}. Źródłowe filmy i wagi estymatora pozy są przechowywane lokalnie poza Gitem. Nie są dołączone do pracy; odtworzenie wymagające mediów wymaga samodzielnego sprawdzenia ich praw i hashy. Środowisko pomiaru korzystało z Python 3.12.14, PyTorch 2.5.1+cpu, FFmpeg 7.1.5 i Ultralytics 8.4.182. Pakiet deklaruje zależności programistyczne i uczenia w \code{pyproject.toml}; szczegółowa konfiguracja backendu jest w \code{configs/observation.yaml}.
+
+W \cref{tab:artifacts} nazwy raportów odnoszą się do katalogu \code{docs/phaselens/evidence/}, a nazwy surowych wyników do ignorowanego katalogu \code{.artifacts/phaselens/}.
+
+\begin{longtable}{@{}p{3.8cm}p{4.3cm}p{5.0cm}@{}}
+\caption{Ślady potrzebne do odtworzenia głównych stwierdzeń. Lokalne ścieżki \code{.artifacts/} są ignorowane przez Git.}\label{tab:artifacts}\\
+\toprule
+Stwierdzenie & Wersjonowany punkt odniesienia & Surowy lokalny artefakt\\
+\midrule\endfirsthead
+\toprule Stwierdzenie & Wersjonowany punkt odniesienia & Surowy lokalny artefakt\\
+\midrule\endhead
+Pozyskanie realnych filmów & Audyt dostępu \code{data-access-audit.md} & \code{media/}; dwa hashe źródeł\\
+Pose i mapowanie PTS & \code{P2-12-observation-gate.md} & \code{runs/p3-derived-*}\\
+Trzy baseline'y & \code{P3-12-baseline-gate.md} & \code{evaluation/p3-development-v10/}\\
+Model i trzy seedy & Raport P4-01--P4-11 & \code{learning/p4-final-seed-*}\\
+Interwencje & Ten sam raport P4 & \code{learning/p4-final-interventions/}\\
+Rzeczywisty wynik uczony & Bramka P4-12, nadal otwarta & \code{learning/p4-final-derived-real/}\\
+\bottomrule
+\end{longtable}
+
+Macierz P3 ma SHA-256 zaczynający się od \code{62d2e4bf0485}, a wagi pierwszego seeda od \code{c883c4dda7d5}. Pełne 64-znakowe wartości znajdują się w wersjonowanych raportach P3 i P4 oraz manifestach. Te hashe są identyfikatorami \emph{konkretnych plików}, nie certyfikatem praw do mediów ani dowodem wartości medycznej. Ignorowany manifest przebiegu zawiera pełny commit, wersje zależności, kod czysty/brudny, hash konfiguracji i wyjścia semantycznego. Powtórzenie porównuje te ostatnie wielkości, a nie zmienne losowo identyfikatory przebiegów.
+
+\section{Polecenia}
+
+Po instalacji odpowiednich zależności i legalnym pozyskaniu materiału kontrola kontraktów oraz dokumentacji nie wymaga powtarzania badań na ludziach:
+\begin{lstlisting}
+python -m venv .venv
+.venv/bin/python -m pip install -e '.[dev,learning]'
+.venv/bin/python -m pytest -q
+python scripts/docs.py check
+\end{lstlisting}
+Surowe filmy należy wcześniej sprawdzić komendą \code{phaselens data audit} i niezależnym hashem bajtów. Zależności obserwacji CPU i lokalne wagi YOLO instaluje się według \code{docs/phaselens/observation-extraction.md}; nie należy zastępować ich inną wersją bez nowego identyfikatora eksperymentu.
+
+Następujący przykład odtwarza syntetyczną część uczenia przy nowej, pustej ścieżce wyjściowej:
+\begin{lstlisting}
+for seed in 20261018 20261019 20261020; do
+  .venv/bin/python -m phaselens train \
+    --config configs/training/dual-head-synthetic.json \
+    --model-seed "$seed" \
+    --out ".artifacts/phaselens/learning/replay-$seed"
+done
+.venv/bin/python -m phaselens explain-check \
+  --model .artifacts/phaselens/learning/replay-20261018 \
+  --config configs/training/dual-head-synthetic.json \
+  --out .artifacts/phaselens/learning/replay-interventions
+\end{lstlisting}
+Zmienna \code{model-seed} wpływa na inicjalizację i kolejność uczenia; seed generatora danych jest stały w konfiguracji. Każde uruchomienie sprawdza rozłączność źródeł i zapisuje identyfikatory par. Powtórzenie z inną wersją PyTorch lub platformą może dać inne liczby zmiennoprzecinkowe; konieczne jest porównanie manifestu i zadeklarowanie tolerancji.
+
+Komenda diagnostyczna na dwóch pochodnych filmach wymaga wcześniejszego uruchomienia P2 zgodnie z raportem bramki P3:
+\begin{lstlisting}
+.venv/bin/python -m phaselens compare \
+  --pair configs/pairs/engineering-derived-two-videos.json \
+  --method learned \
+  --model .artifacts/phaselens/learning/replay-20261018 \
+  --training-config configs/training/dual-head-synthetic.json \
+  --out .artifacts/phaselens/learning/replay-real
+\end{lstlisting}
+Wynik \code{ok} mówi o powodzeniu obliczenia ścieżki, lecz jego pole \code{feedback_release_status} ma nadal wartość \code{blocked_uncalibrated_real_domain}. Dla pary \code{engineering-incomplete.json} program kończy się statusem \code{insufficient_observation}; nie należy zmieniać recenzji kompletności po ujrzeniu wyniku.
+
+\section{Zmiany wymagające nowego eksperymentu}
+
+Zmiana modelu pozy, częstotliwości próbkowania, filtra braków, lokalnego kosztu, progu zdarzeń, grup źródłowych lub szablonu tekstu może zmienić interpretację wyniku. Taka modyfikacja wymaga nowej wersji konfiguracji i ponownej kontroli zależnych artefaktów. Nie wolno dopasować progu IoU do uzyskanego 0,267 i nadal nazywać testu uprzednio zamrożonym. Podobnie wybranie jedynie dwóch korzystnych seedów po obejrzeniu trzeciego ukryłoby niestabilność. Historia przebiegów w repozytorium zachowuje także wcześniejsze próby brudnego drzewa i błędy mapowania klatek, dzięki czemu końcowy wynik nie zastępuje ścieżki dochodzenia.
+
+\section{Wizualizacja demonstracyjna}
+
+Repozytorium zawiera 32-sekundowy film \code{docs/phaselens/visualization/phaselens-demo.mp4} i skrypt \code{scripts/render_phaselens_video.py}. Film przedstawia pięć abstrakcyjnych kanałów generatora, ścieżkę DTW i zapisane wyniki diagnostyczne. Nie pokazuje człowieka ani kompletnego interfejsu dla pacjenta. Plik pochodzenia obok MP4 zawiera hash, parametry kodowania i identyfikatory wykorzystanych przebiegów. Tekstowy abstrakt pracy i opis etapów uruchomienia są w \code{docs/phaselens/abstrakt-rozwiazania.md} oraz w równoważnej wersji HTML.
