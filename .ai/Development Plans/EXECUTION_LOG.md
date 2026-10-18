@@ -212,3 +212,25 @@ Acceptance criteria: Metric formulas, reference examples, automated arithmetic a
 Limitations / blockers: No labeled validation cohort or candidate scores exist yet to choose/lock emission thresholds; the locked test must not be used for this.  
 Checkpoint action: Left P1-09 unchecked until the operating point is genuinely selected.  
 Next action: Collect authorized validation labels and scores in later plans, then lock thresholds before test inspection.
+
+## 2026-10-18 — P1-10 reproducibility capture
+
+Checkpoint ID: P1-10  
+State: completed  
+Execution date/time: 2026-10-18T19:09:11Z  
+Executor: root AI agent  
+Code revision: baseline `2231256`; reproducibility patch committed subsequently, `code_dirty=true` in example run  
+Input/configuration IDs: Synthetic fixture `local_deviation`, seed 20261018, tracked fixture manifest and synthetic-replay split
+
+Work performed: Implemented semantic/config/file hashing, package and Python environment capture, Git revision/dirty state, optional model hash, run ID generation, RunManifest storage and seeded fixture replay. Added ignored artifact storage guidance and an actual non-sensitive run-manifest example.
+
+Verification actually executed: `.venv/bin/python scripts/capture_fixture_run.py --fixture local_deviation --seed 20261018` twice (both exit 0); `.venv/bin/python -m pytest tests/reproducibility -q` (exit 0, 2 passed in 0.05s); `sha256sum docs/phaselens/evidence/P1-10-run-manifest.example.json` (exit 0).
+
+Observed result: Distinct run IDs had matching semantic result SHA-256 `9bca15ee1993d8f9ec57b8405194238a12e35dad35b7c7f51ea35eacff0d25ca`; config/data/split hashes also matched. The example manifest SHA-256 is `736cca0bad489b65e820620a985ab8e95c4e10d15a39582e2bb78856ec67dd42`.
+
+Evidence: `src/phaselens/reproducibility.py`, `scripts/capture_fixture_run.py`, `configs/reproducibility/synthetic-replay-split.json`, `docs/phaselens/reproducibility.md`, `docs/phaselens/evidence/P1-10-reproducibility.md` and linked example JSON.
+
+Acceptance criteria: Run provenance fields, ignored media/cache/run storage and two identical deterministic semantic outputs verified.  
+Limitations / blockers: Determinism shown only for the synthetic generator; future video/model stages need their own tolerances.  
+Checkpoint action: Checked P1-10.  
+Next action: Integrate real media audit and foundations gate.

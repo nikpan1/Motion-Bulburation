@@ -93,7 +93,7 @@ The first baseline may use a restricted same-view 2D representation if clearly l
 
   **Evidence:** Metric specification, reference examples, and machine-readable evaluation configuration.
 
-- [ ] **P1-10 — Establish reproducibility and artifact storage.**
+- [x] **P1-10 — Establish reproducibility and artifact storage.**
 
   Implement run identifiers, seeds, configuration hashes, data/split versions, model hashes, and environment capture. Keep local media, caches, and model files out of ordinary Git commits. Add appropriate ignore rules before generating them.
 

@@ -1,0 +1,35 @@
+{
+  "code_dirty": true,
+  "code_revision": "2231256ba9c6fae2b4d472bd1775b037a88d73db",
+  "config_sha256": "5fde07930e32ceac642fae6b346f66f9f3fdad072660fea190c7b6e29148c7ea",
+  "created_at_utc": "2026-10-18T19:09:08.026151+00:00",
+  "data_manifest_sha256": "e524a2944e1509e96b1b008c799a6ea828cd5ca2aa95ab508beb6b29d0b5c169",
+  "environment": {
+    "dependencies_json": "[[\"attrs\",\"26.1.0\"],[\"iniconfig\",\"2.3.1\"],[\"jsonschema\",\"4.26.0\"],[\"jsonschema-specifications\",\"2025.9.1\"],[\"packaging\",\"26.3\"],[\"phaselens\",\"0.1.0\"],[\"pip\",\"25.0.1\"],[\"pluggy\",\"1.7.0\"],[\"pygments\",\"2.21.0\"],[\"pytest\",\"9.1.1\"],[\"referencing\",\"0.37.0\"],[\"rpds-py\",\"2026.9.1\"],[\"typing_extensions\",\"4.16.0\"]]",
+    "dependencies_sha256": "4f1ab7dbadf6b1f4f09d1eef0cbd26c188fe2dfcbe24aeaa20262dd7d669f278",
+    "platform": "Linux-6.18.55-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "python_implementation": "CPython"
+  },
+  "input_artifacts": [
+    {
+      "artifact_id": "local_deviation",
+      "artifact_type": "synthetic_fixture"
+    }
+  ],
+  "model_sha256": null,
+  "output_ids": [
+    "local_deviation-result"
+  ],
+  "provenance": {
+    "coordinate_convention": "synthetic_unit_square",
+    "input_type": "synthetic"
+  },
+  "random_seed": 20261018,
+  "reason_codes": [],
+  "run_id": "ca4d4b01-efdb-46ff-9c6c-583654f7a3f8",
+  "schema_version": "1.0.0",
+  "semantic_output_sha256": "9bca15ee1993d8f9ec57b8405194238a12e35dad35b7c7f51ea35eacff0d25ca",
+  "split_manifest_sha256": "dd2f60993af064e0374172951fd89f2009dac0ceb0506d960705bfceacc0e4df",
+  "status": "ok"
+}

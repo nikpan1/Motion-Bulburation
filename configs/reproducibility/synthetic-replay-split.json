@@ -1,0 +1,8 @@
+{
+  "schema_version": "phaselens.synthetic-replay-split.v1",
+  "purpose": "software determinism check only; not a research train/test split",
+  "development": ["local_deviation"],
+  "train": [],
+  "validation": [],
+  "locked_test": []
+}
