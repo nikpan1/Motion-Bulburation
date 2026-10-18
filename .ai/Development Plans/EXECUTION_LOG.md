@@ -337,3 +337,23 @@ Acceptance criteria: Time semantics, crop offsets, rotation, VFR and invalid inp
 Limitations / blockers: Only orthogonal rotation and monotone nonnegative presentation timestamps are supported.  
 Checkpoint action: Checked P2-01.  
 Next action: Pin a real pose model and build its one-person selection adapter.
+
+## 2026-10-18 — P2-02 pinned pose backend
+
+Checkpoint ID: P2-02  
+State: completed  
+Execution date/time: 2026-10-18T19:19:45Z  
+Executor: root AI agent  
+Code revision: baseline `b06b9b6`; backend decision committed subsequently  
+Input/configuration IDs: Ultralytics 8.4.182, YOLO11n-pose official v8.3.0 weight SHA-256 `869e83fcdffdc7371fa4e34cd8e51c838cc729571d1635e5141e3075e9319dc0`, CPU
+
+Work performed: Compared YOLO, MediaPipe and MMPose; pinned a locally accessible multi-person 2D estimator and CPU dependency stack; documented code/weight/media rights separately and labeled 2D units.
+
+Verification actually executed: Installed CPU PyTorch/Torchvision and Ultralytics/OpenCV; downloaded the official weight with `curl -L --fail`; checked `sha256sum`; imported exact package versions; decoded a real source frame at 3.0 s and called `YOLO(local_weight).predict(..., device='cpu', imgsz=640, conf=.25)` (exit 0).
+
+Observed result: One detected person box, `1×17×2` keypoint array and box score 0.92568 on the real frame.  
+Evidence: `docs/decisions/0002-pose-observation-backend.md`, `docs/phaselens/evidence/P2-02-backend.md`, `requirements-observation-cpu.txt`.  
+Acceptance criteria: Exact model/version/hash, installation, input/coordinate conventions, fallback and real-run proof recorded.  
+Limitations / blockers: Research-only 2D route; no 3D/cross-view or product licensing assertion; pretraining overlap unknown.  
+Checkpoint action: Checked P2-02.  
+Next action: Implement parser and conservative identity policy without automatic checkpoint substitution.

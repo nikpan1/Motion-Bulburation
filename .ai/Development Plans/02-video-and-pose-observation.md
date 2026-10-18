@@ -29,7 +29,7 @@ The target serialized output is a `PoseSequence` with coordinates shaped `T×J×
 
   **Evidence:** Decoder verification results and representative metadata in `docs/phaselens/evidence/P2-01-decoding.md`.
 
-- [ ] **P2-02 — Select and pin the observation backend.**
+- [x] **P2-02 — Select and pin the observation backend.**
 
   Compare a small number of practical estimator candidates against modality, license, weight availability, coordinate convention, device requirements, and exercise-pose limitations. Prefer a usable documented backend over a larger unverified model.
 
