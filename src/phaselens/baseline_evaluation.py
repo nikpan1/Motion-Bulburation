@@ -161,6 +161,9 @@ def evaluate_development(protocol_path: str | Path, config_path: str | Path,
     config_data = load_config(config_path)
     if protocol.get("schema_version") != "phaselens.plan3-development.v1":
         raise ValueError("unsupported P3 development protocol")
+    real_keys = ("real_complete_pair", "real_incomplete_pair")
+    if sum(key in protocol for key in real_keys) not in (0, len(real_keys)):
+        raise ValueError("real engineering pairs must be configured together")
     if not methods or any(method not in config_data["method_ids"] for method in methods):
         raise ValueError("unknown or empty baseline method list")
     out = Path(output_dir)
@@ -184,9 +187,10 @@ def evaluate_development(protocol_path: str | Path, config_path: str | Path,
             _write(path, raw)
             raw_hashes[str(path.relative_to(out))] = sha256_file(path)
     real_rows = []
+    real_pairs = (("complete_same_recording_cycles", protocol["real_complete_pair"]),
+                  ("incomplete_two_file_pair", protocol["real_incomplete_pair"])) if real_keys[0] in protocol else ()
     for method in methods:
-        for label, pair in (("complete_same_recording_cycles", protocol["real_complete_pair"]),
-                            ("incomplete_two_file_pair", protocol["real_incomplete_pair"])):
+        for label, pair in real_pairs:
             run = out / "raw" / "real" / f"{method}-{label}"
             result = compare_to_directory(pair, config_path, method, run)
             expected_status = "ok" if label == "complete_same_recording_cycles" else "insufficient_observation"
@@ -235,7 +239,8 @@ def evaluate_development(protocol_path: str | Path, config_path: str | Path,
         "method_summaries": summaries, "selected_synthetic_thresholds": selected,
         "raw_output_sha256": raw_hashes,
         "research_test_eligible": False,
-        "warning": "Synthetic generator oracle is not expert evidence; real engineering footage has no reference labels or independent complete execution.",
+        "warning": ("Synthetic generator oracle is not expert evidence; real engineering footage has no reference labels or independent complete execution."
+                    if real_pairs else "Synthetic generator oracle is not expert evidence; no real engineering footage was evaluated."),
     }
     _write(out / "matrix.json", report)
     _write(out / "success.json", {"matrix_sha256": sha256_file(out / "matrix.json"),

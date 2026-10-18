@@ -4,6 +4,12 @@ The Plan 3 comparator accepts two **verified Plan 2 pose-run directories**, each
 
 ## Reproduce the engineering run
 
+For a **synthetic-only replay** requiring no participant video or pose-model weights, use `configs/evaluation/plan3-synthetic-only.json` with the same `evaluate` command and a fresh `--out` directory. This runs all 24 synthetic method–case rows and records `real_engineering_rows: []`; it does not change the versioned full engineering protocol or its published matrix.
+
+```bash
+.venv/bin/python -m phaselens evaluate --protocol configs/evaluation/plan3-synthetic-only.json --methods resample dtw constrained-dtw --out .artifacts/phaselens/evaluation/synthetic-only-replay
+```
+
 Install the local package and observation dependencies as in [observation extraction](observation-extraction.md). Retrieve the authorized source recordings through [the data audit](data-access-audit.md); they are ignored by Git. With the pinned Plan 2 model already available, run from the repository root:
 
 ```bash
