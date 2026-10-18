@@ -807,3 +807,39 @@ Acceptance criteria: P3-01–P3-11 evidenced; end-to-end two-video technical gat
 Limitations / blockers: Both complete clips share one source person/recording; synthetic local interval misses its frozen IoU criterion; no expert feedback validation or research calibration.  
 Checkpoint action: Checked P3-12 **only as the engineering baseline gate**; Plan 4 research work remains dependent on real study data.  
 Next action: Plan 4 learned representation and faithful-explanation protocol after data acquisition; retain P3 baselines unchanged as controls.
+
+## 2026-10-18 — P3-12 clean-revision provenance rerun
+
+Checkpoint ID: P3-12  
+State: superseded; P3-05/P3-12 reopened by subsequent source-frame audit  
+Execution date/time: 2026-10-18T20:12:00Z  
+Executor: root AI agent  
+Code revision: clean committed `4fa4f28b18b8ba39fef8381baebdc435340d1c9e`  
+Input/configuration IDs: same pinned derived video SHA-256 values, unchanged `configs/observation.yaml` and `configs/comparison-baselines.json`; local P2 pose cache hits
+
+Work performed: Archived prior dirty-revision derived P2 and direct P3 bundles without deleting them; reran both video extractions, both direct comparisons, and the complete three-method matrix from a clean committed tree. Figures were regenerated from the clean matrix.  
+Verification actually executed: Two `.venv/bin/python -m phaselens extract` commands (exit 0); complete `.venv/bin/python -m phaselens compare` (exit 0); incomplete comparison (expected exit 1, `insufficient_observation`); `.venv/bin/python -m phaselens evaluate --protocol configs/evaluation/plan3-development.json --methods resample dtw constrained-dtw --out .artifacts/phaselens/evaluation/p3-development-v6` (exit 0); `.venv/bin/python scripts/verify_plan3_gate.py --evaluation .artifacts/phaselens/evaluation/p3-development-v6` (exit 0).  
+Observed result: Both derived P2 and direct P3 manifests report `code_dirty:false`, the exact clean code revision above, unchanged pose SHA values `ccb51c1c…`/`aa672a7f…`, and unchanged matrix SHA `7b3bbf521d0f4a11a7a401e35ca90f6a7ce90ca85978b418a6e50e11d18f4dbc`. P2 run IDs `d523dbd2-4fb0-4480-ac47-972afa46037e`/`ace0a04f-0e7b-4f11-8581-b5c2624d5c6d`; direct comparison IDs `d88ec6c7-25c7-4005-b3b0-2fe9a89b1c29`/`9dd57834-1372-4ff5-be58-fe469e4a44b8`.  
+Evidence: `docs/phaselens/evidence/P3-12-baseline-gate.md`; ignored `.artifacts/phaselens/evaluation/p3-development-v6/` and current P2/P3 bundles; old dirty bundles retained under `*-dirty-archive`.  
+Acceptance criteria: Clean-revision provenance was confirmed, but later inspection showed that trace/CSV frame indices represented **pose samples**, not original video frames. The original source-frame acceptance criterion was therefore not met by this run.  
+Limitations / blockers: Cache hits do not measure cold extraction runtime; source pair still shares one recording/person and no expert labels exist.  
+Checkpoint action: Reopened P3-05 and P3-12 when the index mismatch was found; preserved the run as failure history.  
+Next action: Repair source-frame mapping and rerun a stronger gate.
+
+## 2026-10-18 — P3-05/P3-12 source-frame correction and final gate
+
+Checkpoint ID: P3-05, P3-09, P3-10, P3-12  
+State: completed after reopening and revalidation  
+Execution date/time: 2026-10-18T20:16:00Z  
+Executor: root AI agent  
+Code revision: `181823bb7ab0f29ec09defd4dfde988a3e0cf3bb` frame-ID repair; final clean evaluation `7fad6160a1b6e3ae661473d153364e4508a7b7fe`  
+Input/configuration IDs: Same two pinned derived video hashes, unchanged P2 pose hashes, same frozen synthetic seed and comparison configuration
+
+Work performed: Corrected P3 source-frame IDs by translating sampled pose-array positions through the signed P2 `frame-mapping.json`. Strengthened the gate to resolve trace/CSV frame IDs through the original mapping, added a sparse-frame regression fixture (source frames 0,10,20 versus samples 0,1,2), and expanded matrix raw hashes to include all deterministic real alignment, timing, residual and frame-pair artifacts. Archived the prior bundles without deleting history and reran extraction/comparison/evaluation from clean commits.  
+Verification actually executed: `.venv/bin/python -m pytest -q` (106 tests, 8 subtests); two clean `.venv/bin/python -m phaselens extract` commands; two direct compare commands (`ok` exit 0, expected incomplete exit 1); clean `.venv/bin/python -m phaselens evaluate --protocol configs/evaluation/plan3-development.json --methods resample dtw constrained-dtw --out .artifacts/phaselens/evaluation/p3-development-v10` (exit 0); `.venv/bin/python scripts/verify_plan3_gate.py --evaluation .artifacts/phaselens/evaluation/p3-development-v10` (exit 0). Two additional development reruns, `v8` and `v9`, produced the same new matrix hash.  
+Observed result: Real constrained CSV begins `(0,0),(11,11),(20,20),(30,30)` in original video frame IDs. The final matrix binds 54 deterministic real files; SHA `62d2e4bf04851adb5319b0d0d67889d565bb0a465fcfbfbd09af92646726a627` repeats across `v8`, `v9` and clean `v10`. P2 derived run IDs `23ad6142-47a8-48ea-83c6-9158082ac910`/`749202c1-41d6-4842-8d9d-bee08f5cb9c3`; direct P3 IDs `400a9afd-5e04-4036-96c5-bbac4ded1ac7`/`25d9067c-9380-44dd-a9ef-dc89043d04d5`. Numeric summary, abstention and negative synthetic localization result are unchanged.  
+Evidence: `docs/phaselens/evidence/P3-12-baseline-gate.md`; `tests/comparison/test_compare_cli.py`; ignored `.artifacts/phaselens/evaluation/p3-development-v10/`; prior runs `v5`/`v6` preserved and explicitly invalidated for source-frame evidence.  
+Acceptance criteria: Every real source-frame pair and timestamp now resolves to actual P2/source-video mapping; selected intervals, masks, timing, statuses and known synthetic deviation still pass.  
+Limitations / blockers: The complete clips are two excerpts of one recording/person and no expert labels exist; research performance remains unmeasured.  
+Checkpoint action: Rechecked P3-05, P3-09, P3-10 and P3-12; Plan 3 engineering gate is complete.  
+Next action: Retain versioned baseline controls for Plan 4; acquire independent exercise and expert-annotation data before research claims.

@@ -12,8 +12,8 @@ Install the local package and observation dependencies as in [observation extrac
 .venv/bin/python -m phaselens extract --video .artifacts/phaselens/media/plan3-derived-complete-cycles/execution_cycle.mp4 --config configs/observation.yaml --out .artifacts/phaselens/runs/p3-derived-execution
 .venv/bin/python -m phaselens compare --pair configs/pairs/engineering-derived-two-videos.json --method constrained-dtw --out .artifacts/phaselens/comparisons/p3-constrained-cli
 .venv/bin/python -m phaselens compare --pair configs/pairs/engineering-incomplete.json --method constrained-dtw --out .artifacts/phaselens/comparisons/p3-incomplete-cli
-.venv/bin/python -m phaselens evaluate --protocol configs/evaluation/plan3-development.json --methods resample dtw constrained-dtw --out .artifacts/phaselens/evaluation/p3-development-v5
-.venv/bin/python scripts/verify_plan3_gate.py --evaluation .artifacts/phaselens/evaluation/p3-development-v5
+.venv/bin/python -m phaselens evaluate --protocol configs/evaluation/plan3-development.json --methods resample dtw constrained-dtw --out .artifacts/phaselens/evaluation/p3-development-v10
+.venv/bin/python scripts/verify_plan3_gate.py --evaluation .artifacts/phaselens/evaluation/p3-development-v10
 ```
 
 Use fresh output paths if the ignored local directories already exist. `extract` requires the pinned pose model; this page does not license or distribute its weights. `compare` exits nonzero for a legitimate `insufficient_observation` state; read `comparison.json` and `run-manifest.json` instead of treating its exit code as a detector verdict. The derived clips are **two files from one recording and apparently one person**. Their timestamps restart at zero, with parent offsets 0 and 6 seconds in `derivation.json`. They are suitable only for the technical two-video gate. The original two-file pair in `engineering-incomplete.json` is deliberately abstained because its execution does not finish a repetition.
@@ -32,7 +32,7 @@ The offline comparator consumes completed sequences. Neither path steps nor the 
 
 ## Synthetic development evidence
 
-The reproducible matrix uses the eight P1 abstract fixtures at seed `20261018`; threshold selection uses separate seeds `20261019`–`20261021`. The real rows have no expert movement or timing labels and remain a separate table. The matrix checksum is `7b3bbf521d0f4a11a7a401e35ca90f6a7ce90ca85978b418a6e50e11d18f4dbc`; raw-file checksums are inside its ignored `matrix.json` and the derivation/source hashes are recorded in [the gate](evidence/P3-12-baseline-gate.md).
+The reproducible matrix uses the eight P1 abstract fixtures at seed `20261018`; threshold selection uses separate seeds `20261019`–`20261021`. The real rows have no expert movement or timing labels and remain a separate table. The matrix checksum is `62d2e4bf04851adb5319b0d0d67889d565bb0a465fcfbfbd09af92646726a627`; raw-file checksums, including all deterministic real-video trace and frame-pair files, are inside its ignored `matrix.json`. Derivation/source hashes are recorded in [the gate](evidence/P3-12-baseline-gate.md).
 
 | Method | Tempo-only false movement observations / repetition (2 cases) | Local region–time IoU ≥0.30 recall (1 case) | Timing hits / 4 labeled cases | Correspondence MAE over 7 defined cases |
 | --- | ---: | ---: | ---: | ---: |
@@ -46,7 +46,7 @@ The [constraint ablation](evidence/P3-01-through-P3-11-baselines.md) shows that 
 
 ## Visual evidence
 
-All figures are generated from synthetic P1 inputs by `scripts/plot_plan3_figures.py` and contain no participant frames. They can be regenerated with `--evaluation .artifacts/phaselens/evaluation/p3-development-v5`.
+All figures are generated from synthetic P1 inputs by `scripts/plot_plan3_figures.py` and contain no participant frames. They can be regenerated with `--evaluation .artifacts/phaselens/evaluation/p3-development-v10`.
 
 ![Masked position and velocity around synthetic occlusion](figures/P3-01-masked-features.svg)
 
