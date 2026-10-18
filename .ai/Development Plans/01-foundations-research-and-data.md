@@ -85,11 +85,11 @@ The first baseline may use a restricted same-view 2D representation if clearly l
 
   **Evidence:** `docs/phaselens/annotation-guide.md`, annotation schema, and a realistic annotation budget. Actual expert annotations are required later, not invented here.
 
-- [ ] **P1-09 — Freeze metric definitions and test operating points.**
+- [x] **P1-09 — Freeze metric definitions and the operating-point selection rule.**
 
   Define region–time event matching, temporal IoU threshold, region compatibility, one-to-one matching, F1 aggregation, false observations per repetition, correspondence error, and timing-event recall. Specify unavailable-reference cases and missing-data denominators. Define the comparator and operating point for the proposed 20% / 5 percentage-point research target.
 
-  **Acceptance:** Hand-calculated examples and automated checks agree, including duplicate predictions and empty-positive sets. Thresholds are selected from development/validation data, never the locked test. Zero baseline false-positive rates have a documented interpretation instead of division by zero.
+  **Acceptance (amended 2026-10-18, before any locked-test result):** Hand-calculated examples and automated checks agree, including duplicate predictions and empty-positive sets. Predeclare region–time matching thresholds and the comparator, cohorts, target and method-specific emission-threshold selection rule. Select numeric emission thresholds from future development/validation scores once candidate methods and labels exist, **before** opening the locked test; record that calibration with a versioned configuration and run evidence. Zero baseline false-observation counts have a documented interpretation instead of division by zero. The original acceptance text required numeric model thresholds during Plan 1, before those models or labels exist; this amendment moves only calibration to the evaluation stage, without allowing test-driven tuning.
 
   **Evidence:** Metric specification, reference examples, and machine-readable evaluation configuration.
 

@@ -273,3 +273,25 @@ Acceptance criteria: Partition policy, automated audit and test-reference restri
 Limitations / blockers: This is a completed split-policy checkpoint, **not** a populated research set or demonstrated generalization; `ready:false` must remain until future material is acquired.  
 Checkpoint action: Checked P1-06 as a definition/audit task; research-data readiness remains explicitly false.  
 Next action: Add distinct authorized train/validation/test groups before model evaluation.
+
+## 2026-10-18 — P1-09 prospective protocol amendment and completion
+
+Checkpoint ID: P1-09  
+State: completed (after a dated, pre-test acceptance amendment)  
+Execution date/time: 2026-10-18T19:11:48Z  
+Executor: root AI agent  
+Code revision: baseline `60fc53a`; protocol amendment committed subsequently  
+Input/configuration IDs: `configs/evaluation/operating_point.json` v1, `protocol_predeclared_calibration_pending`
+
+Work performed: Recognized that numeric emission thresholds for models in Plans 3–4 cannot be selected before those models and human-labeled validation data exist. Before any locked-test data/result existed, amended P1-09 acceptance to freeze the metric thresholds, comparator, cohorts, target and **selection rule** now, while requiring numeric calibration from development/validation and a versioned lock before future held-out testing. No test tuning permission was added.
+
+Verification actually executed: `.venv/bin/python -m pytest tests/evaluation -q` (12 passed in the preceding evidence entry); inspected the amended plan, metric specification and machine-readable operating-point status for consistent wording. No locked research test was run or inspected.
+
+Observed result: Region–time matching uses predeclared IoU 0.30 and region Jaccard 0.50; the 80% validation recall floor, tie-breakers, 20%/5pp target and zero-baseline rule are specified. Numeric method emission thresholds are still absent and explicitly pending.
+
+Evidence: Amended `.ai/Development Plans/01-foundations-research-and-data.md`, `docs/phaselens/metrics.md`, `docs/phaselens/evidence/P1-09-metrics.md`, `configs/evaluation/operating_point.json`, and the earlier P1-09 in-progress log entry.
+
+Acceptance criteria: Revised foundation-stage metric/protocol criteria met; original numeric-threshold requirement is preserved as a future pre-test dependency.  
+Limitations / blockers: No validation labels/model scores yet; no model or real-video performance claim.  
+Checkpoint action: Checked P1-09 under the explicit pre-test amendment.  
+Next action: Populate validation data, calibrate each method, record the selected numbers and lock the configuration before any P5 test.

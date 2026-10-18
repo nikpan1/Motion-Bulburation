@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "status": "provisional_pre_validation",
+  "status": "protocol_predeclared_calibration_pending",
   "baseline_id": "linear_resampling_same_representation",
   "matching": {
     "min_temporal_iou": 0.3,
