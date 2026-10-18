@@ -234,3 +234,42 @@ Acceptance criteria: Run provenance fields, ignored media/cache/run storage and 
 Limitations / blockers: Determinism shown only for the synthetic generator; future video/model stages need their own tolerances.  
 Checkpoint action: Checked P1-10.  
 Next action: Integrate real media audit and foundations gate.
+
+## 2026-10-18 — P1-05 real RGB engineering pair
+
+Checkpoint ID: P1-05  
+State: completed  
+Execution date/time: 2026-10-18T19:09:48Z  
+Executor: data subagent; root media and audit verification  
+Code revision: baseline `7bc5abd`; data patch committed subsequently  
+Input/configuration IDs: `rohanx01/Squat-Analysis-Model@49db5ea`; `configs/data/development.yaml`; bodyweight squat engineering pair
+
+Work performed: Acquired two local H.264 RGB source videos under ignored `.artifacts/`, recorded pinned upstream source, project MIT license statement and media-rights caveat, subject/session/family IDs, source labels and non-sensitive hashes. Restricted use to internal noncommercial engineering smoke tests.
+
+Verification actually executed: Data subagent ran Git clone, `ffprobe` and `ffmpeg` frame decoding for both files; root ran `.venv/bin/python -c 'from phaselens.data_audit import audit_media; print(audit_media("configs/data/development.yaml"))'` (exit 0, `{'ok': True, 'issues': [], 'checked': 2}`), `ffprobe` on reference (526×956, 30 fps, 34.066667 s) and `ffmpeg` frame decode on execution (exit 0). The subagent visually inspected decoded frames and recorded both SHA-256 digests.
+
+Observed result: The files are openable real RGB video of one visible person performing bodyweight squats with analyzer overlays; the source's `correct`/`incorrect` filenames are unverified technique labels.  
+Evidence: `configs/data/development.yaml`, `docs/phaselens/data-access-audit.md`, `docs/phaselens/evidence/P1-05-data.md`; local ignored media hashes `6462bf4e22f81a481267c9329aa25ea6c7872c1a6ab9be7dc6a7e388ad001d7f` and `8888f825ddd06254a9e091a2c1c6441bfac3a01d62204761d67245c23814840d`.  
+Acceptance criteria: Real pair present/opened, hashes match, project-wide MIT basis and constrained permitted use documented; no media committed.  
+Limitations / blockers: Media-specific authorship/participant permission is not separately attested, so no training, benchmark, frame publication, redistribution or product use on this pair; one-repetition crops are pending Plan 2.  
+Checkpoint action: Checked P1-05 for its engineering-pair acceptance only.  
+Next action: Crop one repetition and ingest via the Plan 2 adapter; acquire separate authorized evaluation/training material.
+
+## 2026-10-18 — P1-06 leakage-resistant partition policy
+
+Checkpoint ID: P1-06  
+State: completed  
+Execution date/time: 2026-10-18T19:09:48Z  
+Executor: data subagent; root audit verification  
+Code revision: baseline `7bc5abd`; data patch committed subsequently  
+Input/configuration IDs: `configs/data/development.yaml`, schema 1.0
+
+Work performed: Defined development, train, validation and three locked-test axes, origin/derivative/session/subject/family grouping, inference-only locked references and unknown pretrained overlap. Implemented a JSON-compatible-YAML leakage and media audit with explicit `ok` versus research `ready` signals.
+
+Verification actually executed: `.venv/bin/python -m pytest tests/data -q` (13 tests passed in the subagent final run; root earlier 12 passed before its final hardening); `.venv/bin/python -m phaselens data audit --manifest configs/data/development.yaml` (exit 0, `ok:true`, `ready:false`, no issues, 2 development assets).  
+Observed result: Injected source/session/person/family leaks are caught by tests. The current manifest has no prohibited overlap but train/validation/locked-test are empty and pretrained overlap unknown.  
+Evidence: `src/phaselens/data_audit.py`, `tests/data/test_data_audit.py`, `configs/data/development.yaml`, `docs/phaselens/evidence/P1-06-splits.md`.  
+Acceptance criteria: Partition policy, automated audit and test-reference restriction specified and verified; unknown pretrained overlap disclosed.  
+Limitations / blockers: This is a completed split-policy checkpoint, **not** a populated research set or demonstrated generalization; `ready:false` must remain until future material is acquired.  
+Checkpoint action: Checked P1-06 as a definition/audit task; research-data readiness remains explicitly false.  
+Next action: Add distinct authorized train/validation/test groups before model evaluation.

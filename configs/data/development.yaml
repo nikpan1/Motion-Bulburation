@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "phaselens-development-2026-10-18",
+  "purpose": "Engineering smoke test and split-policy audit; not a research benchmark",
+  "splits": {
+    "development": {"locked": false, "label_access": "development"},
+    "train": {"locked": false, "label_access": "development"},
+    "validation": {"locked": false, "label_access": "development"},
+    "locked_test_new_person": {"locked": true, "label_access": "inference_only"},
+    "locked_test_new_exercise_family": {"locked": true, "label_access": "inference_only"},
+    "locked_test_combined": {"locked": true, "label_access": "inference_only"}
+  },
+  "policy": {
+    "atomic_groups": ["source_id+origin_recording_id", "source_id+subject_id+session_id"],
+    "base_split_subject_disjoint": true,
+    "new_person": "subject_id disjoint from all base splits",
+    "new_exercise_family": "exercise_family_id disjoint from all base splits",
+    "combined": "subject_id and exercise_family_id disjoint from all base splits",
+    "locked_test_reference_use": "inference input only; no tuning labels or threshold selection",
+    "pretrained_model_overlap": "unknown until the selected model and its training corpus are audited"
+  },
+  "sources": [
+    {
+      "source_id": "rohanx01-squat-analysis-model-49db5ea",
+      "repository": "https://github.com/rohanx01/Squat-Analysis-Model",
+      "commit": "49db5ea81034f22b9d46df6123098e0e80b81c34",
+      "readme": "https://github.com/rohanx01/Squat-Analysis-Model/blob/49db5ea81034f22b9d46df6123098e0e80b81c34/README.md",
+      "license_url": "https://github.com/rohanx01/Squat-Analysis-Model/blob/49db5ea81034f22b9d46df6123098e0e80b81c34/LICENSE",
+      "rights_basis": "Repository README states that the project is MIT-licensed and includes these sample result videos. Media-specific authorship is not separately documented.",
+      "permitted_uses": ["internal_noncommercial_engineering_smoke_test"],
+      "excluded_uses": ["clinical_ground_truth", "measured_research_benchmark", "production_video_redistribution", "model_training_until_rights_rechecked"]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "rohan_correct_result_video",
+      "source_id": "rohanx01-squat-analysis-model-49db5ea",
+      "source_path": "Results/correct_results.mp4",
+      "source_url": "https://github.com/rohanx01/Squat-Analysis-Model/blob/49db5ea81034f22b9d46df6123098e0e80b81c34/Results/correct_results.mp4",
+      "origin_recording_id": "rohan_bodyweight_squat_results_conservative_group",
+      "subject_id": "rohan_results_subject_unverified_1",
+      "session_id": "rohan_results_session_unverified_1",
+      "exercise_family_id": "bodyweight_squat",
+      "task_variant": "bodyweight squat, side view, analyzer screen recording",
+      "split": "development",
+      "modality": "rgb_video",
+      "access_status": "verified",
+      "license": "MIT_project_scope_media_authorship_unverified",
+      "permitted_uses": ["internal_noncommercial_engineering_smoke_test"],
+      "pair_id": "rohan_bodyweight_squat_smoke",
+      "pair_role": "reference",
+      "pair_role_basis": "Source filename says correct; this is not an expert validation of technique.",
+      "local_path": ".artifacts/phaselens/media/rohanx01-squat-analysis-model-49db5ea/correct_results.mp4",
+      "sha256": "6462bf4e22f81a481267c9329aa25ea6c7872c1a6ab9be7dc6a7e388ad001d7f",
+      "bytes": 30240343,
+      "width": 526,
+      "height": 956,
+      "fps": "30/1",
+      "duration_s": 34.066667,
+      "video_codec": "h264",
+      "subject_identity_confidence": "same-visible-person-across-two-files; actual identity unverified",
+      "source_interval_s": [0.0, 34.066667],
+      "tuning_label_access": "none"
+    },
+    {
+      "asset_id": "rohan_incorrect_result_video",
+      "source_id": "rohanx01-squat-analysis-model-49db5ea",
+      "source_path": "Results/incorrect_results.mp4",
+      "source_url": "https://github.com/rohanx01/Squat-Analysis-Model/blob/49db5ea81034f22b9d46df6123098e0e80b81c34/Results/incorrect_results.mp4",
+      "origin_recording_id": "rohan_bodyweight_squat_results_conservative_group",
+      "subject_id": "rohan_results_subject_unverified_1",
+      "session_id": "rohan_results_session_unverified_1",
+      "exercise_family_id": "bodyweight_squat",
+      "task_variant": "bodyweight squat, side view, analyzer screen recording",
+      "split": "development",
+      "modality": "rgb_video",
+      "access_status": "verified",
+      "license": "MIT_project_scope_media_authorship_unverified",
+      "permitted_uses": ["internal_noncommercial_engineering_smoke_test"],
+      "pair_id": "rohan_bodyweight_squat_smoke",
+      "pair_role": "execution",
+      "pair_role_basis": "Source filename says incorrect; this is not an expert validation of technique.",
+      "local_path": ".artifacts/phaselens/media/rohanx01-squat-analysis-model-49db5ea/incorrect_results.mp4",
+      "sha256": "8888f825ddd06254a9e091a2c1c6441bfac3a01d62204761d67245c23814840d",
+      "bytes": 16412585,
+      "width": 506,
+      "height": 968,
+      "fps": "30/1",
+      "duration_s": 19.8,
+      "video_codec": "h264",
+      "subject_identity_confidence": "same-visible-person-across-two-files; actual identity unverified",
+      "source_interval_s": [0.0, 19.8],
+      "tuning_label_access": "none"
+    }
+  ],
+  "acquisition": {
+    "command": "git clone https://github.com/rohanx01/Squat-Analysis-Model.git; git checkout 49db5ea81034f22b9d46df6123098e0e80b81c34; copy Results/{correct_results,incorrect_results}.mp4 under .artifacts/phaselens/media/rohanx01-squat-analysis-model-49db5ea/",
+    "exact_steps": "See docs/phaselens/data-access-audit.md",
+    "redistribute_media_in_git": false
+  }
+}

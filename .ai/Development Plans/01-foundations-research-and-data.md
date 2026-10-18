@@ -53,7 +53,7 @@ The first baseline may use a restricted same-view 2D representation if clearly l
 
   **Evidence:** Contract definitions, versioned example fixtures, and contract verification output.
 
-- [ ] **P1-05 — Materialize an authorized engineering data slice.**
+- [x] **P1-05 — Materialize an authorized engineering data slice.**
 
   Select accessible data for development and future learning. Create a manifest recording source, subject/session/exercise-family identifiers, modalities, licenses, permitted uses, and acquisition procedure. Obtain at least one real RGB reference/execution pair suitable for a smoke test without committing restricted recordings.
 
@@ -61,7 +61,7 @@ The first baseline may use a restricted same-view 2D representation if clearly l
 
   **Evidence:** Non-sensitive manifest and access audit; ignored artifact paths plus authorized retrieval instructions.
 
-- [ ] **P1-06 — Define leakage-resistant data partitions.**
+- [x] **P1-06 — Define leakage-resistant data partitions.**
 
   Specify development, training, validation, and locked test partitions. Group derived clips, all views, crops, retargeted variants, and synthetic edits of one source recording. Distinguish new-person, new-exercise-family, and combined tests. Audit known overlap with pretrained model data where possible.
 
