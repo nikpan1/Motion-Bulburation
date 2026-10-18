@@ -375,3 +375,129 @@ Evidence: `docs/phaselens/evidence/P2-01-decoding.md`, `tests/ingestion/test_vid
 Limitations: Complete decode still traverses intermediate frames; random seeking is not implemented.  
 Checkpoint action: P2-01 checked again after real full-run evidence.  
 Next action: Validate full adapter, observations and gate on both source videos.
+
+## 2026-10-18 — P2-03 backend adapter and subject policy
+
+Checkpoint ID: P2-03  
+State: completed  
+Execution date/time: 2026-10-18T19:37:22Z  
+Executor: root AI agent  
+Code revision: after `427c7f6`, implementation committed subsequently  
+Input/configuration IDs: `configs/observation.yaml`; YOLO11n-pose SHA `869e83fc…`; both manifest RGB videos; CPU
+
+Work performed: Added strict YOLO-to-COCO parser, verified local-weight adapter and conservative one-person policy. Reappearance after any detector loss now explicitly fails instead of assuming box proximity proves identity.  
+Verification actually executed: `.venv/bin/python -m pytest tests/observations -q` (13 passed); real CLI full runs of both manifest videos; missing-model real CLI diagnostic.  
+Observed result: 103 and 60 samples, one person each; missing model returned `unsupported_input` with no pose.  
+Evidence: `docs/phaselens/evidence/P2-03-adapter.md`, ignored gate bundles and parser/tracker fixtures.  
+Acceptance criteria: Parser, real integration, two-person/loss/jump/missing-weight policies verified.  
+Limitations / blockers: No appearance reidentification or identity certification during a continuous overlapping switch.  
+Checkpoint action: Checked P2-03.  
+Next action: Fix the named skeleton and coordinate conventions.
+
+## 2026-10-18 — P2-04 canonical skeleton
+
+Checkpoint ID: P2-04  
+State: completed  
+Execution date/time: 2026-10-18T19:37:22Z  
+Executor: root AI agent  
+Code revision: after `427c7f6`, implementation committed subsequently  
+Input/configuration IDs: COCO-17 order, `coco17-yolo11n-pose-v1`
+
+Work performed: Defined 17 named slots, parents, generic regions, left/right reflection and unsupported anatomy; generated the labeled SVG.  
+Verification actually executed: `.venv/bin/python -m pytest tests/observations -q` (13 passed); `.venv/bin/python scripts/export_coco_skeleton.py` (exit 0); inspected real overlay sheets.  
+Observed result: Named wrist positions and side swaps matched fixtures; low-score ankle remained null, 16-point input rejected.  
+Evidence: `docs/phaselens/evidence/P2-04-skeleton.md`, `docs/phaselens/skeleton.md`, generated SVG.  
+Acceptance criteria: Stable mapping, missingness, reflection and shared anatomical regions verified.  
+Limitations / blockers: Side-view real videos cannot independently prove left/right anatomical identity; 2D landmarks are not joint centers.  
+Checkpoint action: Checked P2-04.  
+Next action: Validate reversible comparison coordinates.
+
+## 2026-10-18 — P2-05 coordinate transform
+
+Checkpoint ID: P2-05  
+State: completed  
+Execution date/time: 2026-10-18T19:37:22Z  
+Executor: root AI agent  
+Code revision: after `427c7f6`, implementation committed subsequently  
+Input/configuration IDs: normalized display-image 2D and optional median projected torso units
+
+Work performed: Added stable clip-scale root-relative transform with saved per-frame roots and inverse projection. Documented pixels, image fractions and projected torso units.  
+Verification actually executed: Coordinate fixtures in `.venv/bin/python -m pytest tests/observations -q` (13 passed); checked normalization availability in both real gate bundles.  
+Observed result: Translation/0.7 scale fixture preserved normalized points; inverse recovered original points; both real bundles expose the transform.  
+Evidence: `docs/phaselens/evidence/P2-05-coordinates.md`, `docs/phaselens/coordinate-conventions.md`.  
+Acceptance criteria: Units, axes, reversible transform and non-erasing normalization documented and tested.  
+Limitations / blockers: Same-view projected 2D only; no physical 3D or cross-view invariance.  
+Checkpoint action: Checked P2-05.  
+Next action: Preserve missingness without inventing observations.
+
+## 2026-10-18 — P2-06 missingness and uncertainty
+
+Checkpoint ID: P2-06  
+State: completed  
+Execution date/time: 2026-10-18T19:37:22Z  
+Executor: root AI agent  
+Code revision: after `427c7f6`, implementation committed subsequently  
+Input/configuration IDs: score 0.30; preview gap 0.25 s; 3 Hz; both real gate bundles
+
+Work performed: Added four joint states, long-gap summary and separate bounded interpolation preview while keeping raw nulls and uncalibrated scores.  
+Verification actually executed: Occlusion/out-of-frame/no-person fixtures in `.venv/bin/python -m pytest tests/observations -q` (13 passed); inspected both real quality JSON files.  
+Observed result: Reference 184/1,751 and execution 120/1,020 slots low-score; 11 and 4 long runs; no primary-pose imputation.  
+Evidence: `docs/phaselens/evidence/P2-06-quality.md`, `quality.json` in ignored gate bundles.  
+Acceptance criteria: Distinct missing states, raw masks, long unknown gaps and limited preview policy verified.  
+Limitations / blockers: Confidence is uncalibrated; cause of far-side missingness cannot be proven; the 0.25-s policy is engineering judgment, not label-calibrated.  
+Checkpoint action: Checked P2-06.  
+Next action: Add exercise-independent consistency diagnostics.
+
+## 2026-10-18 — P2-07 biomechanical diagnostics
+
+Checkpoint ID: P2-07  
+State: completed  
+Execution date/time: 2026-10-18T19:37:22Z  
+Executor: root AI agent  
+Code revision: after `427c7f6`, implementation committed subsequently  
+Input/configuration IDs: common COCO-17 skeleton; correction disabled by default; 0.01 image-fraction cap
+
+Work performed: Added projected edge-length variation, trajectory-speed summaries and an optional capped confidence-weighted temporal preview, preserving raw and displacement separately.  
+Verification actually executed: Noise and sustained local wrist-deviation fixtures in `.venv/bin/python -m pytest tests/observations -q` (13 passed).  
+Observed result: Smoother reduces a 0.10 isolated spike slightly but leaves more than 0.08; a sustained deviation also remains measurable.  
+Evidence: `docs/phaselens/evidence/P2-07-biomechanics.md`, real `biomechanics.json` and `correction.json`.  
+Acceptance criteria: Generic diagnostics, optional ablation path, raw/corrected displacement and preservation failure documented.  
+Limitations / blockers: Image-projected segment variation is not physical rigidity; correction does not prove greater certainty.  
+Checkpoint action: Checked P2-07.  
+Next action: Test only justified coordinate invariants.
+
+## 2026-10-18 — P2-08 invariant matrix
+
+Checkpoint ID: P2-08  
+State: completed  
+Execution date/time: 2026-10-18T19:37:22Z  
+Executor: root AI agent  
+Code revision: after `427c7f6`, implementation committed subsequently  
+Input/configuration IDs: deterministic resize/translation/scale/reflection/subsampling fixtures
+
+Work performed: Declared supported and unsupported transformations with numerical expectations.  
+Verification actually executed: `.venv/bin/python -m pytest tests/observations -q` (13 passed).  
+Observed result: Resize and stable-scale expectations passed; explicit mirror swaps sides; common sampled frames match; camera-rotated point differs.  
+Evidence: `docs/phaselens/evidence/P2-08-invariants.md`, observation fixture tests.  
+Acceptance criteria: Hand-derived invariant matrix, tolerances and unsupported camera-view claim documented.  
+Limitations / blockers: Deterministic checks are not a real cross-camera accuracy evaluation.  
+Checkpoint action: Checked P2-08.  
+Next action: Package CLI and provenance.
+
+## 2026-10-18 — P2-09 extraction interface and cache
+
+Checkpoint ID: P2-09  
+State: completed  
+Execution date/time: 2026-10-18T19:37:22Z  
+Executor: root AI agent  
+Code revision: after `427c7f6`, implementation committed subsequently  
+Input/configuration IDs: pinned observation config SHA `b54c296e…`, model SHA `869e83fc…`, real RGB manifests
+
+Work performed: Added CLI, run bundle, content-addressed cache including code/model/video/config/crop, per-artifact success hashes, fail-only diagnostic and `RunManifest`.  
+Verification actually executed: CLI fake-backend/real-decoder tests; full real reference/execution; real warm hit; score-threshold invalidation; missing model and empty video.  
+Observed result: Reference key `941575fd…` hit on repeated input; score 0.40 key differed and reduced execution observed slots 900→880; unsuitable runs produced no pose.  
+Evidence: `docs/phaselens/evidence/P2-09-extraction.md`, `docs/phaselens/observation-extraction.md`, ignored local bundles.  
+Acceptance criteria: New output directories, provenance, verified hit, invalidation and no fake valid partial bundle.  
+Limitations / blockers: Warm hit still hashes/probes input; cached metadata describes originating cold run.  
+Checkpoint action: Checked P2-09.  
+Next action: Complete real-video visual review and runtime gate.

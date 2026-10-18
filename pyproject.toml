@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "phaselens"
 version = "0.1.0"
-description = "Research foundations for reference-conditioned exercise comparison"
+description = "Research pipeline for video pose observation and reference-conditioned exercise comparison"
 readme = "README.md"
 requires-python = ">=3.12"
 license = {text = "Research use; see repository and individual data licenses"}

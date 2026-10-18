@@ -37,7 +37,7 @@ The target serialized output is a `PoseSequence` with coordinates shaped `T×J×
 
   **Evidence:** `docs/decisions/0002-pose-observation-backend.md` and a smoke-run summary.
 
-- [ ] **P2-03 — Implement the backend adapter and person policy.**
+- [x] **P2-03 — Implement the backend adapter and person policy.**
 
   Convert model output into the P1 contract. Support one selected person; maintain identity across frames or return an explicit unsupported/ambiguous state when identity cannot be maintained. Make device selection and failures visible.
 
@@ -45,7 +45,7 @@ The target serialized output is a `PoseSequence` with coordinates shaped `T×J×
 
   **Evidence:** Adapter output samples, model invocation logs, and person-selection examples.
 
-- [ ] **P2-04 — Implement and validate skeleton mapping.**
+- [x] **P2-04 — Implement and validate skeleton mapping.**
 
   Specify canonical joint order, joint definitions, anatomical regions, parent links, left/right labels, and unsupported joints. Distinguish joint centers from surface landmarks. Record virtual-joint construction where needed.
 
@@ -53,7 +53,7 @@ The target serialized output is a `PoseSequence` with coordinates shaped `T×J×
 
   **Evidence:** Skeleton specification and a labeled overlay or diagram with mapping verification.
 
-- [ ] **P2-05 — Define comparison coordinates and normalization.**
+- [x] **P2-05 — Define comparison coordinates and normalization.**
 
   Separate image coordinates, model camera coordinates, root-relative coordinates, and any calibrated physical coordinates. Use stable morphology estimates for optional scale normalization. Preserve raw transforms so outputs can be projected back to each video.
 
@@ -61,7 +61,7 @@ The target serialized output is a `PoseSequence` with coordinates shaped `T×J×
 
   **Evidence:** Coordinate transformation tests and `docs/phaselens/coordinate-conventions.md`.
 
-- [ ] **P2-06 — Carry missingness and observation uncertainty.**
+- [x] **P2-06 — Carry missingness and observation uncertainty.**
 
   Represent unavailable landmarks, occlusions, low-confidence estimates, and long gaps separately. Define a limited interpolation policy with a maximum gap selected on development data. Expose quality summaries without treating confidence as ground-truth accuracy.
 
@@ -69,7 +69,7 @@ The target serialized output is a `PoseSequence` with coordinates shaped `T×J×
 
   **Evidence:** Occlusion fixtures, before/after masks, and a quality-policy configuration.
 
-- [ ] **P2-07 — Add generic biomechanical consistency checks.**
+- [x] **P2-07 — Add generic biomechanical consistency checks.**
 
   Measure segment-length stability, trajectory continuity, and reconstruction plausibility in the declared coordinate system. If correction is used, implement it as an optional, confidence-weighted layer with raw and corrected outputs plus per-joint displacement.
 
@@ -77,7 +77,7 @@ The target serialized output is a `PoseSequence` with coordinates shaped `T×J×
 
   **Evidence:** Raw/corrected comparison on noise and injected-deviation fixtures, with a preservation failure case if found.
 
-- [ ] **P2-08 — Verify coordinate and observation invariants.**
+- [x] **P2-08 — Verify coordinate and observation invariants.**
 
   Test known transformations: image resize, allowed global translation/scale changes, explicit mirroring, and source frame-rate changes. Verify only invariants that the declared representation should support; camera rotation is not automatically an invariant of 2D landmarks.
 
@@ -85,7 +85,7 @@ The target serialized output is a `PoseSequence` with coordinates shaped `T×J×
 
   **Evidence:** A compact invariant matrix and the executed checks. Tolerances are numerical/observational controls, not exercise-quality rules.
 
-- [ ] **P2-09 — Deliver extraction CLI, cache, and provenance.**
+- [x] **P2-09 — Deliver extraction CLI, cache, and provenance.**
 
   Implement a command accepting a video and optional interval and writing `PoseSequence`, metadata, overlay preview, and `RunManifest`. Cache keys include video hash, crop, sampling, estimator/weight version, mapping, and normalization configuration.
 

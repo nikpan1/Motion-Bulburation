@@ -20,6 +20,12 @@ def build_parser() -> argparse.ArgumentParser:
     data_commands = data.add_subparsers(dest="data_command")
     audit = data_commands.add_parser("audit", help="Check split leakage and provenance")
     audit.add_argument("--manifest", required=True, help="JSON-compatible YAML manifest")
+    extract = commands.add_parser("extract", help="Extract auditable 2D pose observations from a local RGB video")
+    extract.add_argument("--video", required=True)
+    extract.add_argument("--config", default="configs/observation.yaml")
+    extract.add_argument("--out", required=True)
+    extract.add_argument("--start", type=float, default=0.0, help="source-time crop start in seconds")
+    extract.add_argument("--end", type=float, default=None, help="source-time crop end in seconds")
     return parser
 
 
@@ -38,6 +44,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "data":
         parser.print_help()
         return 0
+    if args.command == "extract":
+        from phaselens.extraction import extract_to_directory
+
+        result = extract_to_directory(args.video, args.config, args.out,
+                                      start_s=args.start, end_s=args.end)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0 if result["status"] == "ok" else 1
     parser.error("Unknown command")
     return 2
 

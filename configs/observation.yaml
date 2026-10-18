@@ -1,0 +1,23 @@
+{
+  "schema_version": "phaselens.observation.v1",
+  "backend": "ultralytics-yolo11n-pose",
+  "backend_package_version": "8.4.182",
+  "model_path": ".artifacts/phaselens/models/yolo11n-pose.pt",
+  "model_sha256": "869e83fcdffdc7371fa4e34cd8e51c838cc729571d1635e5141e3075e9319dc0",
+  "device": "cpu",
+  "image_size": 640,
+  "detection_confidence": 0.25,
+  "min_joint_score": 0.30,
+  "sample_fps": 3.0,
+  "max_missing_s": 1.0,
+  "max_center_jump_fraction": 0.25,
+  "interpolation_max_gap_s": 0.25,
+  "correction_enabled": false,
+  "preview_every_s": 1.0,
+  "skeleton_id": "coco17-yolo11n-pose-v1",
+  "canonical_representation": "normalized_2d",
+  "normalization": "optional_median_projected_torso_root_relative",
+  "data_manifest": "configs/data/development.yaml",
+  "split_manifest": "configs/data/development.yaml",
+  "cache_dir": ".artifacts/phaselens/cache"
+}
