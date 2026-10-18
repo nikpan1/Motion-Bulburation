@@ -1,0 +1,22 @@
+{
+  "schema_version": "phaselens.compare-pair.v1",
+  "pair_id": "rohan_derived_two_video_cycles_engineering",
+  "task_id": "bodyweight_squat_side_view_engineering",
+  "data_role": "engineering_derived_same_recording_only",
+  "reference_run": ".artifacts/phaselens/runs/p3-derived-reference",
+  "execution_run": ".artifacts/phaselens/runs/p3-derived-execution",
+  "expected_reference_video_sha256": "9ca1010a400af5f7ad4643ce1e048299aa2c0b6ee6a95e870f19344b7a66e5ec",
+  "expected_execution_video_sha256": "d9c9029c4a3031180c23d227e40408566c950fcdfb330e31c6fdc658c030c572",
+  "reference_asset_alias": "video-9ca1010a400af5f7",
+  "execution_asset_alias": "video-d9c9029c4a303118",
+  "reference_interval_s": [0.0, 5.49],
+  "execution_interval_s": [0.0, 5.49],
+  "completion_review": "complete",
+  "completion_basis": "P2-10 visual review and two verified FFmpeg-derived files; both movements return upright",
+  "source_group_id": "rohan_bodyweight_squat_results_conservative_group",
+  "parent_video_sha256": "6462bf4e22f81a481267c9329aa25ea6c7872c1a6ab9be7dc6a7e388ad001d7f",
+  "reference_parent_offset_s": 0.0,
+  "execution_parent_offset_s": 6.0,
+  "independent_recordings": false,
+  "expert_quality_labels": false
+}

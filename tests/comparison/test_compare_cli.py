@@ -1,4 +1,5 @@
 import json
+import hashlib
 from pathlib import Path
 
 from phaselens.comparison_cli import compare_to_directory
@@ -14,11 +15,14 @@ def _observation_run(root: Path, label: str, *, start: float) -> Path:
     run = root / label
     run.mkdir()
     times = (start, start + .5, start + 1)
+    video_sha = hashlib.sha256(f"video-{label}".encode()).hexdigest()
     pose = PoseSequence(f"pose-{label}", f"video-{label}", "abstract-marker-v1",
                         ("marker",), "normalized_2d", "normalized_image", "unit_interval",
                         times, (((0.0, .3),), ((.5, .3),), ((1.0, .3),)),
-                        ((1.0,), (1.0,), (1.0,)), (start, start + 1))
+                        ((1.0,), (1.0,), (1.0,)), (start, start + 1),
+                        provenance={"video_sha256": video_sha})
     _write(run / "pose.json", pose.to_dict())
+    _write(run / "metadata.json", {"input_sha256": video_sha})
     _write(run / "frame-mapping.json", [
         {"sample_index": i, "source_frame_index": i, "source_timestamp_s": t}
         for i, t in enumerate(times)])
@@ -30,7 +34,7 @@ def _observation_run(root: Path, label: str, *, start: float) -> Path:
     )
     save_run_manifest(manifest, run / "run-manifest.json")
     _write(run / "success.json", {"file_sha256": {
-        name: sha256_file(run / name) for name in ("pose.json", "frame-mapping.json")}})
+        name: sha256_file(run / name) for name in ("pose.json", "frame-mapping.json", "metadata.json")}})
     return run
 
 
@@ -44,6 +48,8 @@ def test_comparison_cli_writes_contract_source_pairs_and_abstention(tmp_path) ->
         "reference_interval_s": [2, 3], "execution_interval_s": [8, 9],
         "completion_review": "complete", "completion_basis": "deterministic test fixture",
         "source_group_id": "test-group",
+        "expected_reference_video_sha256": hashlib.sha256(b"video-ref").hexdigest(),
+        "expected_execution_video_sha256": hashlib.sha256(b"video-exe").hexdigest(),
     }
     pair_file = tmp_path / "pair.json"
     _write(pair_file, pair)
@@ -62,6 +68,25 @@ def test_comparison_cli_writes_contract_source_pairs_and_abstention(tmp_path) ->
     assert json.loads((tmp_path / "abstained/movement-events.json").read_text()) == []
 
 
+def test_pair_rejects_wrong_pinned_video_hash(tmp_path) -> None:
+    ref = _observation_run(tmp_path, "ref", start=2)
+    exe = _observation_run(tmp_path, "exe", start=8)
+    pair = {
+        "schema_version": "phaselens.compare-pair.v1", "pair_id": "test-pair", "task_id": "test-task",
+        "data_role": "synthetic_test", "reference_run": str(ref), "execution_run": str(exe),
+        "reference_asset_alias": "video-ref", "execution_asset_alias": "video-exe",
+        "reference_interval_s": [2, 3], "execution_interval_s": [8, 9],
+        "completion_review": "complete", "completion_basis": "deterministic test fixture",
+        "source_group_id": "test-group", "expected_reference_video_sha256": "0" * 64,
+        "expected_execution_video_sha256": hashlib.sha256(b"video-exe").hexdigest(),
+    }
+    pair_file = tmp_path / "pair.json"
+    _write(pair_file, pair)
+    result = compare_to_directory(pair_file, "configs/comparison-baselines.json", "dtw", tmp_path / "failed")
+    assert result["status"] == "unsupported_input"
+    assert not (tmp_path / "failed/alignment.json").exists()
+
+
 def test_tampered_input_produces_only_diagnostic(tmp_path) -> None:
     ref = _observation_run(tmp_path, "ref", start=2)
     exe = _observation_run(tmp_path, "exe", start=8)
@@ -73,6 +98,8 @@ def test_tampered_input_produces_only_diagnostic(tmp_path) -> None:
         "reference_interval_s": [2, 3], "execution_interval_s": [8, 9],
         "completion_review": "complete", "completion_basis": "deterministic test fixture",
         "source_group_id": "test-group",
+        "expected_reference_video_sha256": hashlib.sha256(b"video-ref").hexdigest(),
+        "expected_execution_video_sha256": hashlib.sha256(b"video-exe").hexdigest(),
     }
     pair_file = tmp_path / "pair.json"
     _write(pair_file, pair)

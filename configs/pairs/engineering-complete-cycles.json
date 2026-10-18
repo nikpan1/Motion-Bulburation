@@ -5,6 +5,8 @@
   "data_role": "engineering_smoke_only",
   "reference_run": ".artifacts/phaselens/runs/p2-complete-reference-cycle-1",
   "execution_run": ".artifacts/phaselens/runs/p2-complete-reference-cycle-2",
+  "expected_reference_video_sha256": "6462bf4e22f81a481267c9329aa25ea6c7872c1a6ab9be7dc6a7e388ad001d7f",
+  "expected_execution_video_sha256": "6462bf4e22f81a481267c9329aa25ea6c7872c1a6ab9be7dc6a7e388ad001d7f",
   "reference_asset_alias": "rohan_correct_cycle_1_clip_asset",
   "execution_asset_alias": "rohan_correct_cycle_2_clip_asset",
   "reference_interval_s": [0.0, 5.5],

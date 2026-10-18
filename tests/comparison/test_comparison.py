@@ -1,4 +1,5 @@
 import pytest
+from dataclasses import replace
 
 from phaselens.comparison import ComparisonConfig, compare_features
 from phaselens.comparison_features import FeatureFrame, FeatureSequence
@@ -23,6 +24,20 @@ def test_tempo_only_and_local_difference_stay_distinct() -> None:
     assert deviation["status"] == "ok"
     assert any(event["body_region"] == "right_upper_limb" for event in deviation["events"])
     assert all(event["task_relevance"] == "unknown" for event in deviation["events"])
+
+
+def test_local_deviation_survives_global_tempo_change() -> None:
+    payload = generate_fixture("local_deviation", samples_per_sequence=61)
+    ref = fixture_features(payload, "reference")
+    execution = fixture_features(payload, "execution")
+    compressed = replace(execution,
+                         times_s=tuple(round(t * .7, 7) for t in execution.times_s),
+                         source_interval_s=(0.0, execution.source_interval_s[1] * .7))
+    output = compare_features(ref, compressed, pair_id="local-and-tempo",
+                              method="dtw", config=ComparisonConfig())
+    assert output["status"] == "ok"
+    assert any(event["body_region"] == "right_upper_limb" for event in output["events"])
+    assert output["timing"]["execution_to_reference_duration_ratio"] == pytest.approx(.7)
 
 
 def test_resampling_false_observation_from_leading_idle_is_not_hidden() -> None:

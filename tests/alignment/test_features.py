@@ -34,6 +34,12 @@ def test_hidden_marker_is_not_zero_and_interpolation_requires_both_endpoints() -
     assert sampled.positions[0] is None
 
 
+def test_selected_interval_is_preserved_in_feature_contract() -> None:
+    feature = extract_features(trajectory(.1), interval_s=(2.2, 2.8))
+    assert feature.source_interval_s == (2.2, 2.8)
+    assert feature.indices[0] == 2 and feature.indices[-1] == 8
+
+
 def test_synthetic_fixture_keeps_abstract_units_and_masks() -> None:
     data = generate_fixture("occlusion", samples_per_sequence=31)
     feature = fixture_features(data, "execution")

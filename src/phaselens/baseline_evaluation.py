@@ -189,6 +189,10 @@ def evaluate_development(protocol_path: str | Path, config_path: str | Path,
                             ("incomplete_two_file_pair", protocol["real_incomplete_pair"])):
             run = out / "raw" / "real" / f"{method}-{label}"
             result = compare_to_directory(pair, config_path, method, run)
+            expected_status = "ok" if label == "complete_same_recording_cycles" else "insufficient_observation"
+            if result["status"] != expected_status:
+                raise ValueError(f"real engineering row {method}/{label} returned {result['status']}; "
+                                 "materialize and verify P2 input runs before evaluating")
             real_rows.append({"case": label, "method": method, "data_kind": "real_engineering",
                               "status": result["status"], "reason_codes": result["reason_codes"],
                               "movement_event_count": result.get("movement_events"),

@@ -118,4 +118,4 @@ def extract_features(pose: PoseSequence, *, interval_s: tuple[float, float] | No
         frames.append(FeatureFrame(positions, _directions(positions, edges),
                                    tuple(velocities), pose.visibility[source_index]))
     return FeatureSequence(pose.sequence_id, pose.joint_names, pose.units, "real_pose",
-                           pose.source_interval_s, indices, times, tuple(frames), edges, regions)
+                           (start, end), indices, times, tuple(frames), edges, regions)

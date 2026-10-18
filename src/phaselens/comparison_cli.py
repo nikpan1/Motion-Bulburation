@@ -26,15 +26,19 @@ def _write(path: Path, value) -> None:
     path.write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
 
 
-def _input_run(path: str | Path) -> tuple[PoseSequence, RunManifest, str]:
+def _input_run(path: str | Path) -> tuple[PoseSequence, RunManifest, str, str]:
     root = Path(path)
     success = _json(root / "success.json")
     expected = success["file_sha256"]
-    if "pose.json" not in expected or "frame-mapping.json" not in expected:
-        raise ValueError("input run lacks signed pose or frame mapping")
+    if not {"pose.json", "frame-mapping.json", "metadata.json"} <= set(expected):
+        raise ValueError("input run lacks signed pose, metadata or frame mapping")
     if not all(sha256_file(root / name) == digest for name, digest in expected.items()):
         raise ValueError("input run artifact hash mismatch")
     pose = PoseSequence.from_dict(_json(root / "pose.json"))
+    metadata = _json(root / "metadata.json")
+    video_sha = metadata["input_sha256"]
+    if pose.provenance.get("video_sha256") != video_sha:
+        raise ValueError("input pose and metadata source video hashes differ")
     manifest = RunManifest.from_dict(_json(root / "run-manifest.json"))
     if manifest.status != "ok":
         raise ValueError("input observation run is not ok")
@@ -44,7 +48,7 @@ def _input_run(path: str | Path) -> tuple[PoseSequence, RunManifest, str]:
         for i, t in enumerate(pose.timestamps_s)
     ):
         raise ValueError("input frame mapping does not match canonical pose")
-    return pose, manifest, expected["pose.json"]
+    return pose, manifest, expected["pose.json"], video_sha
 
 
 def _comparison_config(config: dict) -> ComparisonConfig:
@@ -77,8 +81,11 @@ def compare_to_directory(pair_path: str | Path, config_path: str | Path,
         if method not in config["method_ids"]:
             raise ValueError("unknown comparator method")
         algorithm = _comparison_config(config)
-        ref, ref_manifest, ref_sha = _input_run(pair_config["reference_run"])
-        exe, exe_manifest, exe_sha = _input_run(pair_config["execution_run"])
+        ref, ref_manifest, ref_sha, ref_video_sha = _input_run(pair_config["reference_run"])
+        exe, exe_manifest, exe_sha, exe_video_sha = _input_run(pair_config["execution_run"])
+        if (ref_video_sha != pair_config["expected_reference_video_sha256"] or
+                exe_video_sha != pair_config["expected_execution_video_sha256"]):
+            raise ValueError("input video hash differs from the pinned pair configuration")
         original_asset_ids = [ref.video_asset_id, exe.video_asset_id]
         # Distinct clips from one recording are distinct engineering assets,
         # while provenance retains the original source video identity.
@@ -103,6 +110,7 @@ def compare_to_directory(pair_path: str | Path, config_path: str | Path,
             "method_id": method, "config_sha256": sha256_json(config),
             "pair_config_sha256": sha256_json(pair_config),
             "reference_pose_sha256": ref_sha, "execution_pose_sha256": exe_sha,
+            "reference_video_sha256": ref_video_sha, "execution_video_sha256": exe_video_sha,
             "original_video_asset_ids": original_asset_ids,
             "effective_clip_asset_ids": [ref.video_asset_id, exe.video_asset_id],
             "source_group_id": pair_config["source_group_id"],
