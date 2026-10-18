@@ -41,6 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--out", required=True)
     train = commands.add_parser("train", help="Train a clearly labeled synthetic-only dual-head diagnostic")
     train.add_argument("--config", default="configs/training/dual-head-synthetic.json")
+    train.add_argument("--model-seed", type=int, help="vary only model initialization/order; hold synthetic pairs fixed")
     train.add_argument("--out", required=True)
     explain = commands.add_parser("explain-check", help="Run synthetic-only reference-derived intervention controls")
     explain.add_argument("--model", required=True)
@@ -96,7 +97,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "train":
         from phaselens.learning import train_synthetic
 
-        result = train_synthetic(args.config, args.out)
+        result = train_synthetic(args.config, args.out, model_seed=args.model_seed)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0
     if args.command == "explain-check":

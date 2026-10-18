@@ -123,7 +123,8 @@ def evaluate_model(model: DualHeadEncoder, pairs: list[LearningPair], config: di
                                                     if row["negative_score_mean"] is not None]))}
 
 
-def train_synthetic(config_path: str | Path, output_dir: str | Path) -> dict:
+def train_synthetic(config_path: str | Path, output_dir: str | Path,
+                    *, model_seed: int | None = None) -> dict:
     config = load_config(config_path)
     if config.get("experiment_role") != "synthetic_generator_diagnostic_only":
         raise ValueError("real training is disabled until data rights and independent splits are documented")
@@ -132,7 +133,9 @@ def train_synthetic(config_path: str | Path, output_dir: str | Path) -> dict:
         raise FileExistsError(f"training output already exists: {output}")
     output.mkdir(parents=True)
     torch.set_num_threads(min(2, torch.get_num_threads()))
-    seed = config["seed"]
+    seed = int(config["seed"] if model_seed is None else model_seed)
+    if seed < 0:
+        raise ValueError("model seed must be nonnegative")
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -198,6 +201,7 @@ def train_synthetic(config_path: str | Path, output_dir: str | Path) -> dict:
             "role": "synthetic_generator_diagnostic_only", "research_test_eligible": False,
             "real_training_pairs": 0, "expert_labels": 0, "parameter_count": parameter_count,
             "torch_version": torch.__version__, "seed": seed,
+            "data_seed": config["seed"],
             "source_audit": audit, "untrained_validation": untrained,
             "best_validation": best_validation, "best_epoch": best_epoch,
             "weights_sha256": sha256_file(output / "weights.pt"),
@@ -211,6 +215,7 @@ def train_synthetic(config_path: str | Path, output_dir: str | Path) -> dict:
         output_ids=("synthetic-dual-head-weights",), semantic_output=card,
         status="ok", model_file=output / "weights.pt",
         provenance={"experiment_role": "synthetic_generator_diagnostic_only",
+                    "data_seed": str(config["seed"]), "model_seed": str(seed),
                     "real_training_pairs": "0", "research_test_eligible": "false"})
     save_run_manifest(manifest, output / "run-manifest.json")
     return {"out": str(output), "status": "ok", "best_epoch": best_epoch,
