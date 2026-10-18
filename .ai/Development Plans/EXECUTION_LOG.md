@@ -133,3 +133,60 @@ Acceptance criteria: Known transformation, oracle correspondence where defined, 
 Limitations / blockers: Abstract channels are not anatomy or RGB video; they provide software controls, not expert labels.  
 Checkpoint action: Checked P1-07.  
 Next action: Use fixtures as deterministic replay input for P1-10 and later alignment regression.
+
+## 2026-10-18 — P1-02 PoC scope and research charter
+
+Checkpoint ID: P1-02  
+State: completed  
+Execution date/time: 2026-10-18T19:07:36Z  
+Executor: protocol subagent; root verification  
+Code revision: baseline `e54a804`; protocol patch committed subsequently  
+Input/configuration IDs: Experiment charter version 1
+
+Work performed: Fixed one-repetition offline input/output boundary, same-task reference conditioning, RQ1–RQ4, no exercise-name-specific rule tables, abstention semantics and separate observational, relevance and recommendation claims.
+
+Verification actually executed: Root reviewed `poc-scope.md` and `experiment-protocol.md`; subagent checked five relative links with zero missing; `git diff --check` exit 0.  
+Observed result: Protocol permits a negative result and defines locked-test amendments.  
+Evidence: `docs/phaselens/poc-scope.md`, `docs/phaselens/experiment-protocol.md`, `docs/phaselens/evidence/P1-02-scope.md`.  
+Acceptance criteria: Documentary boundary and research-question criteria met.  
+Limitations / blockers: No real-video efficacy result yet.  
+Checkpoint action: Checked P1-02.  
+Next action: Select emission thresholds when validation material exists.
+
+## 2026-10-18 — P1-08 annotation and expert-evidence protocol
+
+Checkpoint ID: P1-08  
+State: completed  
+Execution date/time: 2026-10-18T19:07:36Z  
+Executor: protocol subagent; root verification  
+Code revision: baseline `e54a804`; annotation patch committed subsequently  
+Input/configuration IDs: Draft 2020-12 observation and expert-review schemas v1
+
+Work performed: Defined separate observer and expert records, source-time phases/events/regions/visibility, positive/negative/ambiguous examples, blind overlap and disagreement protocol, and a 24-hour direct / 30-hour reserved pilot budget.
+
+Verification actually executed: `.venv/bin/python -m pytest tests/annotations -q` (exit 0, 11 passed in 0.23s); subagent's link check reported zero missing; `git diff --check` exit 0.  
+Observed result: Schema tests reject missing provenance and mixed observational/expert labels, and accept illustrative ambiguous and no-event records.  
+Evidence: `docs/phaselens/annotation-guide.md`, `configs/annotations/`, `tests/annotations/`, `docs/phaselens/evidence/P1-08-annotation.md`.  
+Acceptance criteria: Instructions, schema, examples, role ownership, budget and human authorization requirements documented.  
+Limitations / blockers: No actual expert labels or inter-rater statistic exist; collection belongs to later plans.  
+Checkpoint action: Checked P1-08.  
+Next action: Acquire and annotate a future authorized evaluation set.
+
+## 2026-10-18 — P1-11 thesis introduction and method outline
+
+Checkpoint ID: P1-11  
+State: completed  
+Execution date/time: 2026-10-18T19:07:36Z  
+Executor: protocol subagent; root review  
+Code revision: baseline `e54a804`; draft patch committed subsequently  
+Input/configuration IDs: Thesis introduction and protocol outline drafts
+
+Work performed: Drafted problem/motivation, hypotheses and boundaries plus a claim-to-dataset/metric/checkpoint map. Labeled inherited DTW metrics synthetic and separated reference similarity from safety or clinical correctness.
+
+Verification actually executed: Root inspected the charter and evidence summary; subagent's relative-link check found no missing paths; `git diff --check` exit 0.  
+Observed result: No future improvement is presented as measured and medical safety is outside the claim map.  
+Evidence: `docs/phaselens/thesis/01-introduction.md`, `docs/phaselens/thesis/02-protocol-outline.md`, `docs/phaselens/evidence/P1-11-thesis.md`.  
+Acceptance criteria: Draft introduction, method outline and claim mapping present.  
+Limitations / blockers: Final thesis results depend on subsequent plans and expert evidence.  
+Checkpoint action: Checked P1-11.  
+Next action: Update thesis only as measured evidence accumulates.

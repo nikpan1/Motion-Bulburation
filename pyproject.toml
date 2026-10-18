@@ -12,7 +12,7 @@ license = {text = "Research use; see repository and individual data licenses"}
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10"]
+dev = ["pytest>=8,<10", "jsonschema>=4,<5"]
 
 [project.scripts]
 phaselens = "phaselens.__main__:main"

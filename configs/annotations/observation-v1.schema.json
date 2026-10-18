@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phaselens.local/schemas/observation-v1.schema.json",
+  "title": "PhaseLens independent observed-difference annotation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "observation_record_id", "revision", "pair_id", "reference_asset_id", "execution_asset_id", "annotator_id", "label_source", "blinding", "status", "visibility", "phase_anchors", "temporal_events", "differences", "notes"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "observation_record_id": {"type": "string", "minLength": 1},
+    "revision": {"type": "integer", "minimum": 1},
+    "pair_id": {"type": "string", "minLength": 1},
+    "reference_asset_id": {"type": "string", "minLength": 1},
+    "execution_asset_id": {"type": "string", "minLength": 1},
+    "annotator_id": {"type": "string", "minLength": 1},
+    "label_source": {"const": "human_observation"},
+    "blinding": {"$ref": "#/$defs/blinding"},
+    "status": {"enum": ["ok", "insufficient_observation", "ambiguous_alignment", "unsupported_input"]},
+    "visibility": {"type": "array", "items": {"$ref": "#/$defs/visibility"}},
+    "phase_anchors": {"type": "array", "items": {"$ref": "#/$defs/anchor"}},
+    "temporal_events": {"type": "array", "items": {"$ref": "#/$defs/temporalEvent"}},
+    "differences": {"type": "array", "items": {"$ref": "#/$defs/difference"}},
+    "notes": {"type": "string"}
+  },
+  "$defs": {
+    "blinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["saw_model_output", "saw_perturbation_identity", "saw_other_labels"],
+      "properties": {
+        "saw_model_output": {"type": "boolean"},
+        "saw_perturbation_identity": {"type": "boolean"},
+        "saw_other_labels": {"type": "boolean"}
+      }
+    },
+    "interval": {"type": "array", "prefixItems": [{"type": "number", "minimum": 0}, {"type": "number", "exclusiveMinimum": 0}], "minItems": 2, "maxItems": 2},
+    "region": {"enum": ["whole_body", "head_neck", "torso", "left_arm", "right_arm", "left_leg", "right_leg", "other"]},
+    "visibility": {
+      "type": "object", "additionalProperties": false,
+      "required": ["video_role", "interval_s", "region", "state"],
+      "properties": {
+        "video_role": {"enum": ["reference", "execution"]},
+        "interval_s": {"$ref": "#/$defs/interval"},
+        "region": {"$ref": "#/$defs/region"},
+        "state": {"enum": ["visible", "partly_occluded", "unobservable"]}
+      }
+    },
+    "anchor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["anchor_id", "kind", "ordinal", "reference_time_s", "execution_time_s", "confidence", "note"],
+      "anyOf": [
+        {"properties": {"reference_time_s": {"type": "number"}}},
+        {"properties": {"execution_time_s": {"type": "number"}}}
+      ],
+      "properties": {
+        "anchor_id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["repetition_start", "direction_change", "hold_start", "hold_end", "repetition_end", "other"]},
+        "ordinal": {"type": "integer", "minimum": 0},
+        "reference_time_s": {"type": ["number", "null"], "minimum": 0},
+        "execution_time_s": {"type": ["number", "null"], "minimum": 0},
+        "confidence": {"enum": ["high", "medium", "low"]},
+        "note": {"type": "string"}
+      }
+    },
+    "temporalEvent": {
+      "type": "object", "additionalProperties": false,
+      "required": ["event_id", "kind", "reference_interval_s", "execution_interval_s", "confidence", "note"],
+      "anyOf": [
+        {"properties": {"reference_interval_s": {"$ref": "#/$defs/interval"}}},
+        {"properties": {"execution_interval_s": {"$ref": "#/$defs/interval"}}}
+      ],
+      "if": {
+        "anyOf": [
+          {"properties": {"reference_interval_s": {"type": "null"}}},
+          {"properties": {"execution_interval_s": {"type": "null"}}}
+        ]
+      },
+      "then": {"properties": {"kind": {"const": "omitted_phase"}}},
+      "properties": {
+        "event_id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["hold", "acceleration", "deceleration", "cadence_change", "order_change", "omitted_phase", "other"]},
+        "reference_interval_s": {"oneOf": [{"$ref": "#/$defs/interval"}, {"type": "null"}]},
+        "execution_interval_s": {"oneOf": [{"$ref": "#/$defs/interval"}, {"type": "null"}]},
+        "confidence": {"enum": ["high", "medium", "low"]},
+        "note": {"type": "string"}
+      }
+    },
+    "difference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["difference_id", "kind", "regions", "reference_interval_s", "execution_interval_s", "confidence", "evidence_note"],
+      "anyOf": [
+        {"properties": {"reference_interval_s": {"$ref": "#/$defs/interval"}}},
+        {"properties": {"execution_interval_s": {"$ref": "#/$defs/interval"}}}
+      ],
+      "if": {
+        "anyOf": [
+          {"properties": {"reference_interval_s": {"type": "null"}}},
+          {"properties": {"execution_interval_s": {"type": "null"}}}
+        ]
+      },
+      "then": {"properties": {"kind": {"const": "omission"}}},
+      "properties": {
+        "difference_id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["movement", "timing", "order", "omission", "uncertain"]},
+        "regions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/region"}},
+        "reference_interval_s": {"oneOf": [{"$ref": "#/$defs/interval"}, {"type": "null"}]},
+        "execution_interval_s": {"oneOf": [{"$ref": "#/$defs/interval"}, {"type": "null"}]},
+        "confidence": {"enum": ["high", "medium", "low"]},
+        "evidence_note": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

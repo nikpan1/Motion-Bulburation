@@ -29,7 +29,7 @@ The first baseline may use a restricted same-view 2D representation if clearly l
 
   **Evidence:** Environment setup log and `docs/phaselens/evidence/P1-01-project-setup.md` with the actual command and dependency versions.
 
-- [ ] **P1-02 — Freeze the PoC boundary and research questions.**
+- [x] **P1-02 — Freeze the PoC boundary and research questions.**
 
   Write a short scope specification and experiment charter covering RQ1–RQ4 from the index. Separate observational differences, expert-rated task relevance, and recommendations. Define the conditions under which the system can return insufficient information.
 
@@ -77,7 +77,7 @@ The first baseline may use a restricted same-view 2D representation if clearly l
 
   **Evidence:** Fixture manifest and generation specification. Reuse the existing DTW demo as a regression reference, not as the entire benchmark.
 
-- [ ] **P1-08 — Specify annotation and expert-evidence protocols.**
+- [x] **P1-08 — Specify annotation and expert-evidence protocols.**
 
   Define phase anchors, temporal events, affected body regions, visibility, and “difference of uncertain significance”. Separate labels obtainable from observation from labels requiring expertise. Plan disagreement recording, blind annotation, and a small overlap set for inter-rater analysis.
 
@@ -101,7 +101,7 @@ The first baseline may use a restricted same-view 2D representation if clearly l
 
   **Evidence:** Example `RunManifest`, storage conventions, and a short reproduction guide.
 
-- [ ] **P1-11 — Prepare the thesis introduction and methodology outline.**
+- [x] **P1-11 — Prepare the thesis introduction and methodology outline.**
 
   Draft the problem, motivation, objective, hypotheses, contribution boundaries, related-work outline, and planned validation. Map every intended claim to a dataset, metric, and responsible future checkpoint.
 
