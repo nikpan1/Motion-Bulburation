@@ -14,7 +14,7 @@ Wybrany kierunek: **koncepcja 06 — PhaseLens**, zatwierdzona 18.10.2026. Nazwa
 
 ## Stan projektu
 
-Opublikowano raporty, historie researchu, źródła, wizualizacje oraz uruchamialne demonstratory obu serii. Wyniki demonstratorów pochodzą z danych syntetycznych. Wykonano [Plan 1 fundamentów](.ai/Development%20Plans/01-foundations-research-and-data.md): instalowalny pakiet, kontrakty, audyt danych, metryki, scenariusze i protokół. [Bramka integracyjna](docs/phaselens/evidence/P1-12-foundations-gate.md) przeszła 68 testów. Lokalna para filmów służy wyłącznie testom inżynierskim; zbiór do treningu i rzetelnej oceny pozostaje do pozyskania. Pełny system porównujący dwa nagrania RGB jest kolejnym etapem pracy.
+Opublikowano raporty, historie researchu, źródła, wizualizacje oraz uruchamialne demonstratory obu serii. Wyniki demonstratorów pochodzą z danych syntetycznych. Wykonano [Plan 1 fundamentów](.ai/Development%20Plans/01-foundations-research-and-data.md) oraz [Plan 2 obserwacji pozy](.ai/Development%20Plans/02-video-and-pose-observation.md): dwa rzeczywiste filmy przetworzono do sekwencji 2D z oryginalnymi czasami klatek, maskami braków i manifestami. [Bramka obserwacji](docs/phaselens/evidence/P2-12-observation-gate.md) opisuje wyniki i ograniczenia. Lokalna para filmów służy wyłącznie testom inżynierskim; film „incorrect” nie zawiera pełnego powtórzenia, a zbiór do treningu i rzetelnej oceny pozostaje do pozyskania. Dopasowanie faz i porównanie obu ruchów są następnym etapem pracy.
 
 Główne pytanie PhaseLens: jak dopasować odpowiadające sobie fazy ćwiczenia, oddzielić zmianę tempa od zmiany wykonania i pokazać dowód uzasadniający feedback? Nowe ćwiczenie ma być określane przez demonstrację, bez ręcznego dopisywania progów kątowych dla każdej nazwy ćwiczenia.
 
@@ -81,6 +81,6 @@ Manifest danych i audyt podziału są rozwijane w [planie fundamentów](.ai/Deve
 python docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/demo/demo.py --out .artifacts/phaselens-demo
 ```
 
-Demonstrator pokazuje dopasowanie DTW i lokalną różnicę na sygnałach syntetycznych. Nie zawiera jeszcze estymatora pozy z RGB ani wytrenowanego encodera ruchu. Szczegóły i zapisane wyniki znajdują się w [instrukcji demonstratora](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/demo/README.md).
+Demonstrator pokazuje dopasowanie DTW i lokalną różnicę na sygnałach syntetycznych. Niezależny [ekstraktor pozy z RGB](docs/phaselens/observation-extraction.md) działa na rzeczywistych filmach, ale nie jest jeszcze połączony z porównywarką faz ani wytrenowanym encoderem ruchu. Szczegóły demonstratora i zapisane wyniki znajdują się w [jego instrukcji](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/demo/README.md).
 
 Warunki dostępu do zewnętrznych danych i modeli opisano w raportach. Repozytorium nie zawiera chronionych zbiorów, nagrań uczestników ani checkpointów z zewnętrznych projektów.

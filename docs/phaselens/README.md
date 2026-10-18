@@ -1,6 +1,6 @@
 # PhaseLens — wybrany kierunek implementacji
 
-**Status:** wybrany przez autora projektu 18.10.2026. Źródło: koncepcja 06. Pełny system RGB pozostaje do zaimplementowania.
+**Status:** wybrany przez autora projektu 18.10.2026. Źródło: koncepcja 06. Plany 1–2 wykonane; porównanie ruchu i wyjaśnialny feedback pozostają do zaimplementowania.
 
 **Temat roboczy:** „Generyczne porównywanie demonstracji i wykonania ćwiczeń z rozdzieleniem różnic przestrzennych i czasowych oraz weryfikowalnym uzasadnieniem informacji zwrotnej”.
 
@@ -23,7 +23,7 @@ Pierwsza wersja analizuje zakończone powtórzenie. Wariant na żywo wymaga odr�
 
 ## Co istnieje już teraz
 
-**Plan 1 fundamentów został wykonany.** Powstał instalowalny pakiet, kontrakty danych, protokół eksperymentu i adnotacji, audyt podziału, metryki, scenariusze syntetyczne oraz zapis powtarzalności. [Wynik bramki integracyjnej](evidence/P1-12-foundations-gate.md) dokumentuje 68 zaliczonych testów. Dwa rzeczywiste filmy RGB są dostępne lokalnie do testów inżynierskich, z [jawnym ograniczeniem licencji i zastosowań](data-access-audit.md). Zbiór treningowy, walidacyjny i zamknięty test nadal nie są zebrane; audyt zwraca `ready: false` dla badań. Kolejny etap to obserwacja pozy z wideo, nie gotowy system oceny ćwiczeń.
+**Plany 1–2 zostały wykonane.** Powstał instalowalny pakiet, kontrakty danych, protokół eksperymentu, audyt podziału, metryki i uruchamialny [ekstraktor pozy 2D z RGB](observation-extraction.md). Dwa rzeczywiste filmy są dostępne lokalnie do [testów inżynierskich](evidence/P2-12-observation-gate.md), z [ograniczeniem licencji i zastosowań](data-access-audit.md). Wykonanie opisane w pliku „incorrect” nie zawiera ukończonego powtórzenia. Zbiór treningowy, walidacyjny i zamknięty test nadal nie są zebrane; audyt zwraca `ready: false` dla badań. Kolejnym etapem jest dopasowanie i porównanie faz, nie gotowy system oceny ćwiczeń.
 
 - [Raport Markdown](../biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.md) i [HTML](../biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.html).
 - [Research, decyzje i ograniczenia źródeł](../biopose_porownanie_cwiczen/06_fazy_i_roznice/research/historia_analizy_i_researchu.md).
@@ -43,7 +43,7 @@ Uruchamialny baseline od dwóch lokalnych nagrań do zsynchronizowanego porówna
 - osobny przykład, w którym dopasowanie zachowuje lokalne odstępstwo;
 - jawne rozróżnienie danych syntetycznych, nagrań pilotażowych i przyszłego benchmarku.
 
-Dobór estymatora pozy, zbioru danych i reprezentacji jest następną decyzją implementacyjną. W pełnym eksperymencie obowiązuje podział według osób, sesji i typów ćwiczeń oraz kontrola wierności wyjaśnienia przez interwencję.
+Estymator pozy i reprezentacja 2D są opisane w [decyzji 0002](../decisions/0002-pose-observation-backend.md); pozyskanie zróżnicowanego zbioru i rozbudowa do porównania faz są następnymi zadaniami. W pełnym eksperymencie obowiązuje podział według osób, sesji i typów ćwiczeń oraz kontrola wierności wyjaśnienia przez interwencję.
 
 ## Powiązania
 

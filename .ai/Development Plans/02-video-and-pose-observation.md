@@ -1,6 +1,6 @@
 # Plan 2 — Video Ingestion and Pose Observation
 
-**Status:** In progress.  
+**Status:** Completed for the Plan 3 engineering handoff; see the P2-12 gate and its explicit data limitations.  
 **Depends on:** P1-12, especially the contracts, engineering data, and storage conventions.  
 **Unlocks:** [Plan 3](03-temporal-alignment-and-baselines.md).  
 **Indicative effort:** Three active weeks.
@@ -93,7 +93,7 @@ The target serialized output is a `PoseSequence` with coordinates shaped `T×J×
 
   **Evidence:** CLI run bundles and cache hit/invalidation demonstration.
 
-- [ ] **P2-10 — Inspect a representative real-video observation slice.**
+- [x] **P2-10 — Inspect a representative real-video observation slice.**
 
   Inspect overlays from the development slice, including side/front views where available, different proportions, partial occlusion, and a challenging exercise pose. Record identity swaps, left/right mistakes, depth ambiguities, and missing frames separately from downstream comparison errors.
 
@@ -101,7 +101,7 @@ The target serialized output is a `PoseSequence` with coordinates shaped `T×J×
 
   **Evidence:** `docs/phaselens/evidence/P2-10-observation-review.md` with non-sensitive thumbnails or authorized local artifact references.
 
-- [ ] **P2-11 — Measure runtime and draft the observation-method chapter.**
+- [x] **P2-11 — Measure runtime and draft the observation-method chapter.**
 
   Measure cold and warm extraction time, input duration, sampling rate, device, peak memory where available, and output size. Draft the estimator, coordinate, uncertainty, and biomechanical-assumption sections.
 
@@ -109,7 +109,7 @@ The target serialized output is a `PoseSequence` with coordinates shaped `T×J×
 
   **Evidence:** Timing table and `docs/phaselens/thesis/03-observation-pipeline.md`.
 
-- [ ] **P2-12 — Pass the observation integration gate.**
+- [x] **P2-12 — Pass the observation integration gate.**
 
   Run both videos of the engineering pair from the documented CLI in a clean environment. Validate contracts, inspect overlays, confirm timestamps and units, and verify failure behavior on an unsuitable input.
 

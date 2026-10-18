@@ -501,3 +501,57 @@ Acceptance criteria: New output directories, provenance, verified hit, invalidat
 Limitations / blockers: Warm hit still hashes/probes input; cached metadata describes originating cold run.  
 Checkpoint action: Checked P2-09.  
 Next action: Complete real-video visual review and runtime gate.
+
+## 2026-10-18 — P2-10 real-video overlay review
+
+Checkpoint ID: P2-10  
+State: completed  
+Execution date/time: 2026-10-18T19:41:00Z  
+Executor: root AI agent  
+Code revision: `6258d0a` source modules; review summary committed subsequently  
+Input/configuration IDs: two authorized engineering videos, full 3 Hz gate runs, local 1 s-spaced contact sheets
+
+Work performed: Inspected source-timestamp-labeled overlays across both complete recordings and two completed reference-cycle crops; separated upstream GUI annotations from PhaseLens observations.  
+Verification actually executed: Opened `overlay-contact-sheet.png` from both full runs and both crops using the local image viewer; inspected real quality/mapping JSON.  
+Observed result: No visible subject switch; far-side face and one execution elbow show long low-score runs. Reference has completed cycles; execution never returns upright and GUI rep counter remains zero.  
+Evidence: `docs/phaselens/evidence/P2-10-observation-review.md`, regenerable ignored local contact sheets.  
+Acceptance criteria: Full available timelines reviewed at sampled intervals, actual failures/source times and untested conditions recorded.  
+Limitations / blockers: No front view, distinct proportions, independent anatomical landmark truth or full second execution; source GUI overlays confound precise visual audit.  
+Checkpoint action: Checked P2-10 as a documented review of available evidence, not a cross-view validation.  
+Next action: Measure runtime and write observation method.
+
+## 2026-10-18 — P2-11 CPU benchmark and thesis draft
+
+Checkpoint ID: P2-11  
+State: completed  
+Execution date/time: 2026-10-18T19:41:00Z  
+Executor: root AI agent  
+Code revision: `6258d0a` source modules; benchmark summary committed subsequently  
+Input/configuration IDs: 34.066667 s reference, 3 Hz, CPU, isolated benchmark cache, AMD EPYC 9V74 / five online vCPUs
+
+Work performed: Timed sequential cold/warm CLI invocations, recorded whole-process peak RSS/output size, and drafted estimator, coordinates, uncertainty and projected-biomechanics sections.  
+Verification actually executed: Two real `.venv/bin/python -m phaselens extract` commands with isolated cache (both exit 0); inspected CLI wall-time and cold `metadata.json`; read `lscpu`.  
+Observed result: Cold 12.075 s, warm 3.254 s; cold internal processing 7.433 s, peak process RSS 490.4 MiB, bundle 6,918,446 bytes.  
+Evidence: `docs/phaselens/evidence/P2-11-runtime.md`, `docs/phaselens/thesis/03-observation-pipeline.md`, ignored benchmark bundles.  
+Acceptance criteria: Hardware, device, full-stage timing, memory/output and thesis method distinctions recorded.  
+Limitations / blockers: Warm copied metadata is not warm memory measurement; no live-camera latency or motion-capture truth.  
+Checkpoint action: Checked P2-11.  
+Next action: Close the observation gate only after contract/source/hash checks.
+
+## 2026-10-18 — P2-12 observation integration gate
+
+Checkpoint ID: P2-12  
+State: completed for Plan 3 engineering handoff  
+Execution date/time: 2026-10-18T19:41:00Z  
+Executor: root AI agent  
+Code revision: `6258d0a` source modules; gate evidence committed subsequently  
+Input/configuration IDs: `configs/observation.yaml` SHA `b54c296e…`, two manifest source SHA-256 values and YOLO weight SHA `869e83fc…`
+
+Work performed: Ran both full authorized videos, validated canonical contracts against original ffprobe PTS and source hashes, inspected overlays, verified output digest/quality counts, failure behavior and two separate complete-cycle crops from the reference.  
+Verification actually executed: `.venv/bin/python scripts/verify_observation_gate.py` with both full runs/source files (exit 0, 103 and 60 frames); `.venv/bin/python -m pytest -q` (86 passed, 8 subtests); `python scripts/docs.py check` (740 links, 232 hashes); empty-video and missing-model CLI failure runs; visual image inspection.  
+Observed result: Both full runs have valid 2D unit-interval sequences and exact original PTS; pose SHA-256 values `d4b71391…` and `648e3dca…`; no invalid pose on unsuitable input.  
+Evidence: `docs/phaselens/evidence/P2-12-observation-gate.md`, `scripts/verify_observation_gate.py`, local ignored bundles and P2-01–P2-11 records.  
+Acceptance criteria: Two real canonical sequences, masks, source mappings, visual review and failure semantics passed; Plan 3 gets explicit quality limits.  
+Limitations / blockers: Execution has no complete rep; complete-cycle fallback crops share one source recording and are engineering-only; no expert labels or research-ready split.  
+Checkpoint action: Checked P2-12 for the observation stage; later phase-comparison/evaluation still open.  
+Next action: Start Plan 3, first supporting incomplete-rep abstention and complete-cycle alignment mechanics, then acquire a distinct complete execution.
