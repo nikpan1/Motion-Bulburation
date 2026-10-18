@@ -26,7 +26,7 @@ def _write(path: Path, value) -> None:
     path.write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
 
 
-def _input_run(path: str | Path) -> tuple[PoseSequence, RunManifest, str, str]:
+def _input_run(path: str | Path) -> tuple[PoseSequence, RunManifest, str, str, list[dict]]:
     root = Path(path)
     success = _json(root / "success.json")
     expected = success["file_sha256"]
@@ -48,7 +48,12 @@ def _input_run(path: str | Path) -> tuple[PoseSequence, RunManifest, str, str]:
         for i, t in enumerate(pose.timestamps_s)
     ):
         raise ValueError("input frame mapping does not match canonical pose")
-    return pose, manifest, expected["pose.json"], video_sha
+    frame_ids = [row["source_frame_index"] for row in mapping]
+    if any(not isinstance(index, int) or index < 0 for index in frame_ids) or any(
+        b <= a for a, b in zip(frame_ids, frame_ids[1:])
+    ):
+        raise ValueError("input source frame indices must increase strictly")
+    return pose, manifest, expected["pose.json"], video_sha, mapping
 
 
 def _comparison_config(config: dict) -> ComparisonConfig:
@@ -81,8 +86,8 @@ def compare_to_directory(pair_path: str | Path, config_path: str | Path,
         if method not in config["method_ids"]:
             raise ValueError("unknown comparator method")
         algorithm = _comparison_config(config)
-        ref, ref_manifest, ref_sha, ref_video_sha = _input_run(pair_config["reference_run"])
-        exe, exe_manifest, exe_sha, exe_video_sha = _input_run(pair_config["execution_run"])
+        ref, ref_manifest, ref_sha, ref_video_sha, ref_mapping = _input_run(pair_config["reference_run"])
+        exe, exe_manifest, exe_sha, exe_video_sha, exe_mapping = _input_run(pair_config["execution_run"])
         if (ref_video_sha != pair_config["expected_reference_video_sha256"] or
                 exe_video_sha != pair_config["expected_execution_video_sha256"]):
             raise ValueError("input video hash differs from the pinned pair configuration")
@@ -102,6 +107,12 @@ def compare_to_directory(pair_path: str | Path, config_path: str | Path,
         pair.validate_sequences(ref, exe)
         features_ref = extract_features(ref, interval_s=pair.reference_interval_s)
         features_exe = extract_features(exe, interval_s=pair.execution_interval_s)
+        # Feature extraction indexes the sampled pose array. The public trace
+        # names original video frames, which may be sparse after P2 sampling.
+        features_ref = replace(features_ref, indices=tuple(
+            ref_mapping[index]["source_frame_index"] for index in features_ref.indices))
+        features_exe = replace(features_exe, indices=tuple(
+            exe_mapping[index]["source_frame_index"] for index in features_exe.indices))
         output = compare_features(features_ref, features_exe, pair_id=pair.pair_id,
                                   method=method, config=algorithm,
                                   completion_review=pair_config["completion_review"])

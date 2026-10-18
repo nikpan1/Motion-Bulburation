@@ -38,13 +38,17 @@ def verify_bundle(root: Path, reference_mapping: list[dict], execution_mapping: 
         assert read(root / "timing.json")["units"] == "original_source_seconds"
         trace = read(root / "trace.json")
         assert trace["matches"]
+        reference_by_frame = {row["source_frame_index"]: row for row in reference_mapping}
+        execution_by_frame = {row["source_frame_index"]: row for row in execution_mapping}
+        assert len(reference_by_frame) == len(reference_mapping)
+        assert len(execution_by_frame) == len(execution_mapping)
         for match in trace["matches"]:
             r_index = match["reference_source_index"]
-            assert reference_mapping[r_index]["source_timestamp_s"] == match["reference_time_s"]
+            assert reference_by_frame[r_index]["source_timestamp_s"] == match["reference_time_s"]
             assert match["execution_source_indices"]
             for e_index in match["execution_source_indices"]:
-                assert 0 <= e_index < len(execution_mapping)
-            times = [execution_mapping[i]["source_timestamp_s"]
+                assert e_index in execution_by_frame
+            times = [execution_by_frame[i]["source_timestamp_s"]
                      for i in match["execution_source_indices"]]
             assert min(times) - 1e-8 <= match["execution_time_s"] <= max(times) + 1e-8
         with (root / "frame-pairs.csv").open(newline="", encoding="utf-8") as stream:

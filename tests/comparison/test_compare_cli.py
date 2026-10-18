@@ -1,5 +1,6 @@
 import json
 import hashlib
+import csv
 from pathlib import Path
 
 from phaselens.comparison_cli import compare_to_directory
@@ -11,7 +12,8 @@ def _write(path: Path, value) -> None:
     path.write_text(json.dumps(value), encoding="utf-8")
 
 
-def _observation_run(root: Path, label: str, *, start: float) -> Path:
+def _observation_run(root: Path, label: str, *, start: float,
+                     source_frame_stride: int = 1) -> Path:
     run = root / label
     run.mkdir()
     times = (start, start + .5, start + 1)
@@ -24,7 +26,7 @@ def _observation_run(root: Path, label: str, *, start: float) -> Path:
     _write(run / "pose.json", pose.to_dict())
     _write(run / "metadata.json", {"input_sha256": video_sha})
     _write(run / "frame-mapping.json", [
-        {"sample_index": i, "source_frame_index": i, "source_timestamp_s": t}
+        {"sample_index": i, "source_frame_index": i * source_frame_stride, "source_timestamp_s": t}
         for i, t in enumerate(times)])
     manifest = make_run_manifest(
         repo=Path(__file__).resolve().parents[2], config={"synthetic": True},
@@ -39,8 +41,8 @@ def _observation_run(root: Path, label: str, *, start: float) -> Path:
 
 
 def test_comparison_cli_writes_contract_source_pairs_and_abstention(tmp_path) -> None:
-    ref = _observation_run(tmp_path, "ref", start=2)
-    exe = _observation_run(tmp_path, "exe", start=8)
+    ref = _observation_run(tmp_path, "ref", start=2, source_frame_stride=10)
+    exe = _observation_run(tmp_path, "exe", start=8, source_frame_stride=7)
     pair = {
         "schema_version": "phaselens.compare-pair.v1", "pair_id": "test-pair", "task_id": "test-task",
         "data_role": "synthetic_test", "reference_run": str(ref), "execution_run": str(exe),
@@ -60,6 +62,10 @@ def test_comparison_cli_writes_contract_source_pairs_and_abstention(tmp_path) ->
     assert alignment["correspondences_s"][0] == [2.0, 8.0]
     pairs = (tmp_path / "good/frame-pairs.csv").read_text()
     assert "reference_source_frame_index" in pairs and "2.0,8.0" in pairs
+    with (tmp_path / "good/frame-pairs.csv").open(newline="", encoding="utf-8") as stream:
+        exported = list(csv.DictReader(stream))
+    assert [int(row["reference_source_frame_index"]) for row in exported] == [0, 10, 20]
+    assert [row["execution_source_frame_indices"] for row in exported] == ["0", "7", "14"]
     pair["completion_review"] = "incomplete"
     _write(pair_file, pair)
     abstained = compare_to_directory(pair_file, "configs/comparison-baselines.json", "dtw", tmp_path / "abstained")
