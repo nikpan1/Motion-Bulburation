@@ -843,3 +843,21 @@ Acceptance criteria: Every real source-frame pair and timestamp now resolves to 
 Limitations / blockers: The complete clips are two excerpts of one recording/person and no expert labels exist; research performance remains unmeasured.  
 Checkpoint action: Rechecked P3-05, P3-09, P3-10 and P3-12; Plan 3 engineering gate is complete.  
 Next action: Retain versioned baseline controls for Plan 4; acquire independent exercise and expert-annotation data before research claims.
+
+## 2026-10-18 — P4-01 objective, synthetic training and evidence diagnostics
+
+Checkpoint ID: P4-01 (complete); P4-02 through P4-11 (partial); P4-12 (open)  
+State: Plan 4 in progress; research and integration gate blocked by real-data rights, partition and labels  
+Execution date/time: 2026-10-18T20:30:00Z  
+Executor: root AI agent  
+Code revision: `d6f0d07` synthetic learning, `47cb64e` inference/evidence/interventions, `7a619cd` isolated model seeds; documentation subsequently committed  
+Input/configuration IDs: `configs/training/dual-head-synthetic.json` SHA-256 `178185624ad3b6a9bf0aaeff0dd7bde2d640094e3aaa30650008463b4c1649a7`; data seed `20261018`; P2/P3 engineering pair from the same source group.
+
+Work performed: Froze a 9,801-parameter dual-head objective and source-grouped synthetic generator. Trained the same generated train/validation pairs with model seeds 20261018, 20261019 and 20261020. Implemented hash-checked model reload, learned conventional DTW diagnostics on real P2 runs, explicit feedback block for uncalibrated cross-domain output, structured signed P3 observational evidence rendering, and synthetic reference-derived interventions with matched controls, realignment, reference swap, wrong interval and random-parameter checks. Preserved earlier failed partial training artifact and weaker random-region-only intervention control in ignored archives rather than presenting them as final evidence.  
+Verification actually executed: `.venv/bin/python -m phaselens train --config configs/training/dual-head-synthetic.json --model-seed <seed> --out .artifacts/phaselens/learning/p4-model-seed-<seed>` for each of three seeds (all exit 0); `.venv/bin/python -m phaselens compare --method learned` on complete pair (exit 0, 19 path cells) and incomplete pair (expected exit 1, zero path cells); `.venv/bin/python -m phaselens explain-check` (exit 0, 12 cases); `.venv/bin/python -m phaselens render-evidence` on signed P3 run (exit 0, two observational records); `.venv/bin/python -m pytest tests/models tests/evidence -q` (7 passed).  
+Observed result: Validation phase MAE selected 0.1317/0.1266/0.2875 s versus untrained 0.2167/0.1395/0.2386 s: the third seed worsened. First-seed weight SHA-256 `c883c4dda7d56ec1e72cba227ac8597fbb2e3288d11f13203e14a87079474fd1`. Synthetic reference-derived edit beat same-region/time random-direction control on fixed path in 11/12 cases; randomized parameters retained a tiny directional effect. Real-video learned output had zero patient feedback and `blocked_uncalibrated_real_domain`.  
+Evidence: `docs/phaselens/learning-method.md`; `docs/phaselens/evidence/P4-01-through-P4-11-engineering.md`; `docs/phaselens/evidence/P4-12-learned-feedback-gate.md`; `docs/phaselens/figures/P4-03-learning-curves.svg`; `docs/phaselens/figures/P4-08-interventions.svg`; ignored raw runs under `.artifacts/phaselens/learning/`.  
+Acceptance criteria: P4-01 objective, shapes, budget, invariance target, selection and comparator are documented and checked. The remaining checkpoints cannot be checked merely from abstract generator labels or a model that can mechanically consume real 17-joint pose.  
+Limitations / blockers: Real clips lack confirmed model-training rights, independent persons/families and expert annotation. No real learned event threshold or calibration, no anatomically plausible intervention and no learned evidence-backed feedback; P4-12 not passed. Seed instability and a control-smoothness confound are retained.  
+Checkpoint action: Checked P4-01 only. Left P4-02–P4-12 unchecked; did not advance to Plan 5.  
+Next action: Secure authorized independent completed exercise pairs and expert review; then train, calibrate and evaluate on real motion with the frozen P3 controls.

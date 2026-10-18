@@ -1,0 +1,7 @@
+# P4-12 learned-feedback integration gate — open
+
+**Decision (2026-10-18): not passed.** P3-12 provides the engineering comparator, and a frozen 9,801-parameter dual-head model can be loaded by hash for P2 real-pose inference. The complete engineering pair yielded a 19-cell learned DTW path with original source timestamps and indices. The incomplete pair abstained. The observational P3 renderer produced two source-linked unmatched-frame statements. Synthetic intervention controls ran on 12 validation cases.
+
+These are separate engineering demonstrations. The model was trained only on five-channel procedural signals with no anatomical semantics. The present real clips are not cleared for training, derive from one source, and have no expert relevance annotations or independent exercise/person splits. No learned real-domain event threshold or evidence-backed patient feedback exists. The learned comparison intentionally emits no feedback and marks `blocked_uncalibrated_real_domain`. A full real-video learned-to-feedback chain, real training/evaluation, and the remaining P4-02–P4-11 acceptance criteria are absent. Do not start Plan 5 as if this gate passed.
+
+The [engineering evidence](P4-01-through-P4-11-engineering.md), [model specification](../learning-method.md), [data access audit](../data-access-audit.md), and [P3 baseline gate](P3-12-baseline-gate.md) identify the current artifacts and path to completion.

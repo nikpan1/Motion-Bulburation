@@ -45,6 +45,13 @@ def test_statement_requires_signed_source_evidence(tmp_path):
     assert "Czasu trwania nie da się wyznaczyć" in result["statements"][0]
     assert "diagnoz" not in result["statements"][0].lower()
 
+    signed_timing = success["file_sha256"].pop("timing.json")
+    _write(success_path, success)
+    with pytest.raises(ValueError, match="lacks signed evidence"):
+        records_from_comparison(run)
+    success["file_sha256"]["timing.json"] = signed_timing
+    _write(success_path, success)
+
     timing["events"] = []
     _write(timing_path, timing)
     with pytest.raises(ValueError, match="hash mismatch"):

@@ -89,6 +89,10 @@ def records_from_comparison(root: str | Path) -> tuple[str, list[EvidenceRecord]
     if comparison["status"] != "ok":
         return comparison["status"], []
     signed = _read(root / "success.json")["file_sha256"]
+    required = {"pair.json", "alignment.json", "comparison.json", "trace.json", "timing.json",
+                "residual-map.json", "movement-events.json", "metadata.json"}
+    if not required.issubset(signed):
+        raise ValueError("source comparison lacks signed evidence files")
     if not all(sha256_file(root / name) == digest for name, digest in signed.items()):
         raise ValueError("source comparison artifact hash mismatch")
     pair = PairSpec.from_dict(_read(root / "pair.json"))
@@ -124,6 +128,8 @@ def records_from_comparison(root: str | Path) -> tuple[str, list[EvidenceRecord]
             "unknown", "movement-events.json+residual-map.json+trace.json",
             "empirical_diagnostic_only"))
     for index, event in enumerate(timing["events"]):
+        if event.get("task_relevance") != "unknown":
+            raise ValueError("timing relevance requires a separate expert provenance contract")
         cells = trace["matches"]
         side = event.get("side")
         if event["kind"] == "unmatched_interval" and side:

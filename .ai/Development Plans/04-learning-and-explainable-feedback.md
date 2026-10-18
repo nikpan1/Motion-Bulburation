@@ -24,7 +24,7 @@ Training can combine known synthetic transformations with available paired/annot
 
 ## Checkpoints
 
-- [ ] **P4-01 — Freeze the learning objective and model budget.**
+- [x] **P4-01 — Freeze the learning objective and model budget.**
 
   Write an implementation-level model specification: inputs, tensor shapes, output tokens, losses, batch construction, trainable/frozen parameters, compute budget, and model-selection criterion. Select one practical representation-learning baseline and explain its relationship to the proposed dual-head method.
 

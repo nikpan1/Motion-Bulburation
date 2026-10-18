@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 530">
+<rect width="1000" height="530" fill="#f3f8fb"/>
+<style>text{font-family:system-ui,Arial,sans-serif;fill:#17334a}</style>
+<text x="55" y="52" font-size="25" font-weight="700">Phase correspondence across three model seeds</text>
+<text x="55" y="80" font-size="14">Synthetic source-group validation only · fixed generated pairs · lower MAE is better</text>
+<rect x="100" y="115" width="800" height="320" fill="white" stroke="#c2d5de"/>
+<line x1="100" x2="900" y1="435.0" y2="435.0" stroke="#e7eff2"/>
+<text x="45" y="440.0" font-size="13">0.00</text>
+<line x1="100" x2="900" y1="355.0" y2="355.0" stroke="#e7eff2"/>
+<text x="45" y="360.0" font-size="13">0.10</text>
+<line x1="100" x2="900" y1="275.0" y2="275.0" stroke="#e7eff2"/>
+<text x="45" y="280.0" font-size="13">0.20</text>
+<line x1="100" x2="900" y1="195.0" y2="195.0" stroke="#e7eff2"/>
+<text x="45" y="200.0" font-size="13">0.30</text>
+<line x1="100" x2="900" y1="115.0" y2="115.0" stroke="#e7eff2"/>
+<text x="45" y="120.0" font-size="13">0.40</text>
+<polyline points="100.0,261.3 200.0,234.5 300.0,321.1 400.0,329.4 500.0,225.4 600.0,262.9 700.0,266.0 800.0,267.5 900.0,311.1" fill="none" stroke="#087f8c" stroke-width="3"/>
+<text x="114" y="475" font-size="14" fill="#087f8c">Seed 20261018: best 0.132 s</text>
+<polyline points="100.0,323.2 200.0,333.5 300.0,274.4 400.0,265.1 500.0,259.1 600.0,271.0 700.0,278.6" fill="none" stroke="#b65f48" stroke-width="3"/>
+<text x="389" y="475" font-size="14" fill="#b65f48">Seed 20261019: best 0.127 s</text>
+<polyline points="100.0,243.8 200.0,204.6 300.0,156.7 400.0,173.3 500.0,161.1 600.0,200.2 700.0,185.3" fill="none" stroke="#755da6" stroke-width="3"/>
+<text x="664" y="475" font-size="14" fill="#755da6">Seed 20261020: best 0.288 s</text>
+<text x="400" y="510" font-size="14">Training epoch (0 = untrained), up to 8</text>
+</svg>

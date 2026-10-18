@@ -6,7 +6,7 @@ import pytest
 import torch
 
 from phaselens.config import load_config
-from phaselens.interventions import _feature, intervention_diagnostic
+from phaselens.interventions import _feature
 from phaselens.learned_inference import align_learned, load_frozen_model
 from phaselens.learning import DualHeadEncoder
 from phaselens.learning_data import generate_pairs
@@ -28,19 +28,6 @@ def test_learned_alignment_preserves_source_indices_and_masks():
     assert all(not row["regions"][name]["support_count"] or
                row["regions"][name]["mean_raw_logit"] is not None
                for row in scores for name in row["regions"])
-
-
-def test_intervention_unchanged_control_has_zero_effect():
-    config = load_config("configs/training/dual-head-synthetic.json")
-    pair = next(p for p in generate_pairs(config)["validation"] if p.local_deviation)
-    torch.manual_seed(11)
-    model = DualHeadEncoder(**{key: config["model"][key]
-                               for key in ("joint_hidden", "temporal_hidden", "token_dim")})
-    result = intervention_diagnostic(model, pair)
-    assert result["status"] == "synthetic_model_diagnostic_only"
-    assert result["unchanged_control"]["fixed_path_target_raw_logit"] == result["baseline_target_raw_logit"]
-    assert result["unchanged_control"]["path_cell_jaccard"] == 1
-    assert result["raw_logits_are_probabilities"] is False
 
 
 def test_frozen_model_rejects_tampered_weights(tmp_path):
