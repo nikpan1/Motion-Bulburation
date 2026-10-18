@@ -1,0 +1,117 @@
+[
+  {
+    "file": "index.html",
+    "desktop": {
+      "overflow": false,
+      "images": [],
+      "title": "Wzorzec → wykonanie → wyjaśnienie · 5 nowych koncepcji"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  },
+  {
+    "file": "00_przewodnik/raport/raport.html",
+    "desktop": {
+      "overflow": false,
+      "images": [],
+      "title": "Pięć sposobów na zrozumiały feedback · Biomechanika × XAI"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  },
+  {
+    "file": "06_fazy_i_roznice/raport/raport.html",
+    "desktop": {
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "width": 1320
+        },
+        {
+          "loaded": true,
+          "width": 1344
+        }
+      ],
+      "title": "Które fragmenty naprawdę sobie odpowiadają? · Biomechanika × XAI"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  },
+  {
+    "file": "07_minimalna_korekta/raport/raport.html",
+    "desktop": {
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "width": 1320
+        },
+        {
+          "loaded": true,
+          "width": 1344
+        }
+      ],
+      "title": "Jaka najmniejsza zmiana ma sens? · Biomechanika × XAI"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  },
+  {
+    "file": "08_uzasadniony_feedback/raport/raport.html",
+    "desktop": {
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "width": 1320
+        },
+        {
+          "loaded": true,
+          "width": 1344
+        }
+      ],
+      "title": "Czy każde zdanie ma pokrycie w ruchu? · Biomechanika × XAI"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  },
+  {
+    "file": "09_roznica_czy_perspektywa/raport/raport.html",
+    "desktop": {
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "width": 1320
+        },
+        {
+          "loaded": true,
+          "width": 1344
+        }
+      ],
+      "title": "Różnica wykonania czy perspektywy? · Biomechanika × XAI"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  },
+  {
+    "file": "10_intencja_trenera/raport/raport.html",
+    "desktop": {
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "width": 1320
+        },
+        {
+          "loaded": true,
+          "width": 1152
+        }
+      ],
+      "title": "Co jest ważne dla tego trenera? · Biomechanika × XAI"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "mode": "10",
+  "seed": 20261018,
+  "data_kind": "synthetic",
+  "query_counts": [
+    0,
+    3,
+    6,
+    12,
+    20
+  ],
+  "active_accuracy_mean": [
+    0.7545833333333333,
+    0.9272916666666666,
+    0.9566666666666667,
+    0.9570833333333333,
+    0.9562499999999999
+  ],
+  "random_accuracy_mean": [
+    0.7545833333333333,
+    0.82,
+    0.8693750000000001,
+    0.9314583333333332,
+    0.9372916666666669
+  ],
+  "active_accuracy_sd": [
+    0.024583654337914453,
+    0.05352843693408262,
+    0.028689825036170236,
+    0.029730481246550904,
+    0.028052305042221025
+  ],
+  "random_accuracy_sd": [
+    0.024583654337914453,
+    0.0954236963137659,
+    0.09790489935739591,
+    0.05900171736072733,
+    0.06019342244847525
+  ],
+  "runs": 12,
+  "n_test_pairs_per_run": 400,
+  "oracle": "syntetyczny model preferencji, nie rzeczywisty trener",
+  "note": "20 zapytań to budżet demonstratora; nie dowód, że 3–5 ocen wystarczy dla człowieka."
+}

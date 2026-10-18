@@ -1,0 +1,32 @@
+{
+  "synthetic_score": "0..2; NOT RULA/REBA",
+  "prior_class_probabilities": [
+    0.31125289506702797,
+    0.49341626730696064,
+    0.1953308376260114
+  ],
+  "posterior_class_probabilities": [
+    0.007558212028373146,
+    0.5644168042681239,
+    0.42802498370350295
+  ],
+  "prior_entropy_bits": 1.4871531981675656,
+  "posterior_entropy_bits": 1.0430088622440672,
+  "expected_information_gain_bits": [
+    0.37190462958173276,
+    0.3335579246317406
+  ],
+  "utility": [
+    0.37190462958173276,
+    0.20847370289483788
+  ],
+  "selected_measurement": "tulow",
+  "measurement_deg": 24.63068163981528,
+  "monte_carlo_samples": 8000,
+  "data_kind": "synthetic",
+  "seed": 20261018,
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "matplotlib": "3.10.8"
+}

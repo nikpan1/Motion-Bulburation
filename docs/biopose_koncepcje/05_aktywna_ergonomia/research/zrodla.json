@@ -1,0 +1,83 @@
+{
+  "verified_on": "2026-10-18",
+  "scope": "problem-oriented review; not systematic or exhaustive",
+  "sources": [
+    {
+      "id": "R06",
+      "title": "CUPS: Improving Human Pose-Shape Estimators with Conformalized Deep Uncertainty",
+      "authors": "Zhang, Carlone",
+      "year": "2025",
+      "venue": "ICML / PMLR 267",
+      "url": "https://proceedings.mlr.press/v267/zhang25g.html",
+      "verification": "publikacja konferencyjna; oficjalny abstrakt, pomocniczo tekst arXiv v1",
+      "finding": "Łączy estymację pozy i kształtu z niepewnością i kalibracją konforemną; omawia lukę pokrycia przy niewymienności.",
+      "limit": "Samo użycie conformal prediction dla pozy człowieka nie jest nową ideą."
+    },
+    {
+      "id": "R13",
+      "title": "MoVi: A large multi-purpose human motion and video dataset",
+      "authors": "Ghorbani i in.",
+      "year": "2021",
+      "venue": "PLOS ONE 16(6):e0253157",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0253157",
+      "verification": "artykuł recenzowany; strona danych i narzędzi",
+      "finding": "90 aktorów, 9 h mocap i 17 h wideo; różne podzbiory mają częściowo pokrywające się modalności.",
+      "limit": "Nie każda kombinacja klatki, kamery i referencji jest dostępna; nie mylić roku preprintu 2020 z artykułem 2021."
+    },
+    {
+      "id": "R18",
+      "title": "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification",
+      "authors": "Angelopoulos, Bates",
+      "year": "2021",
+      "venue": "arXiv:2107.07511; rewizja 2022",
+      "url": "https://arxiv.org/abs/2107.07511",
+      "verification": "praca metodologiczna; abstrakt i opis zakresu",
+      "finding": "Kalibracja zbiorów predykcji przez kwantyl wyniku niezgodności.",
+      "limit": "Wymienność jednostek kalibracji i testu; marginalne pokrycie nie oznacza gwarancji dla każdej podgrupy."
+    },
+    {
+      "id": "R20",
+      "title": "Machine Learning and Explainable Artificial Intelligence Using Counterfactual Explanations for Evaluating Posture Parameters",
+      "authors": "Dindorf, Ludwig, Simon, Becker, Fröhlich",
+      "year": "2023",
+      "venue": "Bioengineering 10(5):511",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10215866/",
+      "verification": "odczyt indeksowanej treści; ponowne otwarcie zablokowane CAPTCHA",
+      "finding": "Kontrfaktyczne objaśnienia parametrów postawy są już obecne w literaturze.",
+      "limit": "Źródło pomocnicze do granicy nowości; brak wniosków o skuteczności planowanego systemu."
+    },
+    {
+      "id": "R21",
+      "title": "RULA: a survey method for the investigation of work-related upper limb disorders",
+      "authors": "McAtamney, Corlett",
+      "year": "1993",
+      "venue": "Applied Ergonomics 24(2):91–99",
+      "url": "https://doi.org/10.1016/0003-6870(93)90080-S",
+      "verification": "pierwotna publikacja; rekord wydawcy/PubMed",
+      "finding": "Metoda przesiewowej oceny ergonomicznej stanowiska i postawy.",
+      "limit": "Wynik uwzględnia więcej niż same kąty z obrazu; nie jest prawdopodobieństwem urazu."
+    },
+    {
+      "id": "R22",
+      "title": "Ergonomic postural assessment using a new open-source human pose estimation technology (OpenPose)",
+      "authors": "Kim, Sung, Saakes, Huang, Xiong",
+      "year": "2021",
+      "venue": "International Journal of Industrial Ergonomics",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0169814121000822",
+      "verification": "abstrakt wydawcy",
+      "finding": "Wizja i ocena ergonomii były wcześniej łączone; znaczenie zasłonięć i kierunku widoku.",
+      "limit": "Nie proponować automatycznego RULA jako samodzielnej nowości."
+    },
+    {
+      "id": "R24",
+      "title": "Pose-to-Biomechanics: Bridging 3D Human Pose Estimation and Biomechanical Attribute Prediction",
+      "authors": "Eghbalian, Desai",
+      "year": "2026",
+      "venue": "arXiv:2607.08725v1, 9 lipca",
+      "url": "https://arxiv.org/abs/2607.08725",
+      "verification": "preprint; abstrakt",
+      "finding": "BioModule przewiduje atrybuty biomechaniczne z 17-stawowego szkieletu i bada wpływ modelu upstream.",
+      "limit": "Odczyt abstraktu nie potwierdza pełnej walidacji fizjologicznej; najnowsza bliska praca."
+    }
+  ]
+}

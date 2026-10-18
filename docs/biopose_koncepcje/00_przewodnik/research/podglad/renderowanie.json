@@ -1,0 +1,117 @@
+[
+  {
+    "file": "index.html",
+    "desktop": {
+      "overflow": false,
+      "images": [],
+      "title": "Biomechanika × XAI — pięć koncepcji magisterskich"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  },
+  {
+    "file": "00_przewodnik/raport/raport.html",
+    "desktop": {
+      "overflow": false,
+      "images": [],
+      "title": "Pięć dróg do wiarygodnej estymacji pozy · Biomechanika × XAI"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  },
+  {
+    "file": "01_audyt_korekty/raport/raport.html",
+    "desktop": {
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "width": 1320
+        },
+        {
+          "loaded": true,
+          "width": 1140
+        }
+      ],
+      "title": "Kiedy biomechanika pomaga? · Biomechanika × XAI"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  },
+  {
+    "file": "02_niepewnosc_i_odmowa/raport/raport.html",
+    "desktop": {
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "width": 1320
+        },
+        {
+          "loaded": true,
+          "width": 1139
+        }
+      ],
+      "title": "Poza z prawem do odmowy · Biomechanika × XAI"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  },
+  {
+    "file": "03_personalizacja_ruchu/raport/raport.html",
+    "desktop": {
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "width": 1320
+        },
+        {
+          "loaded": true,
+          "width": 1139
+        }
+      ],
+      "title": "Zachować nietypowy ruch · Biomechanika × XAI"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  },
+  {
+    "file": "04_kontakt_z_podlozem/raport/raport.html",
+    "desktop": {
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "width": 1320
+        },
+        {
+          "loaded": true,
+          "width": 1139
+        }
+      ],
+      "title": "Niepewny kontakt, lepszy pomiar · Biomechanika × XAI"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  },
+  {
+    "file": "05_aktywna_ergonomia/raport/raport.html",
+    "desktop": {
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "width": 1320
+        },
+        {
+          "loaded": true,
+          "width": 1139
+        }
+      ],
+      "title": "Którą obserwację dodać? · Biomechanika × XAI"
+    },
+    "mobile_overflow": false,
+    "javascript_errors": []
+  }
+]

@@ -1,0 +1,72 @@
+{
+  "verified_on": "2026-10-18",
+  "scope": "przegląd problemowy",
+  "sources": [
+    {
+      "id": "S09",
+      "title": "Concept Bottleneck Models",
+      "authors": "Koh i in.",
+      "year": 2020,
+      "venue": "ICML, PMLR 119",
+      "url": "https://proceedings.mlr.press/v119/koh20a.html",
+      "verification": "Strona PMLR i abstrakt",
+      "finding": "Wąskie gardło pojęciowe umożliwia interwencje w pojęciach.",
+      "limit": "Nazwy pojęć wymagają nadzoru i walidacji; mogą przenosić niejawne informacje."
+    },
+    {
+      "id": "S12",
+      "title": "Fit3D — dokumentacja danych",
+      "authors": "Zespół AIFit / IMAR",
+      "year": 2021,
+      "venue": "Oficjalna dokumentacja",
+      "url": "https://fit3d.imar.ro/fit3d",
+      "verification": "Pełna strona opisu; osobno strona download",
+      "finding": "Wiele ćwiczeń, 3D i segmentacja powtórzeń wspierają badanie transferu.",
+      "limit": "Opis wskazuje 47 ćwiczeń; abstrakt mówi ponad 37. Wersję i faktyczną zawartość trzeba zamrozić przed podziałem."
+    },
+    {
+      "id": "S13",
+      "title": "Fit3D — Terms and Conditions",
+      "authors": "IMAR",
+      "year": 2026,
+      "venue": "Warunki dostępu, odczyt 2026",
+      "url": "https://fit3d.imar.ro/legal",
+      "verification": "Pełne warunki; download wymaga konta",
+      "finding": "Licencja dotyczy niekomercyjnych badań; ogranicza również trening do zastosowań komercyjnych.",
+      "limit": "Prototyp badawczy nie daje automatycznie prawa do komercjalizacji wytrenowanych wag."
+    },
+    {
+      "id": "S14",
+      "title": "FLAG3D: A 3D Fitness Activity Dataset with Language Instruction",
+      "authors": "Tang i in.",
+      "year": 2023,
+      "venue": "CVPR / oficjalny projekt",
+      "url": "https://andytang15.github.io/FLAG3D/",
+      "verification": "Projekt: abstrakt, modalności i procedura dostępu",
+      "finding": "Bogactwo klas i instrukcji wspiera pretraining i transfer.",
+      "limit": "Instrukcja działania nie jest etykietą błędu; dostęp wymaga podpisania umowy i kontaktu z autorami."
+    },
+    {
+      "id": "S16",
+      "title": "Domain Knowledge-Informed Self-supervised Representations for Workout Form Assessment / Fitness-AQA",
+      "authors": "Parmar, Gharat, Rhodin",
+      "year": 2022,
+      "venue": "ECCV / oficjalne repozytorium",
+      "url": "https://github.com/ParitoshParmar/Fitness-AQA",
+      "verification": "README: zadanie, trzy ćwiczenia, dostęp i warunki",
+      "finding": "Uczenie reprezentacji oraz etykiety formy stanowią mocny punkt odniesienia.",
+      "limit": "Tylko trzy ćwiczenia; wniosek o dostępie i zastosowanie niekomercyjne."
+    },
+    {
+      "id": "S17",
+      "title": "Deep Reinforcement Learning from Human Preferences",
+      "authors": "Christiano, Leike, Brown, Martic, Legg, Amodei",
+      "year": 2017,
+      "venue": "NeurIPS 30",
+      "url": "https://papers.nips.cc/paper/7017-deep-reinforcement-learning",
+      "verification": "Indeksowany abstrakt i metadane oficjalnej publikacji",
+      "finding": "Preferencje między fragmentami trajektorii mogą nadzorować model nagrody.",
+      "limit": "W pracy magisterskiej adaptujemy model preferencji, nie deklarujemy konieczności trenowania polityki RL."
+    }
+  ]
+}

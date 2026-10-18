@@ -1,0 +1,3 @@
+Command: python demo.py --seed 20261018
+{"raw_error_mm": 44.58591170850964, "corrected_error_mm": 12.13497160123842, "raw_bone_error_mm": 35.62148565218534, "corrected_bone_error_mm": 0.5751834999566199, "ablation_displacement_mm": {"dlugosc": 10.102957858559051, "zakres": 0.0, "czas": 23.395583550954537}, "frames": 64, "dimension": 2, "data_kind": "synthetic", "seed": 20261018, "python": "3.12.14", "numpy": "2.3.5", "scipy": "1.17.0", "matplotlib": "3.10.8"}
+Fontconfig error: No writable cache directories

@@ -1,0 +1,831 @@
+{
+  "date": "2026-10-18",
+  "scope": "integrity, local links, standalone HTML, required sections and independent metric recomputation; not real-world model validation",
+  "passed": true,
+  "checks": [
+    {
+      "check": "six complete report pairs",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik no template placeholders",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik standalone HTML images",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik unique HTML ids",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik substantive report",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor 1-rekomendacja-wyboru",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor 2-pene-raporty",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor 3-co-wynika-z-researchu",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor 4-gdzie-dokadnie-moze-lezec-nowosc",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor 5-dane-dostep-i-rzeczywista-referencja",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor 6-co-juz-mozna-uruchomic",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor 7-wspolny-kontrakt-przyszej-implementacji",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor 8-jak-mierzyc-biomechanike-i-wyjasnialnosc",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor 9-harmonogram-i-bramki-decyzji",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor 10-jak-krotko-przedstawic-architekture",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor 11-jak-korzystac-z-historii-researchu",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor literatura-i-zroda",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik anchor 12-przykady-aplikacji-produkcyjnych",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../index.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link raport.md",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../01_audyt_korekty/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../01_audyt_korekty/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../01_audyt_korekty/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../02_niepewnosc_i_odmowa/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../02_niepewnosc_i_odmowa/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../02_niepewnosc_i_odmowa/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../03_personalizacja_ruchu/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../03_personalizacja_ruchu/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../03_personalizacja_ruchu/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../04_kontakt_z_podlozem/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../04_kontakt_z_podlozem/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../04_kontakt_z_podlozem/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../05_aktywna_ergonomia/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../05_aktywna_ergonomia/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../../05_aktywna_ergonomia/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik link ../research/rejestr_zrodel.json",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty no template placeholders",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty standalone HTML images",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty unique HTML ids",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty eight required sections",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty two visualizations",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty research history",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty substantive report",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor 1-kontekst-i-problem",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor 2-cel-pracy",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor 3-motywacja",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor 4-zakres-pracy",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor 5-zastosowana-metoda",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor 6-materia-lub-obiekt-badan",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor 7-najwazniejsze-wyniki",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor 8-wniosek-lub-wkad-pracy",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor 9-architektura-i-uruchamialny-pipeline",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor 10-eksperymenty-i-ocena-wyjasnialnosci",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor 11-wykonalnosc-ryzyka-i-plan",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor wizualizacja-wykonanego-demonstratora",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor literatura-i-zroda",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty anchor 12-przykadowe-zastosowanie-produkcyjne-moveaudit",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty link ../../index.html",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty link raport.md",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty link ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty link ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty link ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty link ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa no template placeholders",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa standalone HTML images",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa unique HTML ids",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa eight required sections",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa two visualizations",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa research history",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa substantive report",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor 1-kontekst-i-problem",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor 2-cel-pracy",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor 3-motywacja",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor 4-zakres-pracy",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor 5-zastosowana-metoda",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor 6-materia-lub-obiekt-badan",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor 7-najwazniejsze-wyniki",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor 8-wniosek-lub-wkad-pracy",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor 9-architektura-i-uruchamialny-pipeline",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor 10-eksperymenty-i-wyjasnienia",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor 11-wykonalnosc-ryzyka-i-plan",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor wizualizacja-wykonanego-demonstratora",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor literatura-i-zroda",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa anchor 12-przykadowe-zastosowanie-produkcyjne-measureready",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa link ../../index.html",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa link raport.md",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa link ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa link ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa link ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa link ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu no template placeholders",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu standalone HTML images",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu unique HTML ids",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu eight required sections",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu two visualizations",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu research history",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu substantive report",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor 1-kontekst-i-problem",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor 2-cel-pracy",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor 3-motywacja",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor 4-zakres-pracy",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor 5-zastosowana-metoda",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor 6-materia-lub-obiekt-badan",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor 7-najwazniejsze-wyniki",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor 8-wniosek-lub-wkad-pracy",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor 9-architektura-i-uruchamialny-pipeline",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor 10-plan-eksperymentalny",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor 11-wykonalnosc-i-plan",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor wizualizacja-wykonanego-demonstratora",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor literatura-i-zroda",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu anchor 12-przykadowe-zastosowanie-produkcyjne-mymotion-track",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu link ../../index.html",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu link raport.md",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu link ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu link ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu link ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu link ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem no template placeholders",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem standalone HTML images",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem unique HTML ids",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem eight required sections",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem two visualizations",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem research history",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem substantive report",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor 1-kontekst-i-problem",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor 2-cel-pracy",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor 3-motywacja",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor 4-zakres-pracy",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor 5-zastosowana-metoda",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor 6-materia-lub-obiekt-badan",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor 7-najwazniejsze-wyniki",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor 8-wniosek-lub-wkad-pracy",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor 9-architektura-i-uruchamialny-pipeline",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor 10-eksperymenty-i-kryteria-oceny",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor 11-wykonalnosc-i-ryzyka",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor wizualizacja-wykonanego-demonstratora",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor literatura-i-zroda",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem anchor 12-przykadowe-zastosowanie-produkcyjne-groundedmotion-studio",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem link ../../index.html",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem link raport.md",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem link ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem link ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem link ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem link ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia no template placeholders",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia standalone HTML images",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia unique HTML ids",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia eight required sections",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia two visualizations",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia research history",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia substantive report",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor 1-kontekst-i-problem",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor 2-cel-pracy",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor 3-motywacja",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor 4-zakres-pracy",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor 5-zastosowana-metoda",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor 6-materia-lub-obiekt-badan",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor 7-najwazniejsze-wyniki",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor 8-wniosek-lub-wkad-pracy",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor 9-architektura-i-uruchamialny-pipeline",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor 10-eksperymenty-i-ewaluacja-wyjasnialnosci",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor 11-wykonalnosc-ryzyka-i-plan",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor wizualizacja-wykonanego-demonstratora",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor literatura-i-zroda",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia anchor 12-przykadowe-zastosowanie-produkcyjne-ergofocus",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia link ../../index.html",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia link raport.md",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia link ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia link ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia link ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia link ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "five demonstration outputs",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty synthetic label",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty finite input and output arrays",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty raw_error_mm",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty corrected_error_mm",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty ablation dlugosc",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty ablation zakres",
+      "passed": true
+    },
+    {
+      "check": "01_audyt_korekty ablation czas",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa synthetic label",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa finite input and output arrays",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa finite sample quantile",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa simultaneous coverage",
+      "passed": true
+    },
+    {
+      "check": "02_niepewnosc_i_odmowa shifted coverage",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu synthetic label",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu finite input and output arrays",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu raw_mae_deg",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu generic_mae_deg",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu personalized_mae_deg",
+      "passed": true
+    },
+    {
+      "check": "03_personalizacja_ruchu distinct calibration and test shapes",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem synthetic label",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem finite input and output arrays",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem raw slip",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem raw swing",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem hard slip",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem hard swing",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem soft slip",
+      "passed": true
+    },
+    {
+      "check": "04_kontakt_z_podlozem soft swing",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia synthetic label",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia finite input and output arrays",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia probabilities sum prior_probabilities",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia entropy prior_probabilities",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia probabilities sum posterior_probabilities",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia entropy posterior_probabilities",
+      "passed": true
+    },
+    {
+      "check": "05_aktywna_ergonomia selected maximum utility",
+      "passed": true
+    }
+  ],
+  "checks_count": 205,
+  "reports": 6,
+  "demos": 5,
+  "sources": 28
+}

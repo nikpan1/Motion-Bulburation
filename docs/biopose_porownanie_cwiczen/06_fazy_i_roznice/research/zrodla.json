@@ -1,0 +1,105 @@
+{
+  "verified_on": "2026-10-18",
+  "scope": "przegląd problemowy",
+  "sources": [
+    {
+      "id": "S01",
+      "title": "AIFit: Automatic 3D Human-Interpretable Feedback Models for Fitness Training",
+      "authors": "Fieraru i in.",
+      "year": 2021,
+      "venue": "CVPR",
+      "url": "https://fit3d.imar.ro/",
+      "verification": "Oficjalna strona projektu; CVF 403",
+      "finding": "Porównanie ruchu z demonstracjami i lokalizowany feedback już istnieją.",
+      "limit": "Samo połączenie estymatora pozy i porównania nie stanowi nowego wkładu."
+    },
+    {
+      "id": "S02",
+      "title": "Exercise quality assessment in monocular video streaming",
+      "authors": "Yongchang Zhang, Boxuan Xu, Zhaowen Lin, Junjie Li, Anlong Ming",
+      "year": 2026,
+      "venue": "Engineering Applications of Artificial Intelligence 177, 114905",
+      "url": "https://doi.org/10.1016/j.engappai.2026.114905",
+      "verification": "Indeksowany tekst wydawcy: abstrakt i fragmenty metody; bez pełnego PDF, bez reprodukcji",
+      "finding": "MV-EQA łączy dopasowanie widoku i szkieletu, MF-DTW oraz feedback.",
+      "limit": "Najbliższy konkurent; nie zweryfikowano pełnego kodu ani przewagi ilościowej proponowanych metod."
+    },
+    {
+      "id": "S03",
+      "title": "Temporal Cycle-Consistency Learning",
+      "authors": "Dwibedi, Aytar, Tompson, Sermanet, Zisserman",
+      "year": 2019,
+      "venue": "CVPR",
+      "url": "https://openaccess.thecvf.com/content_CVPR_2019/html/Dwibedi_Temporal_Cycle-Consistency_Learning_CVPR_2019_paper.html",
+      "verification": "Indeksowany abstrakt CVF i metadane",
+      "finding": "Samonadzorowane uczenie reprezentacji do dopasowania faz filmów.",
+      "limit": "Zgodność faz nie oznacza poprawności ćwiczenia."
+    },
+    {
+      "id": "S04",
+      "title": "Frame-Wise Action Representations for Long Videos via Sequence Contrastive Learning",
+      "authors": "Chen, Wei, Li, Cai",
+      "year": 2022,
+      "venue": "CVPR",
+      "url": "https://openaccess.thecvf.com/content/CVPR2022/html/Chen_Frame-Wise_Action_Representations_for_Long_Videos_via_Sequence_Contrastive_Learning_CVPR_2022_paper.html",
+      "verification": "Indeksowany abstrakt CVF",
+      "finding": "CARL uczy reprezentacje klatek przez kontrastowanie sekwencji.",
+      "limit": "Nie jest gotowym klinicznym systemem oceny ruchu."
+    },
+    {
+      "id": "S05",
+      "title": "Soft-DTW: a Differentiable Loss Function for Time-Series",
+      "authors": "Cuturi, Blondel",
+      "year": 2017,
+      "venue": "ICML, PMLR 70",
+      "url": "https://proceedings.mlr.press/v70/cuturi17a.html",
+      "verification": "Strona PMLR i abstrakt",
+      "finding": "Różniczkowalne dopasowanie sekwencji umożliwia uczenie metryki.",
+      "limit": "Elastyczne dopasowanie może usunąć istotną różnicę czasową."
+    },
+    {
+      "id": "S12",
+      "title": "Fit3D — dokumentacja danych",
+      "authors": "Zespół AIFit / IMAR",
+      "year": 2021,
+      "venue": "Oficjalna dokumentacja",
+      "url": "https://fit3d.imar.ro/fit3d",
+      "verification": "Pełna strona opisu; osobno strona download",
+      "finding": "Wiele ćwiczeń, 3D i segmentacja powtórzeń wspierają badanie transferu.",
+      "limit": "Opis wskazuje 47 ćwiczeń; abstrakt mówi ponad 37. Wersję i faktyczną zawartość trzeba zamrozić przed podziałem."
+    },
+    {
+      "id": "S13",
+      "title": "Fit3D — Terms and Conditions",
+      "authors": "IMAR",
+      "year": 2026,
+      "venue": "Warunki dostępu, odczyt 2026",
+      "url": "https://fit3d.imar.ro/legal",
+      "verification": "Pełne warunki; download wymaga konta",
+      "finding": "Licencja dotyczy niekomercyjnych badań; ogranicza również trening do zastosowań komercyjnych.",
+      "limit": "Prototyp badawczy nie daje automatycznie prawa do komercjalizacji wytrenowanych wag."
+    },
+    {
+      "id": "S14",
+      "title": "FLAG3D: A 3D Fitness Activity Dataset with Language Instruction",
+      "authors": "Tang i in.",
+      "year": 2023,
+      "venue": "CVPR / oficjalny projekt",
+      "url": "https://andytang15.github.io/FLAG3D/",
+      "verification": "Projekt: abstrakt, modalności i procedura dostępu",
+      "finding": "Bogactwo klas i instrukcji wspiera pretraining i transfer.",
+      "limit": "Instrukcja działania nie jest etykietą błędu; dostęp wymaga podpisania umowy i kontaktu z autorami."
+    },
+    {
+      "id": "S15",
+      "title": "The KIMORE Dataset: KInematic Assessment of MOvement and Clinical Scores for Remote Monitoring of Physical REhabilitation",
+      "authors": "Capecci, Ceravolo, Ferracuti, Iarlori, Monteriu, Romeo, Verdini",
+      "year": 2019,
+      "venue": "IEEE TNSRE 27(7), 1436–1448",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31217121/",
+      "verification": "Abstrakt i metadane PubMed",
+      "finding": "78 osób, pięć ćwiczeń, RGB-D, szkielet i oceny kliniczne.",
+      "limit": "Globalne oceny i cechy specyficzne dla ćwiczeń nie zastąpią lokalnych etykiet wyjaśnień."
+    }
+  ]
+}

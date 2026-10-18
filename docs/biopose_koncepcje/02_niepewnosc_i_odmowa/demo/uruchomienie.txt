@@ -1,0 +1,2 @@
+Command: python demo.py --seed 20261018
+{"calibration_sequences": 400, "test_sequences": 400, "frames_per_sequence": 40, "joints": 3, "nominal_coverage": 0.9, "naive_sequence_coverage": 0.0, "calibrated_sequence_coverage": 0.9025, "shifted_sequence_coverage": 0.0675, "mean_interval_width_deg": 31.079564829176295, "q": 4.889607052771099, "coverage_curve": {"0.7": 0.7125, "0.8": 0.8075, "0.9": 0.9025, "0.95": 0.9475}, "data_kind": "synthetic", "seed": 20261018, "python": "3.12.14", "numpy": "2.3.5", "scipy": "1.17.0", "matplotlib": "3.10.8"}

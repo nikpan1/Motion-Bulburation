@@ -1,0 +1,24 @@
+# Local Python environments and caches
+.venv/
+.deps/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Locally generated archives and build output
+*.zip
+dist/
+.artifacts/
+
+# Compatibility links for files shared before the docs migration
+/biopose_koncepcje
+/biopose_porownanie_cwiczen
+
+# Local secrets and editor/OS files
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/

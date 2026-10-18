@@ -1,0 +1,105 @@
+{
+  "verified_on": "2026-10-18",
+  "scope": "przegląd problemowy",
+  "sources": [
+    {
+      "id": "S06",
+      "title": "ExpertAF: Expert Actionable Feedback from Video",
+      "authors": "Ashutosh, Nagarajan, Pavlakos, Kitani, Grauman",
+      "year": 2025,
+      "venue": "CVPR; wcześniejszy preprint 2024",
+      "url": "https://vision.cs.utexas.edu/projects/ExpertAF/",
+      "verification": "Oficjalna strona projektu",
+      "finding": "Generuje komentarz oraz demonstrację korekty na podstawie wideo i pozy.",
+      "limit": "To bezpośrednie pokrewieństwo; płynny komentarz nie dowodzi wierności przyczynowej."
+    },
+    {
+      "id": "S09",
+      "title": "Concept Bottleneck Models",
+      "authors": "Koh i in.",
+      "year": 2020,
+      "venue": "ICML, PMLR 119",
+      "url": "https://proceedings.mlr.press/v119/koh20a.html",
+      "verification": "Strona PMLR i abstrakt",
+      "finding": "Wąskie gardło pojęciowe umożliwia interwencje w pojęciach.",
+      "limit": "Nazwy pojęć wymagają nadzoru i walidacji; mogą przenosić niejawne informacje."
+    },
+    {
+      "id": "S10",
+      "title": "TechCoach: Towards Technical-Point-Aware Descriptive Action Coaching",
+      "authors": "Li, Wang, Zeng, Lin, Tang, Zheng",
+      "year": 2026,
+      "venue": "AAAI 40(8), 6699–6707",
+      "url": "https://ojs.aaai.org/index.php/AAAI/article/view/37601",
+      "verification": "Strona wydawcy; dodatkowo wcześniejszy preprint arXiv 2411.17130v1",
+      "finding": "Komentarz warunkowany technicznymi aspektami wykonania.",
+      "limit": "TechPoints to aspekty techniki, nie po prostu współrzędne stawów; wersje artykułu mają różne tytuły i autorstwo."
+    },
+    {
+      "id": "S11",
+      "title": "Explainable Action Form Assessment by Exploiting Multimodal Chain-of-Thoughts Reasoning",
+      "authors": "Qi, Wu, Yun, Zhang, Ma",
+      "year": 2025,
+      "venue": "arXiv:2512.15153; v2 z 04.06.2026",
+      "url": "https://arxiv.org/abs/2512.15153",
+      "verification": "Abstrakt i historia wersji; indeksowana dokumentacja repozytorium EFA",
+      "finding": "EFA i CoT-AFA dotyczą oceny formy i tekstowych wyjaśnień.",
+      "limit": "Cytowana wersja arXiv; nie wywodzimy wierności modelowi z narracyjnego uzasadnienia."
+    },
+    {
+      "id": "S12",
+      "title": "Fit3D — dokumentacja danych",
+      "authors": "Zespół AIFit / IMAR",
+      "year": 2021,
+      "venue": "Oficjalna dokumentacja",
+      "url": "https://fit3d.imar.ro/fit3d",
+      "verification": "Pełna strona opisu; osobno strona download",
+      "finding": "Wiele ćwiczeń, 3D i segmentacja powtórzeń wspierają badanie transferu.",
+      "limit": "Opis wskazuje 47 ćwiczeń; abstrakt mówi ponad 37. Wersję i faktyczną zawartość trzeba zamrozić przed podziałem."
+    },
+    {
+      "id": "S13",
+      "title": "Fit3D — Terms and Conditions",
+      "authors": "IMAR",
+      "year": 2026,
+      "venue": "Warunki dostępu, odczyt 2026",
+      "url": "https://fit3d.imar.ro/legal",
+      "verification": "Pełne warunki; download wymaga konta",
+      "finding": "Licencja dotyczy niekomercyjnych badań; ogranicza również trening do zastosowań komercyjnych.",
+      "limit": "Prototyp badawczy nie daje automatycznie prawa do komercjalizacji wytrenowanych wag."
+    },
+    {
+      "id": "S16",
+      "title": "Domain Knowledge-Informed Self-supervised Representations for Workout Form Assessment / Fitness-AQA",
+      "authors": "Parmar, Gharat, Rhodin",
+      "year": 2022,
+      "venue": "ECCV / oficjalne repozytorium",
+      "url": "https://github.com/ParitoshParmar/Fitness-AQA",
+      "verification": "README: zadanie, trzy ćwiczenia, dostęp i warunki",
+      "finding": "Uczenie reprezentacji oraz etykiety formy stanowią mocny punkt odniesienia.",
+      "limit": "Tylko trzy ćwiczenia; wniosek o dostępie i zastosowanie niekomercyjne."
+    },
+    {
+      "id": "S18",
+      "title": "A Closer Look at the Intervention Procedure of Concept Bottleneck Models",
+      "authors": "Shin, Jo, Ahn, Lee",
+      "year": 2023,
+      "venue": "ICML, PMLR 202",
+      "url": "https://proceedings.mlr.press/v202/shin23a.html",
+      "verification": "Indeksowany abstrakt PMLR",
+      "finding": "Procedurę interwencji pojęciowej trzeba osobno kontrolować.",
+      "limit": "Interwencja w reprezentacji nie jest interwencją fizyczną u człowieka."
+    },
+    {
+      "id": "S20",
+      "title": "Sanity Checks for Saliency Maps",
+      "authors": "Adebayo i in.",
+      "year": 2018,
+      "venue": "NeurIPS",
+      "url": "https://proceedings.neurips.cc/paper/2018/hash/294a8ed24b1ad22ec2e7efea049b8737-Abstract.html",
+      "verification": "Metadane i abstrakt zweryfikowane w pierwszej serii researchu",
+      "finding": "Testy randomizacji wykrywają niektóre pozorne wyjaśnienia.",
+      "limit": "Mapa uwagi nie jest sama w sobie dowodem przyczynowości."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "verified_on": "2026-10-18",
+  "scope": "przegląd problemowy",
+  "sources": [
+    {
+      "id": "S06",
+      "title": "ExpertAF: Expert Actionable Feedback from Video",
+      "authors": "Ashutosh, Nagarajan, Pavlakos, Kitani, Grauman",
+      "year": 2025,
+      "venue": "CVPR; wcześniejszy preprint 2024",
+      "url": "https://vision.cs.utexas.edu/projects/ExpertAF/",
+      "verification": "Oficjalna strona projektu",
+      "finding": "Generuje komentarz oraz demonstrację korekty na podstawie wideo i pozy.",
+      "limit": "To bezpośrednie pokrewieństwo; płynny komentarz nie dowodzi wierności przyczynowej."
+    },
+    {
+      "id": "S07",
+      "title": "PoseFix: Correcting 3D Human Poses with Natural Language",
+      "authors": "Delmas, Weinzaepfel, Moreno-Noguer, Rogez",
+      "year": 2023,
+      "venue": "ICCV",
+      "url": "https://openaccess.thecvf.com/content/ICCV2023/html/Delmas_PoseFix_Correcting_3D_Human_Poses_with_Natural_Language_ICCV_2023_paper.html",
+      "verification": "Indeksowany abstrakt CVF, arXiv 2309.08480",
+      "finding": "Łączy różnice między pozami z opisami korekt.",
+      "limit": "Pojedyncze pozy nie rozwiązują dopasowania całego ćwiczenia."
+    },
+    {
+      "id": "S08",
+      "title": "MotionFix: Text-Driven 3D Human Motion Editing",
+      "authors": "Athanasiou, Cseke, Diomataris, Black, Varol",
+      "year": 2024,
+      "venue": "SIGGRAPH Asia",
+      "url": "https://motionfix.is.tue.mpg.de/",
+      "verification": "Oficjalny projekt, opis TMED i metadane",
+      "finding": "Edycja sekwencji ruchu warunkowana tekstem.",
+      "limit": "Edytowany ruch nie jest automatycznie poprawny biomechanicznie ani rehabilitacyjnie."
+    },
+    {
+      "id": "S12",
+      "title": "Fit3D — dokumentacja danych",
+      "authors": "Zespół AIFit / IMAR",
+      "year": 2021,
+      "venue": "Oficjalna dokumentacja",
+      "url": "https://fit3d.imar.ro/fit3d",
+      "verification": "Pełna strona opisu; osobno strona download",
+      "finding": "Wiele ćwiczeń, 3D i segmentacja powtórzeń wspierają badanie transferu.",
+      "limit": "Opis wskazuje 47 ćwiczeń; abstrakt mówi ponad 37. Wersję i faktyczną zawartość trzeba zamrozić przed podziałem."
+    },
+    {
+      "id": "S13",
+      "title": "Fit3D — Terms and Conditions",
+      "authors": "IMAR",
+      "year": 2026,
+      "venue": "Warunki dostępu, odczyt 2026",
+      "url": "https://fit3d.imar.ro/legal",
+      "verification": "Pełne warunki; download wymaga konta",
+      "finding": "Licencja dotyczy niekomercyjnych badań; ogranicza również trening do zastosowań komercyjnych.",
+      "limit": "Prototyp badawczy nie daje automatycznie prawa do komercjalizacji wytrenowanych wag."
+    },
+    {
+      "id": "S19",
+      "title": "MotionFix — License for MotionFix Dataset",
+      "authors": "Zespół MotionFix / MPI",
+      "year": 2024,
+      "venue": "Oficjalna dokumentacja",
+      "url": "https://motionfix.is.tue.mpg.de/license.html",
+      "verification": "Pełna strona licencji",
+      "finding": "Opisy i metadane MotionFix udostępniono na CC BY 4.0.",
+      "limit": "Licencja opisów nie zastępuje licencji źródłowych ruchów AMASS ani modeli ciała."
+    }
+  ]
+}

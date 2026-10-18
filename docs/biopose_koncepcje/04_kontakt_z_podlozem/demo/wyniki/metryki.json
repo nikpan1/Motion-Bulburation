@@ -1,0 +1,18 @@
+{
+  "raw_slip_mm_s": 500.7398952318397,
+  "hard_slip_mm_s": 8.137054760532967,
+  "soft_slip_mm_s": 8.69672291050569,
+  "raw_swing_rmse_mm": 27.939622792966624,
+  "hard_swing_rmse_mm": 30.275409194701076,
+  "soft_swing_rmse_mm": 26.749199712714645,
+  "raw_global_rmse_mm": 27.16705823672615,
+  "soft_global_rmse_mm": 23.999971388237118,
+  "frames": 180,
+  "fps": 30,
+  "data_kind": "synthetic",
+  "seed": 20261018,
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "matplotlib": "3.10.8"
+}

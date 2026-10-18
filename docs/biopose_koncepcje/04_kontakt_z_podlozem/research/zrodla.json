@@ -1,0 +1,105 @@
+{
+  "verified_on": "2026-10-18",
+  "scope": "problem-oriented review; not systematic or exhaustive",
+  "sources": [
+    {
+      "id": "R04",
+      "title": "OpenCap: Human movement dynamics from smartphone videos",
+      "authors": "Uhlrich i in.",
+      "year": "2023",
+      "venue": "PLOS Computational Biology",
+      "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011462",
+      "verification": "artykuł recenzowany; tekst, metoda, dostępność danych",
+      "finding": "Wariant z co najmniej dwoma smartfonami łączy wizję i modelowanie biomechaniczne. Dane walidacyjne udostępniono przez SimTK.",
+      "limit": "Wyniki walidacji dotyczą określonej populacji i protokołu, nie dowolnych filmów."
+    },
+    {
+      "id": "R05",
+      "title": "OpenCap Monocular: 3D Human Kinematics and Musculoskeletal Dynamics from a Single Smartphone Video",
+      "authors": "Gilon, Miller, Uhlrich",
+      "year": "2026",
+      "venue": "arXiv:2603.24733v1, 25 marca",
+      "url": "https://arxiv.org/html/2603.24733v1",
+      "verification": "preprint; abstrakt oraz wybrane sekcje metody i wyników",
+      "finding": "WHAM, optymalizacja i model biomechaniczny; raportowany MAE obrotów 4,8° i translacji miednicy 3,4 cm.",
+      "limit": "To wynik autorów dla ich zadań i protokołu; nie benchmark demonstratorów ani gwarancja kliniczna."
+    },
+    {
+      "id": "R09",
+      "title": "WHAM: Reconstructing World-grounded Humans with Accurate 3D Motion",
+      "authors": "Shin, Kim, Halilaj, Black",
+      "year": "2024",
+      "venue": "CVPR",
+      "url": "https://openaccess.thecvf.com/content/CVPR2024/html/Shin_WHAM_Reconstructing_World-grounded_Humans_with_Accurate_3D_Motion_CVPR_2024_paper.html",
+      "verification": "publikacja konferencyjna; abstrakt i oficjalne repozytorium",
+      "finding": "Rekonstrukcja trajektorii globalnej korzysta z informacji o kontakcie.",
+      "limit": "Samo ograniczanie poślizgu stóp jest istniejącym rozwiązaniem."
+    },
+    {
+      "id": "R10",
+      "title": "PhysPT: Physics-aware Pretrained Transformer for Estimating Human Dynamics from Monocular Videos",
+      "authors": "Zhang, Kephart, Cui, Ji",
+      "year": "2024",
+      "venue": "CVPR",
+      "url": "https://openaccess.thecvf.com/content/CVPR2024/html/Zhang_PhysPT_Physics-aware_Pretrained_Transformer_for_Estimating_Human_Dynamics_from_Monocular_CVPR_2024_paper.html",
+      "verification": "publikacja konferencyjna; indeks CVF/PDF, strona HTML zwróciła 403",
+      "finding": "Model uwzględniający fizykę rozwija rekonstrukcję ruchu o dynamikę.",
+      "limit": "Nie przyjęto szczegółowych wartości liczbowych bez odtworzenia protokołu."
+    },
+    {
+      "id": "R13",
+      "title": "MoVi: A large multi-purpose human motion and video dataset",
+      "authors": "Ghorbani i in.",
+      "year": "2021",
+      "venue": "PLOS ONE 16(6):e0253157",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0253157",
+      "verification": "artykuł recenzowany; strona danych i narzędzi",
+      "finding": "90 aktorów, 9 h mocap i 17 h wideo; różne podzbiory mają częściowo pokrywające się modalności.",
+      "limit": "Nie każda kombinacja klatki, kamery i referencji jest dostępna; nie mylić roku preprintu 2020 z artykułem 2021."
+    },
+    {
+      "id": "R15",
+      "title": "Recovering Accurate 3D Human Pose in the Wild Using IMUs and a Moving Camera / 3DPW",
+      "authors": "von Marcard i in.",
+      "year": "2018",
+      "venue": "ECCV / oficjalny protokół",
+      "url": "https://virtualhumans.mpi-inf.mpg.de/3DPW/evaluation.html",
+      "verification": "oficjalny protokół i licencja",
+      "finding": "Ewaluacja w warunkach naturalnych; protokół rozróżnia dopasowanie Prokrustesa i ocenę bez niego.",
+      "limit": "Nie używać PA-MPJPE jako jedynej miary globalnej trajektorii."
+    },
+    {
+      "id": "R16",
+      "title": "AddBiomechanics Dataset: Capturing the Physics of Human Motion at Scale",
+      "authors": "Werling i in.",
+      "year": "2024",
+      "venue": "ECCV / arXiv:2406.18537",
+      "url": "https://arxiv.org/abs/2406.18537",
+      "verification": "publikacja i oficjalna dokumentacja danych",
+      "finding": "Wersja 1.0: 273 uczestników, ponad 70 h, ponad 24 mln klatek; mocap i siły.",
+      "limit": "Nie zakładać dostępności sparowanych filmów; dataset nie zastępuje źródła RGB."
+    },
+    {
+      "id": "R17",
+      "title": "AddBiomechanics: Automating model scaling, inverse kinematics, and inverse dynamics from human motion data through sequential optimization",
+      "authors": "Werling i in.",
+      "year": "2023",
+      "venue": "PLOS ONE",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0295152",
+      "verification": "artykuł recenzowany; tekst i FAQ projektu",
+      "finding": "Automatyzuje skalowanie modelu i rozwiązanie IK/ID z danych ruchu.",
+      "limit": "Usługa hostowana udostępnia uploady; dane ograniczone licencją należy przetwarzać lokalnie."
+    },
+    {
+      "id": "R28",
+      "title": "OpenSim: Simulating musculoskeletal dynamics and neuromuscular control to study human and animal movement",
+      "authors": "Seth i in.",
+      "year": "2018",
+      "venue": "PLOS Computational Biology",
+      "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1006223",
+      "verification": "artykuł recenzowany; oficjalny tekst",
+      "finding": "Środowisko modelowania układu mięśniowo-szkieletowego.",
+      "limit": "Wynik modelu zależy od parametrów, warunków brzegowych i założeń; nie jest bezpośrednim pomiarem sił."
+    }
+  ]
+}

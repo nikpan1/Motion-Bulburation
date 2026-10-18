@@ -1,0 +1,20 @@
+{
+  "mode": "08",
+  "seed": 20261018,
+  "data_kind": "synthetic",
+  "concept_mae": 0.013566778712025565,
+  "permuted_concept_mae": 0.3472231481549158,
+  "score_mae": 0.007067654580224975,
+  "predicted_intervention_effect": 0.4547774466373176,
+  "input_intervention_effect": 0.45197695352812856,
+  "intervention_gap": 0.0028004931091890617,
+  "main_concept": "amplituda",
+  "n_train": 400,
+  "n_test": 120,
+  "weights": [
+    0.4990061868283092,
+    0.2960009522266942,
+    0.20023483490624086
+  ],
+  "note": "Pojęcia i adnotacje pochodzą z generatora. Nie uruchomiono LLM; interwencja wejściowa korzysta ze znanego wzorca syntetycznego."
+}

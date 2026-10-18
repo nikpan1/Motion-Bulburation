@@ -1,0 +1,16 @@
+{
+  "mode": "07",
+  "seed": 20261018,
+  "data_kind": "synthetic",
+  "rmse_before": 0.08781127148321925,
+  "rmse_sparse": 0.0018537561917545272,
+  "rmse_global": 0.00042588634102006293,
+  "novelty_before": 0.08780285211230023,
+  "novelty_sparse": 0.001897656938000026,
+  "changed_fraction_sparse": 0.25,
+  "changed_fraction_global": 1.0,
+  "edited_channel": 1,
+  "n_train": 180,
+  "rank": 3,
+  "note": "Uczenie PCA z akceptowanych wariantów; rzadkość na poziomie kanału. Brak pełnego modelu 3D, IK i walidacji fizycznej."
+}

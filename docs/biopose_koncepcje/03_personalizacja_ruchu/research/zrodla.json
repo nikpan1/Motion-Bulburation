@@ -1,0 +1,105 @@
+{
+  "verified_on": "2026-10-18",
+  "scope": "problem-oriented review; not systematic or exhaustive",
+  "sources": [
+    {
+      "id": "R01",
+      "title": "MotionBERT: A Unified Perspective on Learning Human Motion Representations",
+      "authors": "Zhu i in.",
+      "year": "2023",
+      "venue": "ICCV",
+      "url": "https://openaccess.thecvf.com/content/ICCV2023/html/Zhu_MotionBERT_A_Unified_Perspective_on_Learning_Human_Motion_Representations_ICCV_2023_paper.html",
+      "verification": "publikacja konferencyjna; abstrakt i oficjalne repozytorium",
+      "finding": "Model reprezentacji ruchu i praktyczny baseline liftingu 2D→3D.",
+      "limit": "Nie stanowi sam w sobie walidacji anatomii ani wyjaśnień korekty."
+    },
+    {
+      "id": "R04",
+      "title": "OpenCap: Human movement dynamics from smartphone videos",
+      "authors": "Uhlrich i in.",
+      "year": "2023",
+      "venue": "PLOS Computational Biology",
+      "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011462",
+      "verification": "artykuł recenzowany; tekst, metoda, dostępność danych",
+      "finding": "Wariant z co najmniej dwoma smartfonami łączy wizję i modelowanie biomechaniczne. Dane walidacyjne udostępniono przez SimTK.",
+      "limit": "Wyniki walidacji dotyczą określonej populacji i protokołu, nie dowolnych filmów."
+    },
+    {
+      "id": "R11",
+      "title": "HuMoR: 3D Human Motion Model for Robust Pose Estimation",
+      "authors": "Rempe i in.",
+      "year": "2021",
+      "venue": "ICCV",
+      "url": "https://openaccess.thecvf.com/content/ICCV2021/html/Rempe_HuMoR_3D_Human_Motion_Model_for_Robust_Pose_Estimation_ICCV_2021_paper.html",
+      "verification": "publikacja konferencyjna; abstrakt",
+      "finding": "Wyuczony prior ruchu może wspierać optymalizację niejednoznacznych obserwacji.",
+      "limit": "Prawdopodobny ruch w rozkładzie treningowym nie musi odpowiadać ruchowi konkretnej osoby."
+    },
+    {
+      "id": "R12",
+      "title": "AMASS: Archive of Motion Capture as Surface Shapes",
+      "authors": "Mahmood i in.",
+      "year": "2019",
+      "venue": "ICCV / strona danych",
+      "url": "https://amass.is.tue.mpg.de/",
+      "verification": "oficjalna strona i licencja",
+      "finding": "Ujednolicone sekwencje mocap i modele ciała przydatne do priorów oraz kontrolowanych projekcji.",
+      "limit": "AMASS sam nie jest ogólnym zbiorem zsynchronizowanych filmów RGB; sprawdzić pokrycie zbiorów źródłowych."
+    },
+    {
+      "id": "R13",
+      "title": "MoVi: A large multi-purpose human motion and video dataset",
+      "authors": "Ghorbani i in.",
+      "year": "2021",
+      "venue": "PLOS ONE 16(6):e0253157",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0253157",
+      "verification": "artykuł recenzowany; strona danych i narzędzi",
+      "finding": "90 aktorów, 9 h mocap i 17 h wideo; różne podzbiory mają częściowo pokrywające się modalności.",
+      "limit": "Nie każda kombinacja klatki, kamery i referencji jest dostępna; nie mylić roku preprintu 2020 z artykułem 2021."
+    },
+    {
+      "id": "R25",
+      "title": "3D pose estimation for scalable remote gait kinematics assessment",
+      "authors": "Natraj i in.",
+      "year": "2025",
+      "venue": "rekord publikacji PubMed",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41398059/",
+      "verification": "abstrakt PubMed; pełny tekst PMC ograniczony CAPTCHA",
+      "finding": "Ocena modeli na chodzie osób z SCI; wybór baseline’u zależy od populacji.",
+      "limit": "Nie przenosić rankingu modeli na inne zadania; dostęp do danych wymaga osobnego potwierdzenia."
+    },
+    {
+      "id": "R26",
+      "title": "SCAI-SCI Gait Dataset — dokumentacja",
+      "authors": "SCAI Lab / Paez-Granados i in.",
+      "year": "2026",
+      "venue": "oficjalne repozytorium",
+      "url": "https://github.com/SCAI-Lab/SCAI-SCI-Gait-Dataset",
+      "verification": "dokumentacja dostępu i modalności; dostęp do plików niepotwierdzony",
+      "finding": "Opisuje mocap i modele SMPL z wideo; brak surowych nagrań. Wskazuje dostęp credentialed przez PhysioNet.",
+      "limit": "W cytowaniu repozytorium jest DOI TODO. Nie uznano za gotowy, pozyskany zbiór; potrzebny gate dostępu."
+    },
+    {
+      "id": "R27",
+      "title": "Diffusion-based Personalized Pathology Disentanglement for Impaired Gait Analysis",
+      "authors": "Wan, Zhao",
+      "year": "2026",
+      "venue": "AAAI 40(12):9648–9656",
+      "url": "https://ojs.aaai.org/index.php/AAAI/article/view/37927",
+      "verification": "publikacja recenzowana; abstrakt i metadane",
+      "finding": "Personalizacja i wyróżnianie anomalii chodu są badane, m.in. w DPPD.",
+      "limit": "Przewidywanie cech patologii to inny cel niż zachowanie referencyjnej kinematyki przez moduł korekty."
+    },
+    {
+      "id": "R28",
+      "title": "OpenSim: Simulating musculoskeletal dynamics and neuromuscular control to study human and animal movement",
+      "authors": "Seth i in.",
+      "year": "2018",
+      "venue": "PLOS Computational Biology",
+      "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1006223",
+      "verification": "artykuł recenzowany; oficjalny tekst",
+      "finding": "Środowisko modelowania układu mięśniowo-szkieletowego.",
+      "limit": "Wynik modelu zależy od parametrów, warunków brzegowych i założeń; nie jest bezpośrednim pomiarem sił."
+    }
+  ]
+}

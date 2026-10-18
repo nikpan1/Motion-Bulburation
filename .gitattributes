@@ -1,0 +1,15 @@
+# Stable bytes across platforms for reproducible documentation manifests.
+* text=auto eol=lf
+
+# Markdown uses trailing spaces for intentional hard line breaks.
+*.md whitespace=-blank-at-eol
+
+# Matplotlib emits valid SVG paths with trailing spaces.
+*.svg text eol=lf -whitespace linguist-generated=true
+*.html linguist-generated=true
+
+# Evidence tables intentionally retain csv.writer's CRLF output.
+*.csv -text whitespace=cr-at-eol
+
+*.png binary
+*.npz binary

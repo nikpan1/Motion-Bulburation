@@ -1,0 +1,81 @@
+{
+  "date": "2026-10-18",
+  "queries": [
+    {
+      "concept": "01_audyt_korekty",
+      "query": "biomechanical constraints explainable 3D human pose estimation KinePose physics 2025 2026"
+    },
+    {
+      "concept": "01_audyt_korekty",
+      "query": "MotionBERT unified perspective learning human motion representations ICCV 2023 MixSTE 2022"
+    },
+    {
+      "concept": "01_audyt_korekty",
+      "query": "explainable human pose estimation biomechanical constraints counterfactual explanation"
+    },
+    {
+      "concept": "01_audyt_korekty",
+      "query": "site:arxiv.org 2025 2026 biomechanical human pose estimation BioPose"
+    },
+    {
+      "concept": "02_niepewnosc_i_odmowa",
+      "query": "conformal prediction 3D human pose estimation uncertainty DiffPose D3DP 2023"
+    },
+    {
+      "concept": "02_niepewnosc_i_odmowa",
+      "query": "conformal prediction human pose estimation 3D pose uncertainty calibration"
+    },
+    {
+      "concept": "02_niepewnosc_i_odmowa",
+      "query": "site:github.com CUPS Harry Zhang Carlone"
+    },
+    {
+      "concept": "03_personalizacja_ruchu",
+      "query": "adaptive biomechanical constraints pathological gait markerless pose estimation personalization"
+    },
+    {
+      "concept": "03_personalizacja_ruchu",
+      "query": "personalized biomechanical pose estimation pathological motion preserving abnormal gait"
+    },
+    {
+      "concept": "03_personalizacja_ruchu",
+      "query": "3D pose estimation pathological gait dataset spinal cord injury public dataset 2026"
+    },
+    {
+      "concept": "03_personalizacja_ruchu",
+      "query": "MoVi large multi purpose human motion video dataset 2020 Scientific Data 90"
+    },
+    {
+      "concept": "04_kontakt_z_podlozem",
+      "query": "WHAM reconstructing world-grounded humans accurate 3D motion CVPR 2024 contact"
+    },
+    {
+      "concept": "04_kontakt_z_podlozem",
+      "query": "site:openaccess.thecvf.com PhysPT Physics-aware Pretrained Transformer 2024"
+    },
+    {
+      "concept": "04_kontakt_z_podlozem",
+      "query": "AddBiomechanics dataset automated marker based motion capture 2024 2025"
+    },
+    {
+      "concept": "04_kontakt_z_podlozem",
+      "query": "site:openaccess.thecvf.com 2025 human pose physics uncertainty contact"
+    },
+    {
+      "concept": "05_aktywna_ergonomia",
+      "query": "human pose estimation counterfactual explanation biomechanics ergonomics RULA 2024 2025"
+    },
+    {
+      "concept": "05_aktywna_ergonomia",
+      "query": "RULA survey method investigation work related upper limb disorders 1993 McAtamney Corlett doi"
+    },
+    {
+      "concept": "05_aktywna_ergonomia",
+      "query": "\"Machine Learning and Explainable Artificial Intelligence Using Counterfactual Explanations for Evaluating Posture Parameters\" authors"
+    },
+    {
+      "concept": "05_aktywna_ergonomia",
+      "query": "\"Ergonomic postural assessment using a new open-source human pose estimation technology\" authors"
+    }
+  ]
+}

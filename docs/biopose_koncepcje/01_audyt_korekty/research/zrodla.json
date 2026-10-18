@@ -1,0 +1,105 @@
+{
+  "verified_on": "2026-10-18",
+  "scope": "problem-oriented review; not systematic or exhaustive",
+  "sources": [
+    {
+      "id": "R01",
+      "title": "MotionBERT: A Unified Perspective on Learning Human Motion Representations",
+      "authors": "Zhu i in.",
+      "year": "2023",
+      "venue": "ICCV",
+      "url": "https://openaccess.thecvf.com/content/ICCV2023/html/Zhu_MotionBERT_A_Unified_Perspective_on_Learning_Human_Motion_Representations_ICCV_2023_paper.html",
+      "verification": "publikacja konferencyjna; abstrakt i oficjalne repozytorium",
+      "finding": "Model reprezentacji ruchu i praktyczny baseline liftingu 2D→3D.",
+      "limit": "Nie stanowi sam w sobie walidacji anatomii ani wyjaśnień korekty."
+    },
+    {
+      "id": "R02",
+      "title": "BioPose: Biomechanically-accurate 3D Pose Estimation from Monocular Videos",
+      "authors": "Koleini i in.",
+      "year": "2025",
+      "venue": "WACV",
+      "url": "https://arxiv.org/html/2501.07800v1",
+      "verification": "publikacja WACV; przeczytane sekcje metody i tabel wersji arXiv",
+      "finding": "Łączy rekonstrukcję siatki, NeurIK i dopasowanie do 2D; bezpośrednia praca pokrewna.",
+      "limit": "Nie traktować samego dołączenia IK jako nowości; różne definicje błędów kątowych."
+    },
+    {
+      "id": "R03",
+      "title": "KinePose: A temporally optimized inverse kinematics technique for 6DOF human pose estimation with biomechanical constraints",
+      "authors": "Gildea, Mercadal-Baudart, Blythman, Smolic, Simms",
+      "year": "2022",
+      "venue": "arXiv:2207.12841",
+      "url": "https://arxiv.org/abs/2207.12841",
+      "verification": "preprint; abstrakt",
+      "finding": "Pozycje punktów nie wyznaczają jednoznacznie pełnych obrotów segmentów; IK z ograniczeniami czasowymi.",
+      "limit": "Nie wyciągać pełnej orientacji stawu z trzech punktów bez dodatkowych założeń."
+    },
+    {
+      "id": "R04",
+      "title": "OpenCap: Human movement dynamics from smartphone videos",
+      "authors": "Uhlrich i in.",
+      "year": "2023",
+      "venue": "PLOS Computational Biology",
+      "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011462",
+      "verification": "artykuł recenzowany; tekst, metoda, dostępność danych",
+      "finding": "Wariant z co najmniej dwoma smartfonami łączy wizję i modelowanie biomechaniczne. Dane walidacyjne udostępniono przez SimTK.",
+      "limit": "Wyniki walidacji dotyczą określonej populacji i protokołu, nie dowolnych filmów."
+    },
+    {
+      "id": "R05",
+      "title": "OpenCap Monocular: 3D Human Kinematics and Musculoskeletal Dynamics from a Single Smartphone Video",
+      "authors": "Gilon, Miller, Uhlrich",
+      "year": "2026",
+      "venue": "arXiv:2603.24733v1, 25 marca",
+      "url": "https://arxiv.org/html/2603.24733v1",
+      "verification": "preprint; abstrakt oraz wybrane sekcje metody i wyników",
+      "finding": "WHAM, optymalizacja i model biomechaniczny; raportowany MAE obrotów 4,8° i translacji miednicy 3,4 cm.",
+      "limit": "To wynik autorów dla ich zadań i protokołu; nie benchmark demonstratorów ani gwarancja kliniczna."
+    },
+    {
+      "id": "R13",
+      "title": "MoVi: A large multi-purpose human motion and video dataset",
+      "authors": "Ghorbani i in.",
+      "year": "2021",
+      "venue": "PLOS ONE 16(6):e0253157",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0253157",
+      "verification": "artykuł recenzowany; strona danych i narzędzi",
+      "finding": "90 aktorów, 9 h mocap i 17 h wideo; różne podzbiory mają częściowo pokrywające się modalności.",
+      "limit": "Nie każda kombinacja klatki, kamery i referencji jest dostępna; nie mylić roku preprintu 2020 z artykułem 2021."
+    },
+    {
+      "id": "R14",
+      "title": "Human3.6M: Large Scale Datasets and Predictive Methods for 3D Human Sensing in Natural Environments",
+      "authors": "Ionescu, Papava, Olaru, Sminchisescu",
+      "year": "2014",
+      "venue": "IEEE TPAMI 36(7)",
+      "url": "https://vision.imar.ro/human3.6m/description.php",
+      "verification": "oficjalna dokumentacja, publikacja i EULA",
+      "finding": "Standardowy zbiór pozy 3D i obrazów do kontrolowanej ewaluacji.",
+      "limit": "Dostęp akademicki; mała liczba osób testowych ogranicza wnioskowanie populacyjne."
+    },
+    {
+      "id": "R19",
+      "title": "Sanity Checks for Saliency Maps",
+      "authors": "Adebayo i in.",
+      "year": "2018",
+      "venue": "NeurIPS",
+      "url": "https://proceedings.neurips.cc/paper/2018/hash/294a8ed24b1ad22ec2e7efea049b8737-Abstract.html",
+      "verification": "publikacja konferencyjna; abstrakt",
+      "finding": "Wygląd mapy saliency nie wystarcza do oceny jej zależności od modelu i danych.",
+      "limit": "Badano konkretne metody saliency; nie jest to dowód niewiarygodności wszystkich wyjaśnień."
+    },
+    {
+      "id": "R28",
+      "title": "OpenSim: Simulating musculoskeletal dynamics and neuromuscular control to study human and animal movement",
+      "authors": "Seth i in.",
+      "year": "2018",
+      "venue": "PLOS Computational Biology",
+      "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1006223",
+      "verification": "artykuł recenzowany; oficjalny tekst",
+      "finding": "Środowisko modelowania układu mięśniowo-szkieletowego.",
+      "limit": "Wynik modelu zależy od parametrów, warunków brzegowych i założeń; nie jest bezpośrednim pomiarem sił."
+    }
+  ]
+}

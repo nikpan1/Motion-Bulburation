@@ -1,0 +1,1122 @@
+{
+  "checks": 279,
+  "passed": true,
+  "details": [
+    {
+      "check": "00_przewodnik/raport/raport.md no placeholders",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik extensive",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik full content parity",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.md no placeholders",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice extensive",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice full content parity",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice 1. Kontekst i problem",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice 2. Cel pracy",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice 3. Motywacja",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice 4. Zakres pracy",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice 5. Zastosowana metoda",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice 6. Materiał lub obiekt badań",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice 7. Najważniejsze wyniki",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice 8. Wniosek lub wkład pracy",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice 12. Przykładowe zastosowanie produkcyjne",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice two embedded visuals",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice production application is last",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.md no placeholders",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta extensive",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta full content parity",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta 1. Kontekst i problem",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta 2. Cel pracy",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta 3. Motywacja",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta 4. Zakres pracy",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta 5. Zastosowana metoda",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta 6. Materiał lub obiekt badań",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta 7. Najważniejsze wyniki",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta 8. Wniosek lub wkład pracy",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta 12. Przykładowe zastosowanie produkcyjne",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta two embedded visuals",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta production application is last",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.md no placeholders",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback extensive",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback full content parity",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback 1. Kontekst i problem",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback 2. Cel pracy",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback 3. Motywacja",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback 4. Zakres pracy",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback 5. Zastosowana metoda",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback 6. Materiał lub obiekt badań",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback 7. Najważniejsze wyniki",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback 8. Wniosek lub wkład pracy",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback 12. Przykładowe zastosowanie produkcyjne",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback two embedded visuals",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback production application is last",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.md no placeholders",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa extensive",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa full content parity",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa 1. Kontekst i problem",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa 2. Cel pracy",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa 3. Motywacja",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa 4. Zakres pracy",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa 5. Zastosowana metoda",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa 6. Materiał lub obiekt badań",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa 7. Najważniejsze wyniki",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa 8. Wniosek lub wkład pracy",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa 12. Przykładowe zastosowanie produkcyjne",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa two embedded visuals",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa production application is last",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.md no placeholders",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera extensive",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera full content parity",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera 1. Kontekst i problem",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera 2. Cel pracy",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera 3. Motywacja",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera 4. Zakres pracy",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera 5. Zastosowana metoda",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera 6. Materiał lub obiekt badań",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera 7. Najważniejsze wyniki",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera 8. Wniosek lub wkład pracy",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera 12. Przykładowe zastosowanie produkcyjne",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera two embedded visuals",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera production application is last",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik/raport/raport.html -> ../../index.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik/raport/raport.html -> raport.md",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik/raport/raport.html -> ../../06_fazy_i_roznice/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik/raport/raport.html -> ../../07_minimalna_korekta/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik/raport/raport.html -> ../../08_uzasadniony_feedback/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik/raport/raport.html -> ../../09_roznica_czy_perspektywa/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik/raport/raport.html -> ../../10_intencja_trenera/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik/raport/raport.md -> ../../06_fazy_i_roznice/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik/raport/raport.md -> ../../07_minimalna_korekta/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik/raport/raport.md -> ../../08_uzasadniony_feedback/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik/raport/raport.md -> ../../09_roznica_czy_perspektywa/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "00_przewodnik/raport/raport.md -> ../../10_intencja_trenera/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/demo/README.md -> demo.py",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/demo/README.md -> core.py",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/demo/README.md -> ../raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.html -> ../../index.html",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.html -> raport.md",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.html -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.html -> ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.html -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.html -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.html -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.md -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.md -> ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.md -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.md -> ../wizualizacje/pipeline.svg",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.md -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.md -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/raport/raport.md -> ../demo/wyniki/eksperyment.svg",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/research/historia_analizy_i_researchu.md -> ../raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/research/historia_analizy_i_researchu.md -> ../raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/research/historia_analizy_i_researchu.md -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/research/historia_analizy_i_researchu.md -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/research/historia_analizy_i_researchu.md -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/research/historia_analizy_i_researchu.md -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/research/historia_analizy_i_researchu.md -> zrodla.json",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/research/historia_analizy_i_researchu.md -> macierz_dowodow.csv",
+      "passed": true
+    },
+    {
+      "check": "06_fazy_i_roznice/research/historia_analizy_i_researchu.md -> zapytania.json",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/demo/README.md -> demo.py",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/demo/README.md -> core.py",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/demo/README.md -> ../raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.html -> ../../index.html",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.html -> raport.md",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.html -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.html -> ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.html -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.html -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.html -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.md -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.md -> ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.md -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.md -> ../wizualizacje/pipeline.svg",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.md -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.md -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/raport/raport.md -> ../demo/wyniki/eksperyment.svg",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/research/historia_analizy_i_researchu.md -> ../raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/research/historia_analizy_i_researchu.md -> ../raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/research/historia_analizy_i_researchu.md -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/research/historia_analizy_i_researchu.md -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/research/historia_analizy_i_researchu.md -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/research/historia_analizy_i_researchu.md -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/research/historia_analizy_i_researchu.md -> zrodla.json",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/research/historia_analizy_i_researchu.md -> macierz_dowodow.csv",
+      "passed": true
+    },
+    {
+      "check": "07_minimalna_korekta/research/historia_analizy_i_researchu.md -> zapytania.json",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/demo/README.md -> demo.py",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/demo/README.md -> core.py",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/demo/README.md -> ../raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.html -> ../../index.html",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.html -> raport.md",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.html -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.html -> ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.html -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.html -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.html -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.md -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.md -> ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.md -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.md -> ../wizualizacje/pipeline.svg",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.md -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.md -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/raport/raport.md -> ../demo/wyniki/eksperyment.svg",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/research/historia_analizy_i_researchu.md -> ../raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/research/historia_analizy_i_researchu.md -> ../raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/research/historia_analizy_i_researchu.md -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/research/historia_analizy_i_researchu.md -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/research/historia_analizy_i_researchu.md -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/research/historia_analizy_i_researchu.md -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/research/historia_analizy_i_researchu.md -> zrodla.json",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/research/historia_analizy_i_researchu.md -> macierz_dowodow.csv",
+      "passed": true
+    },
+    {
+      "check": "08_uzasadniony_feedback/research/historia_analizy_i_researchu.md -> zapytania.json",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/demo/README.md -> demo.py",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/demo/README.md -> core.py",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/demo/README.md -> ../raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.html -> ../../index.html",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.html -> raport.md",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.html -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.html -> ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.html -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.html -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.html -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.md -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.md -> ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.md -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.md -> ../wizualizacje/pipeline.svg",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.md -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.md -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/raport/raport.md -> ../demo/wyniki/eksperyment.svg",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/research/historia_analizy_i_researchu.md -> ../raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/research/historia_analizy_i_researchu.md -> ../raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/research/historia_analizy_i_researchu.md -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/research/historia_analizy_i_researchu.md -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/research/historia_analizy_i_researchu.md -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/research/historia_analizy_i_researchu.md -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/research/historia_analizy_i_researchu.md -> zrodla.json",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/research/historia_analizy_i_researchu.md -> macierz_dowodow.csv",
+      "passed": true
+    },
+    {
+      "check": "09_roznica_czy_perspektywa/research/historia_analizy_i_researchu.md -> zapytania.json",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/demo/README.md -> demo.py",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/demo/README.md -> core.py",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/demo/README.md -> ../raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.html -> ../../index.html",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.html -> raport.md",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.html -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.html -> ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.html -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.html -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.html -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.md -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.md -> ../demo/wyniki/dane.npz",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.md -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.md -> ../wizualizacje/pipeline.svg",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.md -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.md -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/raport/raport.md -> ../demo/wyniki/eksperyment.svg",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/research/historia_analizy_i_researchu.md -> ../raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/research/historia_analizy_i_researchu.md -> ../raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/research/historia_analizy_i_researchu.md -> ../demo/demo.py",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/research/historia_analizy_i_researchu.md -> ../demo/core.py",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/research/historia_analizy_i_researchu.md -> ../demo/uruchomienie.txt",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/research/historia_analizy_i_researchu.md -> ../demo/wyniki/metryki.json",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/research/historia_analizy_i_researchu.md -> zrodla.json",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/research/historia_analizy_i_researchu.md -> macierz_dowodow.csv",
+      "passed": true
+    },
+    {
+      "check": "10_intencja_trenera/research/historia_analizy_i_researchu.md -> zapytania.json",
+      "passed": true
+    },
+    {
+      "check": "README.md -> index.html",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 00_przewodnik/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 06_fazy_i_roznice/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 06_fazy_i_roznice/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 06_fazy_i_roznice/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 06_fazy_i_roznice/demo/README.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 07_minimalna_korekta/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 07_minimalna_korekta/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 07_minimalna_korekta/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 07_minimalna_korekta/demo/README.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 08_uzasadniony_feedback/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 08_uzasadniony_feedback/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 08_uzasadniony_feedback/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 08_uzasadniony_feedback/demo/README.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 09_roznica_czy_perspektywa/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 09_roznica_czy_perspektywa/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 09_roznica_czy_perspektywa/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 09_roznica_czy_perspektywa/demo/README.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 10_intencja_trenera/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 10_intencja_trenera/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 10_intencja_trenera/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> 10_intencja_trenera/demo/README.md",
+      "passed": true
+    },
+    {
+      "check": "README.md -> narzedzia/README.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 00_przewodnik/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 06_fazy_i_roznice/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 06_fazy_i_roznice/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 06_fazy_i_roznice/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 06_fazy_i_roznice/demo/README.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 07_minimalna_korekta/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 07_minimalna_korekta/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 07_minimalna_korekta/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 07_minimalna_korekta/demo/README.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 08_uzasadniony_feedback/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 08_uzasadniony_feedback/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 08_uzasadniony_feedback/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 08_uzasadniony_feedback/demo/README.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 09_roznica_czy_perspektywa/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 09_roznica_czy_perspektywa/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 09_roznica_czy_perspektywa/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 09_roznica_czy_perspektywa/demo/README.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 10_intencja_trenera/raport/raport.html",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 10_intencja_trenera/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 10_intencja_trenera/research/historia_analizy_i_researchu.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 10_intencja_trenera/demo/README.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> README.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 00_przewodnik/raport/raport.md",
+      "passed": true
+    },
+    {
+      "check": "index.html -> 00_przewodnik/research/zrodla.json",
+      "passed": true
+    },
+    {
+      "check": "06 finite data",
+      "passed": true
+    },
+    {
+      "check": "06 reproducible seed",
+      "passed": true
+    },
+    {
+      "check": "06 RMSE independently recomputed",
+      "passed": true
+    },
+    {
+      "check": "07 finite data",
+      "passed": true
+    },
+    {
+      "check": "07 reproducible seed",
+      "passed": true
+    },
+    {
+      "check": "07 RMSE independently recomputed",
+      "passed": true
+    },
+    {
+      "check": "08 finite data",
+      "passed": true
+    },
+    {
+      "check": "08 reproducible seed",
+      "passed": true
+    },
+    {
+      "check": "08 MAE independently recomputed",
+      "passed": true
+    },
+    {
+      "check": "08 concept permutation is a real negative control",
+      "passed": true
+    },
+    {
+      "check": "09 finite data",
+      "passed": true
+    },
+    {
+      "check": "09 reproducible seed",
+      "passed": true
+    },
+    {
+      "check": "09 AUROC independently recomputed",
+      "passed": true
+    },
+    {
+      "check": "09 failure case recorded",
+      "passed": true
+    },
+    {
+      "check": "10 finite data",
+      "passed": true
+    },
+    {
+      "check": "10 reproducible seed",
+      "passed": true
+    },
+    {
+      "check": "10 repeated mean independently recomputed",
+      "passed": true
+    }
+  ]
+}

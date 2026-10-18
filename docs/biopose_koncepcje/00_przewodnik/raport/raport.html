@@ -1,0 +1,566 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pięć dróg do wiarygodnej estymacji pozy · Biomechanika × XAI</title><meta name="description" content="Porównanie koncepcji, mapa literatury, plan wdrożenia i przewodnik po wynikach demonstratorów."><style>
+:root{--ink:#183045;--muted:#5e7080;--paper:#f5f6f2;--card:#fff;--accent:#147a79;--line:#dce4e3;--warm:#e67b55;--code:#edf3f4}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:36px}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.8}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:var(--warm)}.topbar{padding:18px 5vw;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:20px;background:var(--paper)}.brand{font-size:12px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.controls{display:flex;gap:10px}button{border:1px solid var(--line);border-radius:50px;background:var(--card);color:var(--ink);padding:8px 15px;cursor:pointer;font:inherit;font-size:12px}.hero{padding:64px 8vw 58px;max-width:1600px;margin:auto;background:radial-gradient(ellipse at 85% 5%,#cce9e0 0,transparent 54%)}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.15em;color:var(--accent);text-transform:uppercase}.hero h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(36px,4.2vw,65px);line-height:1.09;max-width:1020px;margin:20px 0 25px;letter-spacing:-.035em}.hero .lead{font-size:20px;max-width:780px;color:var(--muted);line-height:1.5}.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:25px}.chip{border:1px solid #b5cfca;padding:5px 12px;border-radius:30px;font-size:12px;background:#ffffff90}.layout{display:grid;grid-template-columns:250px minmax(0,940px);gap:50px;max-width:1350px;margin:auto;padding:40px 34px 80px}.sidebar{align-self:start;position:sticky;top:25px;max-height:94vh;overflow:auto}.sidebar label{font-size:11px;letter-spacing:.12em;font-weight:800;text-transform:uppercase}.toc{font-size:12px;line-height:1.5}.toc ul{list-style:none;padding:0}.toc ul ul{padding-left:12px}.toc li{margin:10px 0}.toc a{color:var(--muted);text-decoration:none}.toc a.active{color:var(--accent);font-weight:750}.sidebar .back{display:block;margin-top:26px;font-size:13px}.main{min-width:0;background:var(--card);padding:40px 48px;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px #17304406}.main h1{display:none}.main h2{font-family:Georgia,serif;font-size:30px;line-height:1.25;font-weight:500;letter-spacing:-.02em;margin:55px 0 20px;padding-top:20px;border-top:1px solid var(--line)}.main h2:first-of-type{margin-top:32px}.main h3{font-size:19px;margin-top:32px}.main p{margin:17px 0}.main strong{font-weight:720}.main blockquote{margin:25px 0;padding:16px 23px;border-left:4px solid var(--accent);background:#edf6f2;border-radius:0 10px 10px 0;font-size:14px}.main blockquote p{margin:3px 0}.table-wrap{overflow-x:auto;margin:25px 0;border:1px solid var(--line);border-radius:9px}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.6}th{text-align:left;background:var(--ink);color:white;font-weight:650;padding:13px 14px}td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:nth-child(even) td{background:#f7faf9}tr:last-child td{border:0}pre{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:20px;overflow:auto;line-height:1.6;font-size:12px}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}p code,td code,li code{font-size:.85em;background:var(--code);padding:2px 4px;border-radius:3px}.main img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin:18px 0}.main ul,.main ol{padding-left:24px}.main li{margin:9px 0}.main a[href^="https"]{overflow-wrap:anywhere}.footer{padding:25px 8vw 50px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}.reading-progress{position:fixed;top:0;height:3px;width:0;z-index:100;background:var(--warm)}body.night{--ink:#e1e9ec;--muted:#a7b7c0;--paper:#101c25;--card:#152630;--accent:#6fd2bb;--line:#2c424c;--code:#1b323e}body.night .hero{background:radial-gradient(ellipse at 85% 5%,#214e45 0,transparent 54%)}body.night .chip{background:#142731}body.night blockquote,body.night tr:nth-child(even) td{background:#1b3439}body.night th{background:#294650}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}.card{padding:26px;background:var(--card);border:1px solid var(--line);border-radius:15px}.card h2{font-family:Georgia,serif;font-size:26px;line-height:1.2}.card p{color:var(--muted);font-size:14px}.card .number{font-size:40px;color:var(--accent);font-family:Georgia,serif}.card a{display:inline-block;margin-right:15px;font-size:13px}.landing{max-width:1240px;margin:auto;padding:35px}.notice{padding:20px;border-left:4px solid var(--warm);background:var(--card);margin-bottom:30px}
+@media(max-width:1000px){.layout{grid-template-columns:1fr;gap:20px;padding:20px}.sidebar{position:static;max-height:none}.sidebar .toc{display:none}.sidebar label{display:none}.sidebar .back{margin:0}.main{padding:26px}.hero{padding:42px 25px}.hero h1{font-size:42px}}@media(max-width:520px){body{font-size:15px}.main{padding:20px 18px}.hero h1{font-size:35px}.hero .lead{font-size:17px}.topbar{padding:14px 20px}.brand{font-size:10px}.controls button{padding:6px 10px}.main h2{font-size:27px}.layout{padding:12px}.landing{padding:18px}}
+@media print{.topbar,.sidebar,.controls,.reading-progress{display:none}.hero{padding:15px 0;background:none}.hero h1{font-size:32px}.layout{display:block;padding:0}.main{box-shadow:none;border:0;padding:0}.main h2{break-after:avoid}.main img,tr,blockquote{break-inside:avoid}body{font-size:10pt;line-height:1.55;background:white;color:#111}.table-wrap{overflow:visible}a{color:#153e4b}pre{white-space:pre-wrap} .footer{padding:20px 0}}
+</style></head><body><div class="reading-progress"></div><header class="topbar"><span class="brand">Biomechanika × wizja × wyjaśnialność</span><div class="controls"><button id="theme" aria-label="Zmień motyw">◐ Motyw</button><button id="print">Drukuj / PDF</button></div></header><section class="hero"><div class="eyebrow">Przewodnik decyzyjny / 18.10.2026</div><h1>Pięć dróg do wiarygodnej estymacji pozy</h1><p class="lead">Porównanie koncepcji, mapa literatury, plan wdrożenia i przewodnik po wynikach demonstratorów.</p><div class="chips"><span class="chip">Pełny raport</span><span class="chip">Research + architektura</span><span class="chip">Wyniki syntetyczne oznaczone</span><span class="chip">Działa offline</span></div></section><div class="layout"><aside class="sidebar"><label>W tym raporcie</label><div class="toc">
+<ul>
+<li><a href="#1-rekomendacja-wyboru">1. Rekomendacja wyboru</a></li>
+<li><a href="#2-pene-raporty">2. Pełne raporty</a></li>
+<li><a href="#3-co-wynika-z-researchu">3. Co wynika z researchu</a></li>
+<li><a href="#4-gdzie-dokadnie-moze-lezec-nowosc">4. Gdzie dokładnie może leżeć nowość</a></li>
+<li><a href="#5-dane-dostep-i-rzeczywista-referencja">5. Dane, dostęp i rzeczywista referencja</a></li>
+<li><a href="#6-co-juz-mozna-uruchomic">6. Co już można uruchomić</a></li>
+<li><a href="#7-wspolny-kontrakt-przyszej-implementacji">7. Wspólny kontrakt przyszłej implementacji</a></li>
+<li><a href="#8-jak-mierzyc-biomechanike-i-wyjasnialnosc">8. Jak mierzyć biomechanikę i wyjaśnialność</a></li>
+<li><a href="#9-harmonogram-i-bramki-decyzji">9. Harmonogram i bramki decyzji</a></li>
+<li><a href="#10-jak-krotko-przedstawic-architekture">10. Jak krótko przedstawić architekturę</a></li>
+<li><a href="#11-jak-korzystac-z-historii-researchu">11. Jak korzystać z historii researchu</a></li>
+<li><a href="#literatura-i-zroda">Literatura i źródła</a></li>
+<li><a href="#12-przykady-aplikacji-produkcyjnych">12. Przykłady aplikacji produkcyjnych</a></li>
+</ul>
+</div>
+<a class="back" href="../../index.html">← Wszystkie koncepcje</a><a class="back" href="raport.md">Wariant Markdown ↗</a></aside><article class="main"><h1 id="piec-koncepcji-pracy-magisterskiej-biomechanika-wizja-komputerowa-i-wyjasnialnosc">Pięć koncepcji pracy magisterskiej: biomechanika, wizja komputerowa i wyjaśnialność</h1>
+<p><strong>Temat nadrzędny:</strong> „Biomechanicznie i wyjaśnialnie wspomagana estymacja pozy człowieka z wykorzystaniem wizji komputerowej”.</p>
+<p><strong>Data opracowania i przeglądu:</strong> 18 października 2026. <strong>Forma:</strong> pięć niezależnych, rozbudowanych koncepcji, pełne raporty Markdown i HTML, rejestry researchu i pięć uruchomionych demonstratorów. <strong>Założenie organizacyjne:</strong> około 24 tygodni pracy, gotowy estymator wizji, jedna stacja robocza, bez treningu dużego modelu od zera.</p>
+<blockquote>
+<p>To dossier projektowe, nie pięć zakończonych prac. Oddzielamy wyniki autorów publikacji, hipotezy przyszłych prac oraz pomiary z dołączonych syntetycznych demonstratorów. Nowość jest uzasadnioną propozycją do dalszej weryfikacji, nie deklaracją pierwszeństwa naukowego.</p>
+</blockquote>
+<h2 id="1-rekomendacja-wyboru">1. Rekomendacja wyboru</h2>
+<p><strong>Najbardziej zrównoważona propozycja: koncepcja 01, audyt korekty.</strong> Ma wyraźny problem, możliwy do ograniczenia zakres i mierzalną wyjaśnialność. Wkład można zrealizować jako moduł do istniejącego estymatora, bez zależności od rekrutacji pacjentów. Koncepcja 02 jest dobrym wyborem przy zainteresowaniu statystyką i rzetelną ewaluacją. Koncepcja 03 ma duży potencjał badawczy, lecz wymaga szczególnej ostrożności w doborze danych. Koncepcja 04 jest najbardziej związana z geometrią świata i kontaktem. Koncepcja 05 daje najbardziej naturalną demonstrację interakcji z użytkownikiem.</p>
+<p>Ta rekomendacja jest oceną projektową przy przyjętych zasobach. Nie jest rankingiem opublikowanej skuteczności ani wynikiem ilościowego porównania tych niezaimplementowanych jeszcze systemów.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kierunek</th>
+<th>Jedno pytanie naukowe</th>
+<th>Główny wkład</th>
+<th>Największe ryzyko</th>
+<th>Minimalny zakres</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>01. Audyt korekty</strong></td>
+<td>Które ograniczenie poprawiło lub zepsuło pomiar?</td>
+<td>Interwencje w solver i wierność wyjaśnień</td>
+<td>Niezgodność definicji stawów</td>
+<td>Kończyny dolne, korekta pozy 3D</td>
+</tr>
+<tr>
+<td><strong>02. Niepewność i odmowa</strong></td>
+<td>Czy przedział pozostaje wiarygodny po korekcie?</td>
+<td>Kalibracja całego pipeline i selektywna predykcja</td>
+<td>Mało niezależnych osób; shift</td>
+<td>Zamrożony estymator, ensemble i kalibracja</td>
+</tr>
+<tr>
+<td><strong>03. Personalizacja</strong></td>
+<td>Czy odszumianie usuwa prawdziwą asymetrię?</td>
+<td>Zachowanie cech osobniczych</td>
+<td>Bias kalibracji i dostęp kliniczny</td>
+<td>Osoby z MoVi + kontrolowane odchylenia</td>
+</tr>
+<tr>
+<td><strong>04. Kontakt</strong></td>
+<td>Kiedy błędna fizyka szkodzi trajektorii?</td>
+<td>Niepewny kontakt i audyt wpływu</td>
+<td>Skala, podłoże, ruch kamery</td>
+<td>Statyczna kamera i płaska podłoga</td>
+</tr>
+<tr>
+<td><strong>05. Aktywna ergonomia</strong></td>
+<td>Który dodatkowy pomiar najbardziej pomoże ocenie?</td>
+<td>Wartość informacji w pętli pomiaru</td>
+<td>Brak kontekstu RULA i dłoni</td>
+<td>Replay dodatkowego widoku lub korekty punktu</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-pene-raporty">2. Pełne raporty</h2>
+<p>Każdy raport zawiera osiem wymaganych elementów: kontekst i problem, cel, motywację, zakres, metodę, materiał badawczy, status i konkretne wyniki oraz wkład. Następnie rozwija architekturę, kontrakty modułów, plan eksperymentów, ryzyka, harmonogram i krótką wypowiedź do omówienia projektu.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Raport</th>
+<th>Wersja atrakcyjna wizualnie</th>
+<th>Wersja tekstowa</th>
+<th>Osobna historia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01. Audyt korekty</td>
+<td><a href="../../01_audyt_korekty/raport/raport.html">HTML</a></td>
+<td><a href="../../01_audyt_korekty/raport/raport.md">Markdown</a></td>
+<td><a href="../../01_audyt_korekty/research/historia_analizy_i_researchu.md">Research</a></td>
+</tr>
+<tr>
+<td>02. Niepewność i odmowa</td>
+<td><a href="../../02_niepewnosc_i_odmowa/raport/raport.html">HTML</a></td>
+<td><a href="../../02_niepewnosc_i_odmowa/raport/raport.md">Markdown</a></td>
+<td><a href="../../02_niepewnosc_i_odmowa/research/historia_analizy_i_researchu.md">Research</a></td>
+</tr>
+<tr>
+<td>03. Personalizacja</td>
+<td><a href="../../03_personalizacja_ruchu/raport/raport.html">HTML</a></td>
+<td><a href="../../03_personalizacja_ruchu/raport/raport.md">Markdown</a></td>
+<td><a href="../../03_personalizacja_ruchu/research/historia_analizy_i_researchu.md">Research</a></td>
+</tr>
+<tr>
+<td>04. Kontakt</td>
+<td><a href="../../04_kontakt_z_podlozem/raport/raport.html">HTML</a></td>
+<td><a href="../../04_kontakt_z_podlozem/raport/raport.md">Markdown</a></td>
+<td><a href="../../04_kontakt_z_podlozem/research/historia_analizy_i_researchu.md">Research</a></td>
+</tr>
+<tr>
+<td>05. Ergonomia</td>
+<td><a href="../../05_aktywna_ergonomia/raport/raport.html">HTML</a></td>
+<td><a href="../../05_aktywna_ergonomia/raport/raport.md">Markdown</a></td>
+<td><a href="../../05_aktywna_ergonomia/research/historia_analizy_i_researchu.md">Research</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Raporty są samodzielne merytorycznie: ich kluczowe argumenty, tabele wyników, ograniczenia i bibliografia są obecne w obu formatach. HTML ma osadzone obrazy, style i skrypt nawigacji; można skopiować pojedynczy plik i czytać go offline. Markdown używa względnych linków do ilustracji, ale treść i tabele nie wymagają ich do zrozumienia wyniku. Kod i historia researchu są dodatkowymi artefaktami, nie zastępują treści raportu.</p>
+<h2 id="3-co-wynika-z-researchu">3. Co wynika z researchu</h2>
+<p>Przegląd objął 28 wybranych źródeł: publikacje pierwotne, oficjalne opisy projektów i dokumentację zbiorów. Jest to <strong>przegląd problemowy</strong>, nie pełny przegląd systematyczny: nie deklarujemy wyczerpującego wyszukania wszystkich artykułów, formalnego PRISMA ani metaanalizy.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Nurt</th>
+<th>Najbliższe odniesienia</th>
+<th>Konsekwencja dla proponowanych prac</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reprezentacja i rekonstrukcja</td>
+<td>MotionBERT <a href="https://openaccess.thecvf.com/content/ICCV2023/html/Zhu_MotionBERT_A_Unified_Perspective_on_Learning_Human_Motion_Representations_ICCV_2023_paper.html">R01</a>, SAM 3D Body <a href="https://ai.meta.com/research/publications/sam-3d-body-robust-full-body-human-mesh-recovery/">R23</a></td>
+<td>Gotowe modele są komponentami; zmiana backbone’u nie wystarcza jako wkład</td>
+</tr>
+<tr>
+<td>Anatomia i biomechanika</td>
+<td>KinePose <a href="https://arxiv.org/abs/2207.12841">R03</a>, BioPose <a href="https://arxiv.org/html/2501.07800v1">R02</a>, OpenCap <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011462">R04</a>, OpenCap Monocular <a href="https://arxiv.org/html/2603.24733v1">R05</a></td>
+<td>Samo połączenie wizji z IK jest istniejącym rozwiązaniem</td>
+</tr>
+<tr>
+<td>Niepewność</td>
+<td>D3DP <a href="https://arxiv.org/abs/2303.11579">R07</a>, DiffPose <a href="https://openaccess.thecvf.com/content/ICCV2023/html/Holmquist_DiffPose_Multi-hypothesis_Human_Pose_Estimation_using_Diffusion_Models_ICCV_2023_paper.html">R08</a>, CUPS <a href="https://proceedings.mlr.press/v267/zhang25g.html">R06</a></td>
+<td>Trzeba badać konkretną lukę: korektę, pokrycie i odmowę</td>
+</tr>
+<tr>
+<td>Ruch globalny i kontakt</td>
+<td>WHAM <a href="https://openaccess.thecvf.com/content/CVPR2024/html/Shin_WHAM_Reconstructing_World-grounded_Humans_with_Accurate_3D_Motion_CVPR_2024_paper.html">R09</a>, PhysPT <a href="https://openaccess.thecvf.com/content/CVPR2024/html/Zhang_PhysPT_Physics-aware_Pretrained_Transformer_for_Estimating_Human_Dynamics_from_Monocular_CVPR_2024_paper.html">R10</a></td>
+<td>Nowość dotyczy błędnych założeń kontaktu i ich audytu</td>
+</tr>
+<tr>
+<td>Personalizacja i nietypowy chód</td>
+<td>Badanie SCI <a href="https://pubmed.ncbi.nlm.nih.gov/41398059/">R25</a>, DPPD <a href="https://ojs.aaai.org/index.php/AAAI/article/view/37927">R27</a></td>
+<td>Rozdzielić rekonstrukcję ruchu, ocenę anomalii i diagnozę</td>
+</tr>
+<tr>
+<td>Zależność od zadania końcowego</td>
+<td>BioModule <a href="https://arxiv.org/abs/2607.08725">R24</a>, ergonomia OpenPose <a href="https://www.sciencedirect.com/science/article/pii/S0169814121000822">R22</a></td>
+<td>Propagacja błędów do biomechaniki i ocen też ma wcześniejsze prace</td>
+</tr>
+<tr>
+<td>Ocena wyjaśnień</td>
+<td>Sanity Checks <a href="https://proceedings.neurips.cc/paper/2018/hash/294a8ed24b1ad22ec2e7efea049b8737-Abstract.html">R19</a>, kontrfaktyczna analiza postawy <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10215866/">R20</a></td>
+<td>Wartość XAI musi być mierzona, nie tylko zilustrowana</td>
+</tr>
+</tbody>
+</table></div>
+<p>Uwzględniono bliskie prace z 2026 r.: OpenCap Monocular (preprint z 25 marca), DPPD (AAAI, 14 marca) i Pose-to-Biomechanics (preprint z 9 lipca) <a href="https://arxiv.org/html/2603.24733v1">R05</a><a href="https://ojs.aaai.org/index.php/AAAI/article/view/37927">R27</a><a href="https://arxiv.org/abs/2607.08725">R24</a>. Zestawienie nie ogłasza żadnej metody „najnowszym SOTA”; nie odtworzono ich benchmarków. SAM 3D Body wykorzystuje inną reprezentację ciała, MHR, dlatego nie jest automatycznie zamiennikiem pipeline’u SMPL/OpenSim <a href="https://ai.meta.com/research/publications/sam-3d-body-robust-full-body-human-mesh-recovery/">R23</a>.</p>
+<h2 id="4-gdzie-dokadnie-moze-lezec-nowosc">4. Gdzie dokładnie może leżeć nowość</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kierunek</th>
+<th>Co już istnieje</th>
+<th>Węższa, proponowana nowość</th>
+<th>Co może ją podważyć</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Korekcja biomechaniczna</td>
+<td>Audyt wpływu czynników i detekcja szkodliwej korekty</td>
+<td>Bliska praca z takim samym protokołem interwencji</td>
+</tr>
+<tr>
+<td>02</td>
+<td>Hipotezy i conformal prediction</td>
+<td>Kalibracja po niezmiennym solverze, określona jednostka pokrycia, powody odmowy</td>
+<td>Metoda pokrewna badająca już tę samą kombinację</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Priory i personalizacja</td>
+<td>Pomiar zachowania cech podczas odszumiania i odporność na nadmierną normalizację</td>
+<td>Brak niezależnej referencji cech osobniczych</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Ograniczenia kontaktu</td>
+<td>Audyt i odporność na błędne kontakty oraz błędną płaszczyznę</td>
+<td>Poprawa tylko poślizgu, bez poprawy rekonstrukcji</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Automatyczna ergonomia i XAI</td>
+<td>Wybór obserwacji według oczekiwanej zmiany decyzji i kosztu</td>
+<td>Równoważne wyniki prostego wyboru punktu przy progu</td>
+</tr>
+</tbody>
+</table></div>
+<p>W każdej koncepcji test negatywny jest pełnoprawnym rezultatem. Jeśli hipoteza upadnie, praca nadal może wnieść wartościowy protokół, analizę ograniczeń i poprawnie zreprodukowany benchmark. Dobry temat magisterski nie wymaga obietnicy pokonania wszystkich istniejących metod.</p>
+<h2 id="5-dane-dostep-i-rzeczywista-referencja">5. Dane, dostęp i rzeczywista referencja</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Zasób</th>
+<th>Co faktycznie wspiera</th>
+<th>Warunek i ryzyko</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Human3.6M</td>
+<td>RGB i kontrolowaną ocenę 3D <a href="https://vision.imar.ro/human3.6m/description.php">R14</a></td>
+<td><a href="https://vision.imar.ro/human3.6m/eula.php">EULA akademicka</a>, wymagane cytowania; mało osób testowych</td>
+</tr>
+<tr>
+<td>MoVi</td>
+<td>Wideo, mocap, różne osoby i częściowo pokrywające się modalności <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0253157">R13</a></td>
+<td><a href="https://www.biomotionlab.ca/movi/">Strona danych i licencja</a>; wybrać faktycznie sparowane podzbiory</td>
+</tr>
+<tr>
+<td>AMASS</td>
+<td>Modele ruchu, priory i projekcje <a href="https://amass.is.tue.mpg.de/">R12</a></td>
+<td><a href="https://amass.is.tue.mpg.de/license.html">Licencja</a>; nie zastępuje zbioru filmów RGB; sprawdzić overlap</td>
+</tr>
+<tr>
+<td>3DPW</td>
+<td>Pozy w naturalnych warunkach <a href="https://virtualhumans.mpi-inf.mpg.de/3DPW/evaluation.html">R15</a></td>
+<td><a href="https://virtualhumans.mpi-inf.mpg.de/3DPW/license.html">Licencja</a>; oceny wyrównane i globalne rozdzielone</td>
+</tr>
+<tr>
+<td>OpenCap</td>
+<td>Próby walidacyjne i biomechanika <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011462">R04</a></td>
+<td><a href="https://simtk.org/projects/opencap">SimTK</a>; sprawdzić dostępność filmów i odpowiadających im referencji</td>
+</tr>
+<tr>
+<td>AddBiomechanics</td>
+<td>Dane ruchu i sił <a href="https://arxiv.org/abs/2406.18537">R16</a></td>
+<td><a href="https://addbiomechanics.org/download_data.html">Dokumentacja</a>; brak założenia, że są sparowane filmy</td>
+</tr>
+<tr>
+<td>SCAI-SCI</td>
+<td>Warunkowy test korekty na nietypowym chodzie <a href="https://github.com/SCAI-Lab/SCAI-SCI-Gait-Dataset">R26</a></td>
+<td>Credentialed access, brak surowego RGB, pliki niepozyskane; repozytorium ma nierozstrzygnięte metadane wydania</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Nie pobierano ani nie akceptowano w imieniu użytkownika ograniczonych zbiorów i modeli.</strong> Raport nie zakłada ich natychmiastowej dostępności. Dostęp do kodu, wag, modelu ciała i danych to osobne warunki licencyjne. Np. <a href="https://smpl.is.tue.mpg.de/modellicense.html">licencja modelu SMPL</a> wymaga osobnego uwzględnienia. Dane ograniczone licencją nie powinny trafić do usługi automatycznie udostępniającej uploady; dotyczy to hostowanego AddBiomechanics <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0295152">R17</a><a href="https://github.com/SCAI-Lab/SCAI-SCI-Gait-Dataset">R26</a>.</p>
+<p>Trzeba odróżniać trzy rodzaje odniesienia: pomiar markerowy, dopasowanie modelu do pomiaru i predykcję innego algorytmu. Żaden z nich nie jest bezbłędną prawdą anatomiczną. Ocena musi uwzględniać definicję centrów stawów, artefakty tkanek miękkich i sposób wyznaczenia kątów.</p>
+<h2 id="6-co-juz-mozna-uruchomic">6. Co już można uruchomić</h2>
+<p>Wykonano pięć osobnych skryptów CPU. Każdy ma seed 20261018, zapis danych NPZ, metryk JSON i wykresu SVG/PNG. To eksperymenty mechanizmów, nie pełne systemy wizyjne. Wyniki są deterministyczne w granicach dokładności bibliotek numerycznych przy wskazanych wersjach.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Rzeczywiście wykonany eksperyment</th>
+<th>Wybrany pomiar</th>
+<th>Czego nie obejmuje</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Nieliniowa korekta 2D i trzy ablacje</td>
+<td>Błąd punktów 44,59 → 12,13 mm</td>
+<td>RGB, pełne 3D, anatomiczne rotacje</td>
+</tr>
+<tr>
+<td>02</td>
+<td>Kalibracja na 400 sekwencjach, test 400</td>
+<td>Pokrycie 90,25%; po zmianie szumu 6,75%</td>
+<td>Rzeczywiste osoby, formalna gwarancja przy shift</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Odrębna kalibracja harmoniczna kolan</td>
+<td>MAE 5,10° → 1,97° względem prioru populacyjnego</td>
+<td>Detekcja fazy, anatomia 3D, dane kliniczne</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Ważone dopasowanie trajektorii stopy</td>
+<td>Wymach: twardy 30,28 mm; miękki 26,75 mm RMSE</td>
+<td>Pełna dynamika, kamera i siły</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Dwa kąty, wybór pomiaru przez Monte Carlo</td>
+<td>Entropia 1,487 → 1,043 bit</td>
+<td>RULA/REBA, pomiar ludzi, trafność ergonomiczna</td>
+</tr>
+</tbody>
+</table></div>
+<p>Podane jednostki pochodzą z jawnego generatora. Nie są wartościami osiągniętymi na Human3.6M, MoVi ani OpenCap. Szczegółowe ograniczenia i pełne wyniki znajdują się w raportach. Wykresy nie zostały narysowane z wymyślonych przewag metod; wynikają z uruchomionego kodu.</p>
+<p>Uruchomienie pojedynczego demo z głównego katalogu pakietu:</p>
+<pre><code class="language-bash">python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r 01_audyt_korekty/demo/requirements.txt
+python 01_audyt_korekty/demo/demo.py --seed 20261018
+</code></pre>
+<p>Pozostałe foldery mają taki sam układ. Po zainstalowaniu zależności skrypty działają offline i nie wymagają GPU ani kont. W Windows polecenie aktywacji to <code>.venv\Scripts\activate</code>. Zweryfikowane środowisko: Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0, Matplotlib 3.10.8. Pełny pipeline musi dopiero dodać wejście RGB, adaptery modeli, dane rzeczywiste, mapowanie anatomii i docelową ewaluację.</p>
+<h2 id="7-wspolny-kontrakt-przyszej-implementacji">7. Wspólny kontrakt przyszłej implementacji</h2>
+<p>Poniższy kontrakt pozwala uniknąć pięciu nieporównywalnych systemów. Jest specyfikacją do wdrożenia, a nie twierdzeniem o obecności kompletnego pakietu <code>biopose</code>.</p>
+<pre><code class="language-text">wejście:
+  video.mp4 + timestamps + manifest danych
+  camera.json: K, R, t, jednostka, układ odniesienia
+  subject.json: tylko legalnie dostępne parametry kalibracji
+
+cache pośredni:
+  keypoints_2d[T,J,2], confidence[T,J], visible[T,J]
+  pose_3d[T,J,3], root[T,3], fps, joint_names
+  hypotheses[H,T,J,3] — jeśli używane
+
+wyjście:
+  pose_raw.npz, pose_refined.npz
+  angles.csv, uncertainty.json, explanation.json
+  metrics.json, overlay.mp4, report.html
+
+proweniencja:
+  commit + config hash + checkpoint hash + data version
+  split subject IDs + units + skeleton mapping + seed
+</code></pre>
+<p>Kalibracja kamery, synchronizacja, jednostki i mapowanie stawów są częścią metody. Bez nich porównanie „milimetrów” z różnych reprezentacji może nie mieć sensu. Cache pozwala odróżnić zmianę algorytmu korekty od zmiany modelu wizji. Interfejs modułu powinien odmawiać pracy na brakujących metadanych, zamiast zgadywać skalę i kolejność stawów.</p>
+<h2 id="8-jak-mierzyc-biomechanike-i-wyjasnialnosc">8. Jak mierzyć biomechanikę i wyjaśnialność</h2>
+<p>Wspólny zestaw minimalny obejmuje geometrię, biomechanikę, niepewność i wyjaśnienia. Nie każda praca potrzebuje wszystkich zaawansowanych metryk, ale żadna nie powinna sprowadzać oceny do estetyki szkieletu.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Obszar</th>
+<th>Odpowiednia miara</th>
+<th>Typowa pułapka</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pozycja stawów</td>
+<td>MPJPE z jawnym wyrównaniem i jednostkami</td>
+<td>PA-MPJPE może ukryć błąd skali i orientacji</td>
+</tr>
+<tr>
+<td>Anatomia</td>
+<td>MAE kątów o zdefiniowanych osiach, długości segmentów</td>
+<td>Kąt geometryczny nie jest pełnym kątem klinicznym</td>
+</tr>
+<tr>
+<td>Czas</td>
+<td>Błąd prędkości/przyspieszenia względem referencji</td>
+<td>Sama gładkość promuje nieruchome rozwiązanie</td>
+</tr>
+<tr>
+<td>Niepewność</td>
+<td>Pokrycie, szerokość, wynik per podgrupa</td>
+<td>Confidence detektora nie jest prawdopodobieństwem błędu 3D</td>
+</tr>
+<tr>
+<td>Wyjaśnienie</td>
+<td>Zmiana wyniku po zadanej interwencji</td>
+<td>Uwaga/saliency nie stanowi dowodu przyczynowego</td>
+</tr>
+<tr>
+<td>Użyteczność</td>
+<td>Trafność i czas zadania, koszt obserwacji</td>
+<td>Satysfakcja z interfejsu nie dowodzi trafności pomiaru</td>
+</tr>
+</tbody>
+</table></div>
+<p>Wszystkie podziały powinny być po osobach lub całych sekwencjach zgodnie z celem badania. Przedziały ufności nie mogą zakładać niezależności sąsiednich klatek. Hiperparametry, progi odmowy i kryteria sukcesu zamraża się przed testem. Wartości procentowe proponowane w raportach to progi projektowe do uzasadnienia po pilotażu, nie rezultaty ani prognozy.</p>
+<h2 id="9-harmonogram-i-bramki-decyzji">9. Harmonogram i bramki decyzji</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Okres</th>
+<th>Wynik, który ma powstać</th>
+<th>Warunek kontynuacji</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tygodnie 1–4</td>
+<td>Dostęp do danych, jedna sekwencja RGB → poza, audyt licencji i pretrainingu</td>
+<td>Potwierdzone modalności i niezależna referencja</td>
+</tr>
+<tr>
+<td>Tygodnie 5–8</td>
+<td>Minimalny moduł autorski z kontraktem plików</td>
+<td>Odtwarzalny eksperyment na kilku klipach</td>
+</tr>
+<tr>
+<td>Tygodnie 9–12</td>
+<td>Zamrożona metoda i konfiguracja ewaluacji</td>
+<td>Jawny split, baseline, ablacje i hipotezy</td>
+</tr>
+<tr>
+<td>Tygodnie 13–17</td>
+<td>Główne eksperymenty i warunki trudne</td>
+<td>Wszystkie metody otrzymują te same wejścia</td>
+</tr>
+<tr>
+<td>Tygodnie 18–20</td>
+<td>Analiza porażek i ocena wyjaśnień</td>
+<td>Wnioski wykraczają poza pojedynczy ładny przykład</td>
+</tr>
+<tr>
+<td>Tygodnie 21–24</td>
+<td>Tekst, repozytorium, demonstracja i omówienie architektury</td>
+<td>Reprodukcja wybranej sekwencji od wejścia do raportu</td>
+</tr>
+</tbody>
+</table></div>
+<p>Podany harmonogram i zasoby GPU są planem, nie pomiarem czasu implementacji. Pierwszy pilot powinien oszacować VRAM, koszt jednej minuty wideo i rozmiar cache. Jeśli dane kliniczne lub pełne modele okażą się niedostępne, zakres zawęża się zgodnie z minimalnymi wariantami, bez zmieniania danych syntetycznych w pozorną walidację rzeczywistą.</p>
+<h2 id="10-jak-krotko-przedstawic-architekture">10. Jak krótko przedstawić architekturę</h2>
+<p>Przykładowa wypowiedź dla wybranego kierunku 01:</p>
+<p>„Na wejściu mam film, kalibrację i manifest osoby. Gotowy model wykrywa punkty i odtwarza szkielet 3D. Mój moduł koryguje go z uwzględnieniem długości segmentów, kątów i ciągłości czasu. Następnie ponawia obliczenia po wyłączeniu ograniczeń, żeby wyjaśnić ich wpływ. Wyniki zapisuję jako pozycje, kąty i ślad korekt. Porównam dokładność na referencji oraz to, czy wyjaśnienia pomagają wykrywać szkodliwe korekty. Mam już działający demonstrator samego mechanizmu; pełne wejście RGB i benchmark będą kolejnymi etapami”.</p>
+<p>Na pokaz warto przygotować: jeden poprawny przypadek, jeden przypadek porażki, widok danych pośrednich, komendę uruchomienia i tabelę metryk. Sam schemat nie wystarcza; każdy etap musi mieć wskazaną bibliotekę, format danych i test poprawności.</p>
+<h2 id="11-jak-korzystac-z-historii-researchu">11. Jak korzystać z historii researchu</h2>
+<p>W folderze <code>research</code> każdej koncepcji zapisano listę rzeczywiście użytych zapytań, rejestr źródeł z datą i zakresem odczytu, macierz dowodów oraz decyzje projektowe. Wspólny <a href="../research/rejestr_zrodel.json">rejestr</a> obejmuje 28 pozycji. Nie zapisano fikcyjnych godzin wyszukiwań ani nie nazwano odczytu abstraktu analizą pełnego tekstu.</p>
+<p>Niektóre źródła miały ograniczenia techniczne: strony CVF zwracały 403, MDPI 429, a PMC CAPTCHA. Wykorzystano dostępne oficjalne wersje arXiv, strony publikacji lub indeksowane abstrakty. Szczegóły są oznaczone per źródło. Pełne teksty najbliższych prac oraz stan kodu należy ponownie sprawdzić przed ostatecznym zgłoszeniem tematu. Publikacji źródłowych nie skopiowano do pakietu.</p>
+<h2 id="literatura-i-zroda">Literatura i źródła</h2>
+<p>Źródła dobrano problemowo; nie jest to kompletny przegląd systematyczny. Data weryfikacji: 18.10.2026. Status odczytu i ograniczenia zapisano również w osobnym folderze <code>research</code>.</p>
+<ul>
+<li>
+<p><strong>R01.</strong> Zhu i in. (2023). <a href="https://openaccess.thecvf.com/content/ICCV2023/html/Zhu_MotionBERT_A_Unified_Perspective_on_Learning_Human_Motion_Representations_ICCV_2023_paper.html">MotionBERT: A Unified Perspective on Learning Human Motion Representations</a>. ICCV. Status: publikacja konferencyjna; abstrakt i oficjalne repozytorium.</p>
+</li>
+<li>
+<p><strong>R02.</strong> Koleini i in. (2025). <a href="https://arxiv.org/html/2501.07800v1">BioPose: Biomechanically-accurate 3D Pose Estimation from Monocular Videos</a>. WACV. Status: publikacja WACV; przeczytane sekcje metody i tabel wersji arXiv.</p>
+</li>
+<li>
+<p><strong>R03.</strong> Gildea, Mercadal-Baudart, Blythman, Smolic, Simms (2022). <a href="https://arxiv.org/abs/2207.12841">KinePose: A temporally optimized inverse kinematics technique for 6DOF human pose estimation with biomechanical constraints</a>. arXiv:2207.12841. Status: preprint; abstrakt.</p>
+</li>
+<li>
+<p><strong>R04.</strong> Uhlrich i in. (2023). <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011462">OpenCap: Human movement dynamics from smartphone videos</a>. PLOS Computational Biology. Status: artykuł recenzowany; tekst, metoda, dostępność danych.</p>
+</li>
+<li>
+<p><strong>R05.</strong> Gilon, Miller, Uhlrich (2026). <a href="https://arxiv.org/html/2603.24733v1">OpenCap Monocular: 3D Human Kinematics and Musculoskeletal Dynamics from a Single Smartphone Video</a>. arXiv:2603.24733v1, 25 marca. Status: preprint; abstrakt oraz wybrane sekcje metody i wyników.</p>
+</li>
+<li>
+<p><strong>R06.</strong> Zhang, Carlone (2025). <a href="https://proceedings.mlr.press/v267/zhang25g.html">CUPS: Improving Human Pose-Shape Estimators with Conformalized Deep Uncertainty</a>. ICML / PMLR 267. Status: publikacja konferencyjna; oficjalny abstrakt, pomocniczo tekst arXiv v1.</p>
+</li>
+<li>
+<p><strong>R07.</strong> Shan i in. (2023). <a href="https://arxiv.org/abs/2303.11579">Diffusion-Based 3D Human Pose Estimation with Multi-Hypothesis Aggregation</a>. ICCV. Status: publikacja konferencyjna; abstrakt i karta CVF.</p>
+</li>
+<li>
+<p><strong>R08.</strong> Holmquist, Wandt (2023). <a href="https://openaccess.thecvf.com/content/ICCV2023/html/Holmquist_DiffPose_Multi-hypothesis_Human_Pose_Estimation_using_Diffusion_Models_ICCV_2023_paper.html">DiffPose: Multi-hypothesis Human Pose Estimation using Diffusion Models</a>. ICCV. Status: publikacja konferencyjna; karta i abstrakt.</p>
+</li>
+<li>
+<p><strong>R09.</strong> Shin, Kim, Halilaj, Black (2024). <a href="https://openaccess.thecvf.com/content/CVPR2024/html/Shin_WHAM_Reconstructing_World-grounded_Humans_with_Accurate_3D_Motion_CVPR_2024_paper.html">WHAM: Reconstructing World-grounded Humans with Accurate 3D Motion</a>. CVPR. Status: publikacja konferencyjna; abstrakt i oficjalne repozytorium.</p>
+</li>
+<li>
+<p><strong>R10.</strong> Zhang, Kephart, Cui, Ji (2024). <a href="https://openaccess.thecvf.com/content/CVPR2024/html/Zhang_PhysPT_Physics-aware_Pretrained_Transformer_for_Estimating_Human_Dynamics_from_Monocular_CVPR_2024_paper.html">PhysPT: Physics-aware Pretrained Transformer for Estimating Human Dynamics from Monocular Videos</a>. CVPR. Status: publikacja konferencyjna; indeks CVF/PDF, strona HTML zwróciła 403.</p>
+</li>
+<li>
+<p><strong>R11.</strong> Rempe i in. (2021). <a href="https://openaccess.thecvf.com/content/ICCV2021/html/Rempe_HuMoR_3D_Human_Motion_Model_for_Robust_Pose_Estimation_ICCV_2021_paper.html">HuMoR: 3D Human Motion Model for Robust Pose Estimation</a>. ICCV. Status: publikacja konferencyjna; abstrakt.</p>
+</li>
+<li>
+<p><strong>R12.</strong> Mahmood i in. (2019). <a href="https://amass.is.tue.mpg.de/">AMASS: Archive of Motion Capture as Surface Shapes</a>. ICCV / strona danych. Status: oficjalna strona i licencja.</p>
+</li>
+<li>
+<p><strong>R13.</strong> Ghorbani i in. (2021). <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0253157">MoVi: A large multi-purpose human motion and video dataset</a>. PLOS ONE 16(6):e0253157. Status: artykuł recenzowany; strona danych i narzędzi.</p>
+</li>
+<li>
+<p><strong>R14.</strong> Ionescu, Papava, Olaru, Sminchisescu (2014). <a href="https://vision.imar.ro/human3.6m/description.php">Human3.6M: Large Scale Datasets and Predictive Methods for 3D Human Sensing in Natural Environments</a>. IEEE TPAMI 36(7). Status: oficjalna dokumentacja, publikacja i EULA.</p>
+</li>
+<li>
+<p><strong>R15.</strong> von Marcard i in. (2018). <a href="https://virtualhumans.mpi-inf.mpg.de/3DPW/evaluation.html">Recovering Accurate 3D Human Pose in the Wild Using IMUs and a Moving Camera / 3DPW</a>. ECCV / oficjalny protokół. Status: oficjalny protokół i licencja.</p>
+</li>
+<li>
+<p><strong>R16.</strong> Werling i in. (2024). <a href="https://arxiv.org/abs/2406.18537">AddBiomechanics Dataset: Capturing the Physics of Human Motion at Scale</a>. ECCV / arXiv:2406.18537. Status: publikacja i oficjalna dokumentacja danych.</p>
+</li>
+<li>
+<p><strong>R17.</strong> Werling i in. (2023). <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0295152">AddBiomechanics: Automating model scaling, inverse kinematics, and inverse dynamics from human motion data through sequential optimization</a>. PLOS ONE. Status: artykuł recenzowany; tekst i FAQ projektu.</p>
+</li>
+<li>
+<p><strong>R18.</strong> Angelopoulos, Bates (2021). <a href="https://arxiv.org/abs/2107.07511">A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification</a>. arXiv:2107.07511; rewizja 2022. Status: praca metodologiczna; abstrakt i opis zakresu.</p>
+</li>
+<li>
+<p><strong>R19.</strong> Adebayo i in. (2018). <a href="https://proceedings.neurips.cc/paper/2018/hash/294a8ed24b1ad22ec2e7efea049b8737-Abstract.html">Sanity Checks for Saliency Maps</a>. NeurIPS. Status: publikacja konferencyjna; abstrakt.</p>
+</li>
+<li>
+<p><strong>R20.</strong> Dindorf, Ludwig, Simon, Becker, Fröhlich (2023). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10215866/">Machine Learning and Explainable Artificial Intelligence Using Counterfactual Explanations for Evaluating Posture Parameters</a>. Bioengineering 10(5):511. Status: odczyt indeksowanej treści; ponowne otwarcie zablokowane CAPTCHA.</p>
+</li>
+<li>
+<p><strong>R21.</strong> McAtamney, Corlett (1993). <a href="https://doi.org/10.1016/0003-6870(93)90080-S">RULA: a survey method for the investigation of work-related upper limb disorders</a>. Applied Ergonomics 24(2):91–99. Status: pierwotna publikacja; rekord wydawcy/PubMed.</p>
+</li>
+<li>
+<p><strong>R22.</strong> Kim, Sung, Saakes, Huang, Xiong (2021). <a href="https://www.sciencedirect.com/science/article/pii/S0169814121000822">Ergonomic postural assessment using a new open-source human pose estimation technology (OpenPose)</a>. International Journal of Industrial Ergonomics. Status: abstrakt wydawcy.</p>
+</li>
+<li>
+<p><strong>R23.</strong> Zespół SAM 3D Body / Meta (2025). <a href="https://ai.meta.com/research/publications/sam-3d-body-robust-full-body-human-mesh-recovery/">SAM 3D Body: Robust Full-Body Human Mesh Recovery</a>. publikacja projektu, 19 listopada. Status: oficjalna karta publikacji.</p>
+</li>
+<li>
+<p><strong>R24.</strong> Eghbalian, Desai (2026). <a href="https://arxiv.org/abs/2607.08725">Pose-to-Biomechanics: Bridging 3D Human Pose Estimation and Biomechanical Attribute Prediction</a>. arXiv:2607.08725v1, 9 lipca. Status: preprint; abstrakt.</p>
+</li>
+<li>
+<p><strong>R25.</strong> Natraj i in. (2025). <a href="https://pubmed.ncbi.nlm.nih.gov/41398059/">3D pose estimation for scalable remote gait kinematics assessment</a>. rekord publikacji PubMed. Status: abstrakt PubMed; pełny tekst PMC ograniczony CAPTCHA.</p>
+</li>
+<li>
+<p><strong>R26.</strong> SCAI Lab / Paez-Granados i in. (2026). <a href="https://github.com/SCAI-Lab/SCAI-SCI-Gait-Dataset">SCAI-SCI Gait Dataset — dokumentacja</a>. oficjalne repozytorium. Status: dokumentacja dostępu i modalności; dostęp do plików niepotwierdzony.</p>
+</li>
+<li>
+<p><strong>R27.</strong> Wan, Zhao (2026). <a href="https://ojs.aaai.org/index.php/AAAI/article/view/37927">Diffusion-based Personalized Pathology Disentanglement for Impaired Gait Analysis</a>. AAAI 40(12):9648–9656. Status: publikacja recenzowana; abstrakt i metadane.</p>
+</li>
+<li>
+<p><strong>R28.</strong> Seth i in. (2018). <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1006223">OpenSim: Simulating musculoskeletal dynamics and neuromuscular control to study human and animal movement</a>. PLOS Computational Biology. Status: artykuł recenzowany; oficjalny tekst.</p>
+</li>
+</ul>
+<h2 id="12-przykady-aplikacji-produkcyjnych">12. Przykłady aplikacji produkcyjnych</h2>
+<p>Na końcu każdego z pięciu raportów znajduje się osobny scenariusz wdrożenia. Poniższe nazwy są robocze; opisują proponowane aplikacje, a nie gotowe produkty lub wyniki badań rynku.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Koncepcja</th>
+<th>Proponowana aplikacja</th>
+<th>Odbiorca</th>
+<th>Główna korzyść do zweryfikowania</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01. Audyt korekty</td>
+<td><strong>MoveAudit</strong> — kontrola jakości pomiaru ruchu z wideo</td>
+<td>Laboratorium, trener, fizjoterapeuta</td>
+<td>Szybsze odnajdywanie i sprawdzanie błędnych korekt pozy</td>
+</tr>
+<tr>
+<td>02. Niepewność i odmowa</td>
+<td><strong>MeasureReady</strong> — pomoc w nagrywaniu ruchu nadającego się do analizy</td>
+<td>Użytkownik domowy i specjalista</td>
+<td>Mniej nieprzydatnych nagrań dzięki uzasadnionej odmowie i instrukcji poprawy</td>
+</tr>
+<tr>
+<td>03. Personalizacja</td>
+<td><strong>MyMotion Track</strong> — porównywanie ruchu osoby między sesjami</td>
+<td>Gabinet fizjoterapeutyczny, zespół sportowy</td>
+<td>Zachowanie rzeczywistej asymetrii i zmian podczas odszumiania pomiaru</td>
+</tr>
+<tr>
+<td>04. Kontakt</td>
+<td><strong>GroundedMotion Studio</strong> — przygotowanie animacji postaci z wideo</td>
+<td>Animator, studio gier</td>
+<td>Mniej ręcznych poprawek kontaktu stóp i trajektorii postaci</td>
+</tr>
+<tr>
+<td>05. Aktywna ergonomia</td>
+<td><strong>ErgoFocus</strong> — asystent oceny stanowisk pracy</td>
+<td>Ergonomista, zespół BHP</td>
+<td>Mniej dodatkowych pomiarów potrzebnych do rozstrzygnięcia oceny</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rozwinięcia opisują użytkowanie aplikacji, jej funkcje, minimalny produkt i sposób wdrożenia. Oddzielają sprawdzony w pracy moduł badawczy od dodatkowych elementów koniecznych do zbudowania produktu. Skuteczność produkcyjna wymagałaby odrębnego pilotażu w docelowych warunkach użycia.</p></article></div><footer class="footer">Opracowanie koncepcyjne · 18.10.2026 · Źródła pierwotne i jawne ograniczenia. Wykresy z demonstratorów nie przedstawiają wyników pełnych systemów RGB. HTML zawiera wszystkie ilustracje, style i skrypty lokalnie.</footer><script>document.getElementById('theme').addEventListener('click',()=>document.body.classList.toggle('night'));document.getElementById('print').addEventListener('click',()=>window.print());const bar=document.querySelector('.reading-progress');window.addEventListener('scroll',()=>{let d=document.documentElement;bar.style.width=(100*d.scrollTop/Math.max(1,d.scrollHeight-d.clientHeight))+'%'});const hs=document.querySelectorAll('article h2');if('IntersectionObserver' in window){let o=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.toc a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-8% 0px -65% 0px'});hs.forEach(h=>o.observe(h))}</script></body></html>

@@ -1,0 +1,73 @@
+# PhaseLens
+
+Repozytorium pracy magisterskiej dotyczącej **generycznego porównywania demonstracji ćwiczenia z wykonaniem użytkownika i wyjaśniania wykrytych różnic**.
+
+Wybrany kierunek: **koncepcja 06 — PhaseLens**, zatwierdzona 18.10.2026. Nazwa odnosi się do faz ruchu. Temat nadrzędny: „Biomechanicznie i wyjaśnialnie wspomagana estymacja pozy człowieka z wykorzystaniem wizji komputerowej”.
+
+## Zacznij tutaj
+
+- [PhaseLens — zakres i następny etap](docs/phaselens/README.md).
+- [Pełny raport PhaseLens — Markdown](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.md) i [HTML](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.html).
+- [Wszystkie 10 koncepcji i oba przewodniki](docs/README.md) oraz [lokalny indeks HTML](docs/index.html).
+- [Decyzja o wyborze koncepcji](docs/decisions/0001-wybor-phaselens.md).
+
+## Stan projektu
+
+Opublikowano raporty, historie researchu, źródła, wizualizacje oraz uruchamialne demonstratory obu serii. Wyniki demonstratorów pochodzą z danych syntetycznych. Pełny system przetwarzający dwa nagrania RGB jest kolejnym etapem pracy.
+
+Główne pytanie PhaseLens: jak dopasować odpowiadające sobie fazy ćwiczenia, oddzielić zmianę tempa od zmiany wykonania i pokazać dowód uzasadniający feedback? Nowe ćwiczenie ma być określane przez demonstrację, bez ręcznego dopisywania progów kątowych dla każdej nazwy ćwiczenia.
+
+## Struktura
+
+```text
+docs/
+  README.md                     katalog wszystkich raportów
+  index.html                    przegląd dokumentacji w przeglądarce
+  phaselens/                    wybrany kierunek i zakres implementacji
+  decisions/                    zapis decyzji projektowych
+  biopose_koncepcje/             koncepcje 01–05 i pierwszy przewodnik
+  biopose_porownanie_cwiczen/    koncepcje 06–10 i drugi przewodnik
+scripts/                        kontrola i odtwarzanie dokumentacji
+requirements-docs.txt           zależności narzędzi i demonstratorów
+```
+
+W każdym folderze koncepcji zachowano `raport/`, `research/`, `wizualizacje/` i `demo/`. Pozostałe koncepcje są archiwum rozważonych kierunków. Dalszy rozwój dotyczy PhaseLens.
+
+## Czytanie HTML
+
+Po sklonowaniu repozytorium otwórz `docs/index.html` w przeglądarce albo uruchom:
+
+```bash
+python -m http.server 8000 --directory docs
+```
+
+Następnie otwórz `http://localhost:8000`. GitHub wyświetla Markdown bezpośrednio; pliki HTML w widoku kodu repozytorium wymagają pobrania lub lokalnego serwera. Ta publikacja nie konfiguruje zewnętrznego hostingu.
+
+## Kontrola dokumentacji
+
+Podstawowa kontrola struktury, lokalnych linków i manifestów nie wymaga dodatkowych pakietów:
+
+```bash
+python scripts/docs.py check
+```
+
+Odtwarzanie raportów i sprawdzenie wyników demonstratorów (Python 3.12):
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt
+python scripts/docs.py check --research
+```
+
+Na Windows aktywuj środowisko przez `.venv\Scripts\activate`. Pozostałe polecenia: [scripts/README.md](scripts/README.md).
+
+## Demonstrator PhaseLens
+
+```bash
+python docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/demo/demo.py --out .artifacts/phaselens-demo
+```
+
+Demonstrator pokazuje dopasowanie DTW i lokalną różnicę na sygnałach syntetycznych. Nie zawiera jeszcze estymatora pozy z RGB ani wytrenowanego encodera ruchu. Szczegóły i zapisane wyniki znajdują się w [instrukcji demonstratora](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/demo/README.md).
+
+Warunki dostępu do zewnętrznych danych i modeli opisano w raportach. Repozytorium nie zawiera chronionych zbiorów, nagrań uczestników ani checkpointów z zewnętrznych projektów.

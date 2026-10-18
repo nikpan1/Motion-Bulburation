@@ -1,0 +1,13 @@
+{
+  "mode": "09",
+  "seed": 20261018,
+  "data_kind": "synthetic",
+  "raw_auc": 0.5511,
+  "invariant_auc": 1.0,
+  "nuisance_mean_raw": 2.5614626500886346,
+  "nuisance_mean_after": 0.13760116708303868,
+  "overlap_error_retained_fraction": 2.652916549107076e-16,
+  "n_train_pairs": 180,
+  "n_test_pairs": 200,
+  "note": "Liniowy model zakłóceń, a nie rzeczywisty obrót kamery. Separowalność błędu w głównym teście jest założona przez generator; osobny kontrprzykład pokazuje utratę sygnału."
+}

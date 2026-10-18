@@ -1,0 +1,313 @@
+{
+  "date": "2026-10-18",
+  "sources": [
+    {
+      "id": "R01",
+      "title": "MotionBERT: A Unified Perspective on Learning Human Motion Representations",
+      "authors": "Zhu i in.",
+      "year": "2023",
+      "venue": "ICCV",
+      "url": "https://openaccess.thecvf.com/content/ICCV2023/html/Zhu_MotionBERT_A_Unified_Perspective_on_Learning_Human_Motion_Representations_ICCV_2023_paper.html",
+      "verification": "publikacja konferencyjna; abstrakt i oficjalne repozytorium",
+      "finding": "Model reprezentacji ruchu i praktyczny baseline liftingu 2D→3D.",
+      "limit": "Nie stanowi sam w sobie walidacji anatomii ani wyjaśnień korekty."
+    },
+    {
+      "id": "R02",
+      "title": "BioPose: Biomechanically-accurate 3D Pose Estimation from Monocular Videos",
+      "authors": "Koleini i in.",
+      "year": "2025",
+      "venue": "WACV",
+      "url": "https://arxiv.org/html/2501.07800v1",
+      "verification": "publikacja WACV; przeczytane sekcje metody i tabel wersji arXiv",
+      "finding": "Łączy rekonstrukcję siatki, NeurIK i dopasowanie do 2D; bezpośrednia praca pokrewna.",
+      "limit": "Nie traktować samego dołączenia IK jako nowości; różne definicje błędów kątowych."
+    },
+    {
+      "id": "R03",
+      "title": "KinePose: A temporally optimized inverse kinematics technique for 6DOF human pose estimation with biomechanical constraints",
+      "authors": "Gildea, Mercadal-Baudart, Blythman, Smolic, Simms",
+      "year": "2022",
+      "venue": "arXiv:2207.12841",
+      "url": "https://arxiv.org/abs/2207.12841",
+      "verification": "preprint; abstrakt",
+      "finding": "Pozycje punktów nie wyznaczają jednoznacznie pełnych obrotów segmentów; IK z ograniczeniami czasowymi.",
+      "limit": "Nie wyciągać pełnej orientacji stawu z trzech punktów bez dodatkowych założeń."
+    },
+    {
+      "id": "R04",
+      "title": "OpenCap: Human movement dynamics from smartphone videos",
+      "authors": "Uhlrich i in.",
+      "year": "2023",
+      "venue": "PLOS Computational Biology",
+      "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011462",
+      "verification": "artykuł recenzowany; tekst, metoda, dostępność danych",
+      "finding": "Wariant z co najmniej dwoma smartfonami łączy wizję i modelowanie biomechaniczne. Dane walidacyjne udostępniono przez SimTK.",
+      "limit": "Wyniki walidacji dotyczą określonej populacji i protokołu, nie dowolnych filmów."
+    },
+    {
+      "id": "R05",
+      "title": "OpenCap Monocular: 3D Human Kinematics and Musculoskeletal Dynamics from a Single Smartphone Video",
+      "authors": "Gilon, Miller, Uhlrich",
+      "year": "2026",
+      "venue": "arXiv:2603.24733v1, 25 marca",
+      "url": "https://arxiv.org/html/2603.24733v1",
+      "verification": "preprint; abstrakt oraz wybrane sekcje metody i wyników",
+      "finding": "WHAM, optymalizacja i model biomechaniczny; raportowany MAE obrotów 4,8° i translacji miednicy 3,4 cm.",
+      "limit": "To wynik autorów dla ich zadań i protokołu; nie benchmark demonstratorów ani gwarancja kliniczna."
+    },
+    {
+      "id": "R06",
+      "title": "CUPS: Improving Human Pose-Shape Estimators with Conformalized Deep Uncertainty",
+      "authors": "Zhang, Carlone",
+      "year": "2025",
+      "venue": "ICML / PMLR 267",
+      "url": "https://proceedings.mlr.press/v267/zhang25g.html",
+      "verification": "publikacja konferencyjna; oficjalny abstrakt, pomocniczo tekst arXiv v1",
+      "finding": "Łączy estymację pozy i kształtu z niepewnością i kalibracją konforemną; omawia lukę pokrycia przy niewymienności.",
+      "limit": "Samo użycie conformal prediction dla pozy człowieka nie jest nową ideą."
+    },
+    {
+      "id": "R07",
+      "title": "Diffusion-Based 3D Human Pose Estimation with Multi-Hypothesis Aggregation",
+      "authors": "Shan i in.",
+      "year": "2023",
+      "venue": "ICCV",
+      "url": "https://arxiv.org/abs/2303.11579",
+      "verification": "publikacja konferencyjna; abstrakt i karta CVF",
+      "finding": "D3DP generuje wiele hipotez; JPMA agreguje stawy według reprojekcji.",
+      "limit": "Rozrzut hipotez nie jest automatycznie skalibrowanym prawdopodobieństwem błędu."
+    },
+    {
+      "id": "R08",
+      "title": "DiffPose: Multi-hypothesis Human Pose Estimation using Diffusion Models",
+      "authors": "Holmquist, Wandt",
+      "year": "2023",
+      "venue": "ICCV",
+      "url": "https://openaccess.thecvf.com/content/ICCV2023/html/Holmquist_DiffPose_Multi-hypothesis_Human_Pose_Estimation_using_Diffusion_Models_ICCV_2023_paper.html",
+      "verification": "publikacja konferencyjna; karta i abstrakt",
+      "finding": "Alternatywna estymacja wielohipotezowa z uwzględnieniem niejednoznaczności obserwacji 2D.",
+      "limit": "W 2023 r. ukazało się kilka różnych prac o nazwie DiffPose; autorzy są konieczni w cytowaniu."
+    },
+    {
+      "id": "R09",
+      "title": "WHAM: Reconstructing World-grounded Humans with Accurate 3D Motion",
+      "authors": "Shin, Kim, Halilaj, Black",
+      "year": "2024",
+      "venue": "CVPR",
+      "url": "https://openaccess.thecvf.com/content/CVPR2024/html/Shin_WHAM_Reconstructing_World-grounded_Humans_with_Accurate_3D_Motion_CVPR_2024_paper.html",
+      "verification": "publikacja konferencyjna; abstrakt i oficjalne repozytorium",
+      "finding": "Rekonstrukcja trajektorii globalnej korzysta z informacji o kontakcie.",
+      "limit": "Samo ograniczanie poślizgu stóp jest istniejącym rozwiązaniem."
+    },
+    {
+      "id": "R10",
+      "title": "PhysPT: Physics-aware Pretrained Transformer for Estimating Human Dynamics from Monocular Videos",
+      "authors": "Zhang, Kephart, Cui, Ji",
+      "year": "2024",
+      "venue": "CVPR",
+      "url": "https://openaccess.thecvf.com/content/CVPR2024/html/Zhang_PhysPT_Physics-aware_Pretrained_Transformer_for_Estimating_Human_Dynamics_from_Monocular_CVPR_2024_paper.html",
+      "verification": "publikacja konferencyjna; indeks CVF/PDF, strona HTML zwróciła 403",
+      "finding": "Model uwzględniający fizykę rozwija rekonstrukcję ruchu o dynamikę.",
+      "limit": "Nie przyjęto szczegółowych wartości liczbowych bez odtworzenia protokołu."
+    },
+    {
+      "id": "R11",
+      "title": "HuMoR: 3D Human Motion Model for Robust Pose Estimation",
+      "authors": "Rempe i in.",
+      "year": "2021",
+      "venue": "ICCV",
+      "url": "https://openaccess.thecvf.com/content/ICCV2021/html/Rempe_HuMoR_3D_Human_Motion_Model_for_Robust_Pose_Estimation_ICCV_2021_paper.html",
+      "verification": "publikacja konferencyjna; abstrakt",
+      "finding": "Wyuczony prior ruchu może wspierać optymalizację niejednoznacznych obserwacji.",
+      "limit": "Prawdopodobny ruch w rozkładzie treningowym nie musi odpowiadać ruchowi konkretnej osoby."
+    },
+    {
+      "id": "R12",
+      "title": "AMASS: Archive of Motion Capture as Surface Shapes",
+      "authors": "Mahmood i in.",
+      "year": "2019",
+      "venue": "ICCV / strona danych",
+      "url": "https://amass.is.tue.mpg.de/",
+      "verification": "oficjalna strona i licencja",
+      "finding": "Ujednolicone sekwencje mocap i modele ciała przydatne do priorów oraz kontrolowanych projekcji.",
+      "limit": "AMASS sam nie jest ogólnym zbiorem zsynchronizowanych filmów RGB; sprawdzić pokrycie zbiorów źródłowych."
+    },
+    {
+      "id": "R13",
+      "title": "MoVi: A large multi-purpose human motion and video dataset",
+      "authors": "Ghorbani i in.",
+      "year": "2021",
+      "venue": "PLOS ONE 16(6):e0253157",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0253157",
+      "verification": "artykuł recenzowany; strona danych i narzędzi",
+      "finding": "90 aktorów, 9 h mocap i 17 h wideo; różne podzbiory mają częściowo pokrywające się modalności.",
+      "limit": "Nie każda kombinacja klatki, kamery i referencji jest dostępna; nie mylić roku preprintu 2020 z artykułem 2021."
+    },
+    {
+      "id": "R14",
+      "title": "Human3.6M: Large Scale Datasets and Predictive Methods for 3D Human Sensing in Natural Environments",
+      "authors": "Ionescu, Papava, Olaru, Sminchisescu",
+      "year": "2014",
+      "venue": "IEEE TPAMI 36(7)",
+      "url": "https://vision.imar.ro/human3.6m/description.php",
+      "verification": "oficjalna dokumentacja, publikacja i EULA",
+      "finding": "Standardowy zbiór pozy 3D i obrazów do kontrolowanej ewaluacji.",
+      "limit": "Dostęp akademicki; mała liczba osób testowych ogranicza wnioskowanie populacyjne."
+    },
+    {
+      "id": "R15",
+      "title": "Recovering Accurate 3D Human Pose in the Wild Using IMUs and a Moving Camera / 3DPW",
+      "authors": "von Marcard i in.",
+      "year": "2018",
+      "venue": "ECCV / oficjalny protokół",
+      "url": "https://virtualhumans.mpi-inf.mpg.de/3DPW/evaluation.html",
+      "verification": "oficjalny protokół i licencja",
+      "finding": "Ewaluacja w warunkach naturalnych; protokół rozróżnia dopasowanie Prokrustesa i ocenę bez niego.",
+      "limit": "Nie używać PA-MPJPE jako jedynej miary globalnej trajektorii."
+    },
+    {
+      "id": "R16",
+      "title": "AddBiomechanics Dataset: Capturing the Physics of Human Motion at Scale",
+      "authors": "Werling i in.",
+      "year": "2024",
+      "venue": "ECCV / arXiv:2406.18537",
+      "url": "https://arxiv.org/abs/2406.18537",
+      "verification": "publikacja i oficjalna dokumentacja danych",
+      "finding": "Wersja 1.0: 273 uczestników, ponad 70 h, ponad 24 mln klatek; mocap i siły.",
+      "limit": "Nie zakładać dostępności sparowanych filmów; dataset nie zastępuje źródła RGB."
+    },
+    {
+      "id": "R17",
+      "title": "AddBiomechanics: Automating model scaling, inverse kinematics, and inverse dynamics from human motion data through sequential optimization",
+      "authors": "Werling i in.",
+      "year": "2023",
+      "venue": "PLOS ONE",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0295152",
+      "verification": "artykuł recenzowany; tekst i FAQ projektu",
+      "finding": "Automatyzuje skalowanie modelu i rozwiązanie IK/ID z danych ruchu.",
+      "limit": "Usługa hostowana udostępnia uploady; dane ograniczone licencją należy przetwarzać lokalnie."
+    },
+    {
+      "id": "R18",
+      "title": "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification",
+      "authors": "Angelopoulos, Bates",
+      "year": "2021",
+      "venue": "arXiv:2107.07511; rewizja 2022",
+      "url": "https://arxiv.org/abs/2107.07511",
+      "verification": "praca metodologiczna; abstrakt i opis zakresu",
+      "finding": "Kalibracja zbiorów predykcji przez kwantyl wyniku niezgodności.",
+      "limit": "Wymienność jednostek kalibracji i testu; marginalne pokrycie nie oznacza gwarancji dla każdej podgrupy."
+    },
+    {
+      "id": "R19",
+      "title": "Sanity Checks for Saliency Maps",
+      "authors": "Adebayo i in.",
+      "year": "2018",
+      "venue": "NeurIPS",
+      "url": "https://proceedings.neurips.cc/paper/2018/hash/294a8ed24b1ad22ec2e7efea049b8737-Abstract.html",
+      "verification": "publikacja konferencyjna; abstrakt",
+      "finding": "Wygląd mapy saliency nie wystarcza do oceny jej zależności od modelu i danych.",
+      "limit": "Badano konkretne metody saliency; nie jest to dowód niewiarygodności wszystkich wyjaśnień."
+    },
+    {
+      "id": "R20",
+      "title": "Machine Learning and Explainable Artificial Intelligence Using Counterfactual Explanations for Evaluating Posture Parameters",
+      "authors": "Dindorf, Ludwig, Simon, Becker, Fröhlich",
+      "year": "2023",
+      "venue": "Bioengineering 10(5):511",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10215866/",
+      "verification": "odczyt indeksowanej treści; ponowne otwarcie zablokowane CAPTCHA",
+      "finding": "Kontrfaktyczne objaśnienia parametrów postawy są już obecne w literaturze.",
+      "limit": "Źródło pomocnicze do granicy nowości; brak wniosków o skuteczności planowanego systemu."
+    },
+    {
+      "id": "R21",
+      "title": "RULA: a survey method for the investigation of work-related upper limb disorders",
+      "authors": "McAtamney, Corlett",
+      "year": "1993",
+      "venue": "Applied Ergonomics 24(2):91–99",
+      "url": "https://doi.org/10.1016/0003-6870(93)90080-S",
+      "verification": "pierwotna publikacja; rekord wydawcy/PubMed",
+      "finding": "Metoda przesiewowej oceny ergonomicznej stanowiska i postawy.",
+      "limit": "Wynik uwzględnia więcej niż same kąty z obrazu; nie jest prawdopodobieństwem urazu."
+    },
+    {
+      "id": "R22",
+      "title": "Ergonomic postural assessment using a new open-source human pose estimation technology (OpenPose)",
+      "authors": "Kim, Sung, Saakes, Huang, Xiong",
+      "year": "2021",
+      "venue": "International Journal of Industrial Ergonomics",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0169814121000822",
+      "verification": "abstrakt wydawcy",
+      "finding": "Wizja i ocena ergonomii były wcześniej łączone; znaczenie zasłonięć i kierunku widoku.",
+      "limit": "Nie proponować automatycznego RULA jako samodzielnej nowości."
+    },
+    {
+      "id": "R23",
+      "title": "SAM 3D Body: Robust Full-Body Human Mesh Recovery",
+      "authors": "Zespół SAM 3D Body / Meta",
+      "year": "2025",
+      "venue": "publikacja projektu, 19 listopada",
+      "url": "https://ai.meta.com/research/publications/sam-3d-body-robust-full-body-human-mesh-recovery/",
+      "verification": "oficjalna karta publikacji",
+      "finding": "Model pojedynczego obrazu z reprezentacją MHR i dodatkowymi promptami.",
+      "limit": "MHR nie jest tożsamy ze SMPL/OpenSim; integracja wymaga jawnego mapowania."
+    },
+    {
+      "id": "R24",
+      "title": "Pose-to-Biomechanics: Bridging 3D Human Pose Estimation and Biomechanical Attribute Prediction",
+      "authors": "Eghbalian, Desai",
+      "year": "2026",
+      "venue": "arXiv:2607.08725v1, 9 lipca",
+      "url": "https://arxiv.org/abs/2607.08725",
+      "verification": "preprint; abstrakt",
+      "finding": "BioModule przewiduje atrybuty biomechaniczne z 17-stawowego szkieletu i bada wpływ modelu upstream.",
+      "limit": "Odczyt abstraktu nie potwierdza pełnej walidacji fizjologicznej; najnowsza bliska praca."
+    },
+    {
+      "id": "R25",
+      "title": "3D pose estimation for scalable remote gait kinematics assessment",
+      "authors": "Natraj i in.",
+      "year": "2025",
+      "venue": "rekord publikacji PubMed",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41398059/",
+      "verification": "abstrakt PubMed; pełny tekst PMC ograniczony CAPTCHA",
+      "finding": "Ocena modeli na chodzie osób z SCI; wybór baseline’u zależy od populacji.",
+      "limit": "Nie przenosić rankingu modeli na inne zadania; dostęp do danych wymaga osobnego potwierdzenia."
+    },
+    {
+      "id": "R26",
+      "title": "SCAI-SCI Gait Dataset — dokumentacja",
+      "authors": "SCAI Lab / Paez-Granados i in.",
+      "year": "2026",
+      "venue": "oficjalne repozytorium",
+      "url": "https://github.com/SCAI-Lab/SCAI-SCI-Gait-Dataset",
+      "verification": "dokumentacja dostępu i modalności; dostęp do plików niepotwierdzony",
+      "finding": "Opisuje mocap i modele SMPL z wideo; brak surowych nagrań. Wskazuje dostęp credentialed przez PhysioNet.",
+      "limit": "W cytowaniu repozytorium jest DOI TODO. Nie uznano za gotowy, pozyskany zbiór; potrzebny gate dostępu."
+    },
+    {
+      "id": "R27",
+      "title": "Diffusion-based Personalized Pathology Disentanglement for Impaired Gait Analysis",
+      "authors": "Wan, Zhao",
+      "year": "2026",
+      "venue": "AAAI 40(12):9648–9656",
+      "url": "https://ojs.aaai.org/index.php/AAAI/article/view/37927",
+      "verification": "publikacja recenzowana; abstrakt i metadane",
+      "finding": "Personalizacja i wyróżnianie anomalii chodu są badane, m.in. w DPPD.",
+      "limit": "Przewidywanie cech patologii to inny cel niż zachowanie referencyjnej kinematyki przez moduł korekty."
+    },
+    {
+      "id": "R28",
+      "title": "OpenSim: Simulating musculoskeletal dynamics and neuromuscular control to study human and animal movement",
+      "authors": "Seth i in.",
+      "year": "2018",
+      "venue": "PLOS Computational Biology",
+      "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1006223",
+      "verification": "artykuł recenzowany; oficjalny tekst",
+      "finding": "Środowisko modelowania układu mięśniowo-szkieletowego.",
+      "limit": "Wynik modelu zależy od parametrów, warunków brzegowych i założeń; nie jest bezpośrednim pomiarem sił."
+    }
+  ]
+}

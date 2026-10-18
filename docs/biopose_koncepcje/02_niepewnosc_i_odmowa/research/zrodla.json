@@ -1,0 +1,94 @@
+{
+  "verified_on": "2026-10-18",
+  "scope": "problem-oriented review; not systematic or exhaustive",
+  "sources": [
+    {
+      "id": "R01",
+      "title": "MotionBERT: A Unified Perspective on Learning Human Motion Representations",
+      "authors": "Zhu i in.",
+      "year": "2023",
+      "venue": "ICCV",
+      "url": "https://openaccess.thecvf.com/content/ICCV2023/html/Zhu_MotionBERT_A_Unified_Perspective_on_Learning_Human_Motion_Representations_ICCV_2023_paper.html",
+      "verification": "publikacja konferencyjna; abstrakt i oficjalne repozytorium",
+      "finding": "Model reprezentacji ruchu i praktyczny baseline liftingu 2D→3D.",
+      "limit": "Nie stanowi sam w sobie walidacji anatomii ani wyjaśnień korekty."
+    },
+    {
+      "id": "R06",
+      "title": "CUPS: Improving Human Pose-Shape Estimators with Conformalized Deep Uncertainty",
+      "authors": "Zhang, Carlone",
+      "year": "2025",
+      "venue": "ICML / PMLR 267",
+      "url": "https://proceedings.mlr.press/v267/zhang25g.html",
+      "verification": "publikacja konferencyjna; oficjalny abstrakt, pomocniczo tekst arXiv v1",
+      "finding": "Łączy estymację pozy i kształtu z niepewnością i kalibracją konforemną; omawia lukę pokrycia przy niewymienności.",
+      "limit": "Samo użycie conformal prediction dla pozy człowieka nie jest nową ideą."
+    },
+    {
+      "id": "R07",
+      "title": "Diffusion-Based 3D Human Pose Estimation with Multi-Hypothesis Aggregation",
+      "authors": "Shan i in.",
+      "year": "2023",
+      "venue": "ICCV",
+      "url": "https://arxiv.org/abs/2303.11579",
+      "verification": "publikacja konferencyjna; abstrakt i karta CVF",
+      "finding": "D3DP generuje wiele hipotez; JPMA agreguje stawy według reprojekcji.",
+      "limit": "Rozrzut hipotez nie jest automatycznie skalibrowanym prawdopodobieństwem błędu."
+    },
+    {
+      "id": "R08",
+      "title": "DiffPose: Multi-hypothesis Human Pose Estimation using Diffusion Models",
+      "authors": "Holmquist, Wandt",
+      "year": "2023",
+      "venue": "ICCV",
+      "url": "https://openaccess.thecvf.com/content/ICCV2023/html/Holmquist_DiffPose_Multi-hypothesis_Human_Pose_Estimation_using_Diffusion_Models_ICCV_2023_paper.html",
+      "verification": "publikacja konferencyjna; karta i abstrakt",
+      "finding": "Alternatywna estymacja wielohipotezowa z uwzględnieniem niejednoznaczności obserwacji 2D.",
+      "limit": "W 2023 r. ukazało się kilka różnych prac o nazwie DiffPose; autorzy są konieczni w cytowaniu."
+    },
+    {
+      "id": "R13",
+      "title": "MoVi: A large multi-purpose human motion and video dataset",
+      "authors": "Ghorbani i in.",
+      "year": "2021",
+      "venue": "PLOS ONE 16(6):e0253157",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0253157",
+      "verification": "artykuł recenzowany; strona danych i narzędzi",
+      "finding": "90 aktorów, 9 h mocap i 17 h wideo; różne podzbiory mają częściowo pokrywające się modalności.",
+      "limit": "Nie każda kombinacja klatki, kamery i referencji jest dostępna; nie mylić roku preprintu 2020 z artykułem 2021."
+    },
+    {
+      "id": "R14",
+      "title": "Human3.6M: Large Scale Datasets and Predictive Methods for 3D Human Sensing in Natural Environments",
+      "authors": "Ionescu, Papava, Olaru, Sminchisescu",
+      "year": "2014",
+      "venue": "IEEE TPAMI 36(7)",
+      "url": "https://vision.imar.ro/human3.6m/description.php",
+      "verification": "oficjalna dokumentacja, publikacja i EULA",
+      "finding": "Standardowy zbiór pozy 3D i obrazów do kontrolowanej ewaluacji.",
+      "limit": "Dostęp akademicki; mała liczba osób testowych ogranicza wnioskowanie populacyjne."
+    },
+    {
+      "id": "R15",
+      "title": "Recovering Accurate 3D Human Pose in the Wild Using IMUs and a Moving Camera / 3DPW",
+      "authors": "von Marcard i in.",
+      "year": "2018",
+      "venue": "ECCV / oficjalny protokół",
+      "url": "https://virtualhumans.mpi-inf.mpg.de/3DPW/evaluation.html",
+      "verification": "oficjalny protokół i licencja",
+      "finding": "Ewaluacja w warunkach naturalnych; protokół rozróżnia dopasowanie Prokrustesa i ocenę bez niego.",
+      "limit": "Nie używać PA-MPJPE jako jedynej miary globalnej trajektorii."
+    },
+    {
+      "id": "R18",
+      "title": "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification",
+      "authors": "Angelopoulos, Bates",
+      "year": "2021",
+      "venue": "arXiv:2107.07511; rewizja 2022",
+      "url": "https://arxiv.org/abs/2107.07511",
+      "verification": "praca metodologiczna; abstrakt i opis zakresu",
+      "finding": "Kalibracja zbiorów predykcji przez kwantyl wyniku niezgodności.",
+      "limit": "Wymienność jednostek kalibracji i testu; marginalne pokrycie nie oznacza gwarancji dla każdej podgrupy."
+    }
+  ]
+}

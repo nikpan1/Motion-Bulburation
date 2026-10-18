@@ -1,0 +1,12 @@
+{
+  "mode": "06",
+  "seed": 20261018,
+  "data_kind": "synthetic",
+  "same_time_rmse": 0.290570935917298,
+  "aligned_rmse": 0.04239545179914044,
+  "phase_mae": 0.006347378672632348,
+  "largest_residual_channel": 1,
+  "true_fault_channel": 1,
+  "time_ratio": 1.3535353535353536,
+  "note": "DTW jest komponentem klasycznym; nie wytrenowano encodera TCC/CARL. Jednostki umowne."
+}
