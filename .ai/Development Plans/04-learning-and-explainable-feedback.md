@@ -5,6 +5,8 @@
 **Unlocks:** [Plan 5](05-poc-evaluation-and-thesis.md).  
 **Indicative effort:** Five active weeks.
 
+**Continuation note (2026-10-19):** Local data/GPU work and the detailed implementation route are now covered by Plans 6–8 in the [roadmap](README.md). Preserve this checklist as the original research acceptance record. Plan 9's baseline playground may proceed from Plan 7 evidence while this learned-feedback gate remains open; doing so does not close P4-12.
+
 ## Outcome
 
 Implement the central research contribution: a reference-conditioned representation that supports phase matching while preserving execution differences, plus localized feedback whose evidence can be tested through intervention. Learning must be demonstrated by actual training and held-out measurements.

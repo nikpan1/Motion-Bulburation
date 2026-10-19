@@ -1,13 +1,13 @@
 # PhaseLens — Master's Thesis and Proof-of-Concept Development Plans
 
 **Project:** PhaseLens, selected concept 06.  
-**Baseline status:** Initial roadmap; all implementation checkpoints start unchecked. Current progress is recorded in the plan checklists and execution log.  
-**Baseline:** Repository commit `6a589317fc1195acf893c72ceb8cfffd9dc26c7d`.  
-**Scope:** Five sequential plans covering research preparation, implementation, evaluation, and thesis material.
+**Current planning status (2026-10-19):** Original Plans 1–3 have engineering evidence; Plan 4 remains partial and its research gate is open. A LaTeX thesis and synthetic demonstration exist. New Plans 6–10 are written for local real-data work and start unchecked.  
+**Original planning baseline:** Repository commit `6a589317fc1195acf893c72ceb8cfffd9dc26c7d`. **Continuation baseline:** `6d28f48`.  
+**Scope:** Original Plans 1–5 plus five continuation plans for the user's RTX 4070 Ti SUPER workstation and a local comparison playground.
 
 PhaseLens compares an exercise reference video with a user's execution. It must identify corresponding movement phases, separate movement differences from timing differences, and attach evidence to feedback. Exercise names must not select hardcoded angle rules. A reference is a demonstration for a particular task; deviation from it is not automatically an error or a medical recommendation.
 
-## The five plans
+## Original plans 1–5
 
 | Order | Plan | Main deliverable | Entry dependency | Indicative effort |
 |---|---|---|---|---|
@@ -20,6 +20,52 @@ PhaseLens compares an exercise reference video with a user's execution. It must 
 Allow approximately two additional weeks for integration or data delays: about 20 active weeks in total. These are planning estimates, not deadlines or guarantees. Data acquisition and expert annotation can start in Plan 1 and continue alongside implementation. Each plan has twelve uniquely identified checkpoints, including its integration gate: **60 checkpoints in total**.
 
 The plans are successive stages of one project. They are not five competing architectures. Do not implement the other nine thesis concepts as mandatory dependencies.
+
+## Local continuation: plans 6–10
+
+These plans make the next phase concrete for local execution on a powerful single-GPU workstation. They extend the existing implementation; they do not restart it, claim that the original Plan 4 gate passed, or require completion of the old Plan 5 before starting Plan 6. The user requested real-data work ending in an application where different recordings can be selected and compared.
+
+| Order | Plan | Concrete deliverable | Entry dependency | Indicative effort |
+|---|---|---|---|---|
+| 6 | [Local GPU environment and real-data foundation](06-local-gpu-and-real-data-foundation.md) | Tested CUDA environment, local asset catalog, authorized real-video pilot | Existing code and the local workstation | 1–2 active weeks |
+| 7 | [Real-video observations, annotation, and benchmark](07-real-video-observations-and-benchmark.md) | Resumable pose extraction, reviewed pairs/labels, real baselines and UI-ready bundles | Plan 6 real-data/GPU gate | 2–3 active weeks |
+| 8 | [Real-motion learning and explanation validation](08-real-motion-learning-and-explanation-validation.md) | Real-data-trained candidate or a documented negative result, calibrated output capabilities | Plan 7 data/label readiness | 3–5 active weeks |
+| 9 | [Local video comparison playground](09-local-comparison-playground.md) | Browser app with library, pair selection, playback, overlays, residual maps and method comparison | Plan 6 catalog + Plan 7 bundles; Plan 8 only for learned outputs | 2–4 active weeks |
+| 10 | [Local release, evaluation, and thesis update](10-local-release-evaluation-and-thesis-update.md) | Reproducible local release, actual app recording, hardware/research results and revised thesis | Working Plan 9 app; eligible frozen research artifacts | 2–3 active weeks |
+
+The sequence is **6 → 7 → 8 → 9 → 10**, with an explicit engineering branch **7 → 9** when real-learning or expert evidence is pending. The result must include a working playground even if classical DTW remains the best available method. Unvalidated learned scores remain diagnostic or blocked according to their artifact's capability card. Do not ask the user to approve ordinary implementation again merely because a research checkpoint is open.
+
+There are **60 new checkpoints**, twelve per continuation plan, and **120 across both roadmaps**. New IDs are `P6-01` through `P10-12`; all start unchecked. The estimates total 10–17 active weeks and exclude recording/reviewer availability; they are not a commitment or a reason to defer an eligible task. Reassess them using actual data volume and local measurements.
+
+### Target application
+
+The user launches one local command, selects/imports a reference and execution from a video library, marks a repetition, chooses a method and presses Compare. The result shows two videos with source timestamps and pose overlays, a phase-linked cursor, an independent natural-time mode, region–time residuals, timing differences and clickable evidence. The user can switch videos/methods, reopen history and export a report. A missing or unsupported observation is visibly different from zero difference. No exercise-specific angle-rule catalog or universal correctness percentage is required.
+
+Use a **FastAPI service + React/TypeScript frontend + SQLite catalog + local artifact store**, with one background GPU worker initially. Reuse the current comparison core, contracts and evidence renderer. Ordinary use serves a built frontend from the local API and needs no cloud account. A proposed `phaselens playground` launcher, `doctor` command and batch import/extraction entry points are implementation targets, not available commands at this planning revision.
+
+### Local compute and data assumptions
+
+Confirm the installed RTX 4070 Ti SUPER and its normally 16 GB VRAM rather than assuming a fixed environment. Target Linux or tested Windows/WSL2, a compatible CUDA-enabled PyTorch build, cached pose observations and compact sequence models. Start with a measured training budget of at most 12 GB allocated VRAM and serialized GPU jobs. Existing CPU experiment profiles stay reproducible. No latency or training-performance claim is made before local measurements.
+
+Local access allows user-owned/authorized recordings to be imported; it does not retroactively clear the old smoke clips for training. Record rights per use, source/subject/session/family provenance, real human label origin and train/validation/test partitions. One person's many clips can support a functional demo, but cannot establish unseen-person generalization. Independent expert interpretation is separate from visible-difference annotation and mechanical software verification.
+
+### Relationship to the original open gates
+
+| Existing obligation | Continuation evidence expected | Completion rule |
+|---|---|---|
+| P1/P2 data, provenance and observation updates | Plans 6–7 | Revalidate affected criteria after data/backend changes; preserve historical experiments. |
+| P4 real pairs, learning, calibration, ablations and explanations | Plans 7–8 | Close each original checkbox only when its actual acceptance criteria have evidence. |
+| P5 app service, playback and export | Plan 9 | The baseline app can ship independently of the original learned-feedback research gate. |
+| P5 locked evaluation and human review | Plan 10 | Keep missing studies open; AI checks do not stand in for people or experts. |
+| P5 reproducibility, demonstration and thesis | Plans 9–10 | Update the existing artifacts from measured results; do not rewrite synthetic evidence as real. |
+
+Original Plan 4/5 research requirements are preserved. Continuation Plans 6–10 are the operational route for new execution, including the independent app branch. A delivered baseline app and a pending research claim are compatible statuses; a pending study must not cause the working application to be withheld.
+
+### How to run the continuation with an AI agent
+
+Begin with: `Implement .ai/Development Plans/06-local-gpu-and-real-data-foundation.md on this local workstation. Follow the shared checkpoint protocol, inspect the existing implementation first, record actual evidence, and commit coherent changes.`
+
+For each following stage, name its exact plan file. Read the current gate report rather than assuming every earlier checkbox is complete. Execute safe eligible work, report concrete data/human dependencies, and keep unsupported criteria unchecked. If Plan 8 is waiting for external evidence, implement Plan 9's classical-method branch while keeping learned outputs restricted. The final handoff includes the exact local start command and a real application walkthrough.
 
 ## Definition of the PoC
 
@@ -38,7 +84,7 @@ The research contribution includes a learned representation. A classical DTW vie
 
 ## AI checkpoint protocol
 
-The checkboxes inside the five plan files are the source of truth. Use this workflow:
+The checkboxes inside the ten plan files are the source of truth. Use this workflow:
 
 1. Read this index, the selected plan, the latest [execution log](EXECUTION_LOG.md), and relevant existing decisions. Inspect the current working tree before editing.
 2. Select an unchecked checkpoint whose dependencies are satisfied. Complete safe independent work while external data or human evidence is pending.
@@ -57,7 +103,7 @@ If an upstream schema, dataset split, or model changes, identify dependent compl
 ## Evidence and artifact conventions
 
 - Paths in the plans refer to the repository root unless explicitly linked otherwise.
-- `src/phaselens/`, `configs/`, `tests/`, and runtime CLI commands are **proposed future artifacts**. They do not exist at the planning baseline.
+- `src/phaselens/`, `configs/`, `tests/`, and the original CLI were proposed at the original baseline and now exist. Continuation plans must inspect and extend them. New app files, commands and configurations described in Plans 6–10 remain proposed until implemented and verified.
 - Version small configurations, schemas, split identifiers, code, and concise non-sensitive evidence summaries. Use `docs/phaselens/evidence/` for durable summaries created during execution.
 - Put local recordings, pose caches, model weights, and run bundles in ignored storage such as `.artifacts/phaselens/`. Extend ignore rules before writing large or personal data. Record a content hash and an authorized retrieval procedure if an artifact cannot be committed.
 - An ignored local path alone is not durable evidence. Pair it with a versioned summary, checksums, and a reproducibility description.
@@ -102,4 +148,4 @@ Write methods and evidence summaries as work proceeds. Do not postpone provenanc
 - [Research history and source limitations](../../docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/research/historia_analizy_i_researchu.md).
 - [Existing synthetic DTW demo](../../docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/demo/README.md).
 
-These plans use the existing literature review; they do not claim that another literature search or any implementation experiment has been completed.
+The original roadmap used the existing literature review. Continuation plans additionally use the repository's recorded P2–P4 engineering results, thesis and current contracts. Creating Plans 6–10 does not constitute a new literature review, a local RTX benchmark, a real-data training run or a completed application.

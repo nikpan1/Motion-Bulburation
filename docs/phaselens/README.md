@@ -49,7 +49,7 @@ Estymator pozy i reprezentacja 2D są opisane w [decyzji 0002](../decisions/0002
 
 ## Powiązania
 
-- [Pięć planów implementacji PoC i pracy magisterskiej](../../.ai/Development%20Plans/README.md) — po angielsku, z checkpointami do odhaczania przez AI.
+- [Plany implementacji 1–10](../../.ai/Development%20Plans/README.md) — po angielsku, z checkpointami do odhaczania przez AI. Nowe plany 6–10 prowadzą przez lokalne GPU RTX 4070 Ti SUPER, rzeczywiste nagrania i uczenie do playgroundu z wyborem filmów i wizualizacją porównania.
 - [Decyzja 0001 — wybór PhaseLens](../decisions/0001-wybor-phaselens.md).
 - [Katalog wszystkich koncepcji](../README.md).
 - [README repozytorium](../../README.md).

@@ -9,7 +9,7 @@ Wybrany kierunek: **koncepcja 06 — PhaseLens**, zatwierdzona 18.10.2026. Nazwa
 - [PhaseLens — zakres i następny etap](docs/phaselens/README.md).
 - [Abstrakt rozwiązania i pipeline](docs/phaselens/abstrakt-rozwiazania.md) ([HTML](docs/phaselens/abstrakt-rozwiazania.html)) oraz [nagranie demonstracyjne](docs/phaselens/visualization/phaselens-demo.mp4).
 - [Praca magisterska w LaTeX-u i PDF](docs/phaselens/thesis/latex/README.md).
-- [Pięć planów rozwoju PoC i pracy magisterskiej — po angielsku](.ai/Development%20Plans/README.md).
+- [Plany rozwoju 1–10 — po angielsku](.ai/Development%20Plans/README.md), w tym pięć nowych etapów lokalnego GPU, rzeczywistych danych i playgroundu. Zacznij kontynuację od [Planu 6](.ai/Development%20Plans/06-local-gpu-and-real-data-foundation.md).
 - [Pełny raport PhaseLens — Markdown](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.md) i [HTML](docs/biopose_porownanie_cwiczen/06_fazy_i_roznice/raport/raport.html).
 - [Wszystkie 10 koncepcji i oba przewodniki](docs/README.md) oraz [lokalny indeks HTML](docs/index.html).
 - [Decyzja o wyborze koncepcji](docs/decisions/0001-wybor-phaselens.md).

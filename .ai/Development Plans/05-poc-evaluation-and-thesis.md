@@ -1,9 +1,11 @@
 # Plan 5 — Integrated PoC, Evaluation, and Thesis Delivery
 
-**Status:** Not started.  
+**Status:** Original integrated research gate not completed. A thesis draft/PDF and synthetic demonstration exist; they do not automatically complete the checkpoints below.  
 **Depends on:** P4-12 and the frozen experiment protocol, baseline configurations, and model candidate.  
 **Final deliverable:** A reproducible local proof of concept and an evidence-based master's thesis draft.  
 **Indicative effort:** Four active weeks, excluding unresolved external annotation delays.
+
+**Continuation note (2026-10-19):** Follow Plans 6–10 in the [roadmap](README.md) for the authorized local-workstation implementation. Plan 9 delivers the baseline-capable playground; Plan 10 verifies the release and updates the existing thesis. Preserve this checklist for the original research claims and close entries only against actual evidence. The original P4 prerequisite does not prohibit the new independent baseline application branch.
 
 ## Outcome
 

@@ -861,3 +861,25 @@ Acceptance criteria: P4-01 objective, shapes, budget, invariance target, selecti
 Limitations / blockers: Real clips lack confirmed model-training rights, independent persons/families and expert annotation. No real learned event threshold or calibration, no anatomically plausible intervention and no learned evidence-backed feedback; P4-12 not passed. Seed instability and a control-smoothness confound are retained.  
 Checkpoint action: Checked P4-01 only. Left P4-02–P4-12 unchecked; did not advance to Plan 5.  
 Next action: Secure authorized independent completed exercise pairs and expert review; then train, calibrate and evaluate on real motion with the frozen P3 controls.
+
+## 2026-10-19 — Local continuation roadmap, Plans 6–10
+
+Checkpoint ID: Planning update only; no P6–P10 implementation checkpoint completed.  
+State: Plans written; all 60 new checkpoints unchecked.  
+Execution date/time: 2026-10-19T09:07:24Z (UTC).  
+Executor: root AI agent.  
+Code revision: `6d28f48` as the inspected baseline; planning changes committed subsequently.  
+Input/configuration IDs: User's stated local RTX 4070 Ti SUPER; existing P2/P3 implementation, P4 open gate, observation/training configurations and original development plans.
+
+Work performed: Wrote five English continuation plans for local GPU/data setup, real-video observations and benchmark, real-motion learning/explanation validation, a FastAPI/React local comparison playground, and final release/evaluation/thesis updates. Added twelve acceptance/evidence checkpoints per plan. Updated the roadmap and original P4/P5 notes to allow a baseline application branch while retaining unresolved learned-feedback research criteria. The target app supports selecting different recordings, repetition intervals, comparison methods, synchronized playback, pose overlays, residual maps, timing/evidence views, history and export.
+
+Verification actually executed: A Python structural/link audit verified 120 unique ordered IDs across ten plans, the expected new IDs P6-01–P10-12, twelve unchecked boxes and twelve acceptance/evidence blocks per new file, and 48 existing local planning links. `python scripts/docs.py check` passed with 863 local documentation links and 232 verified file hashes; `git diff --check` passed. No implementation or training command was run as part of planning.
+
+Observed result: Exactly five new plans, 60 uniquely identified unchecked checkpoints, and no broken checked planning link. Local operating system, actual GPU availability, participant recordings and future labels remain to be verified during execution.
+
+Evidence: `06-local-gpu-and-real-data-foundation.md`, `07-real-video-observations-and-benchmark.md`, `08-real-motion-learning-and-explanation-validation.md`, `09-local-comparison-playground.md`, `10-local-release-evaluation-and-thesis-update.md`, and the updated plan index.
+
+Acceptance criteria: The planning request is covered; these documents are not implementation evidence.  
+Limitations / blockers: No access to the user's local hardware was claimed; data collection and human review are explicit future dependencies.  
+Checkpoint action: All P6–P10 boxes remain unchecked; original research gates retain their evidence requirements.  
+Next action: Execute Plan 6 on the local workstation, beginning with the actual environment audit and eligible catalog/setup work.
