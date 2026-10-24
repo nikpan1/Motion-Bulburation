@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "user arm raise",
+  "parents": {
+    "pelvis": null,
+    "shoulder": "pelvis",
+    "elbow": "shoulder",
+    "wrist": "elbow"
+  },
+  "joints": [
+    {"name": "pelvis", "parent": null},
+    {"name": "shoulder", "parent": "pelvis"},
+    {"name": "elbow", "parent": "shoulder"},
+    {"name": "wrist", "parent": "elbow"}
+  ],
+  "angles": [
+    {"name": "shoulder_flexion", "proximal": "pelvis", "joint": "shoulder", "distal": "elbow", "rotate_root": "elbow", "min_deg": 0, "max_deg": 180, "max_step_deg": 12},
+    {"name": "elbow_flexion", "proximal": "shoulder", "joint": "elbow", "distal": "wrist", "rotate_root": "wrist", "min_deg": 0, "max_deg": 180, "max_step_deg": 12}
+  ],
+  "frames": [
+    {"timestamp": 0.0, "keypoints": {"pelvis": {"xyz": [0, 0], "confidence": 1}, "shoulder": {"xyz": [0, 1], "confidence": 1}, "elbow": {"xyz": [1, 0.7], "confidence": 1}, "wrist": {"xyz": [1.5, 1.5], "confidence": 1}}},
+    {"timestamp": 0.5, "keypoints": {"pelvis": {"xyz": [0, 0], "confidence": 1}, "shoulder": {"xyz": [0, 1], "confidence": 1}, "elbow": {"xyz": [1.1, 1.0], "confidence": 1}, "wrist": {"xyz": [1.5, 1.7], "confidence": 1}}},
+    {"timestamp": 1.0, "keypoints": {"pelvis": {"xyz": [0, 0], "confidence": 1}, "shoulder": {"xyz": [0, 1], "confidence": 1}, "elbow": {"xyz": [0.9, 1.4], "confidence": 1}, "wrist": {"xyz": [0.4, 1.7], "confidence": 1}}}
+  ]
+}
