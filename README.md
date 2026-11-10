@@ -1,33 +1,27 @@
-# Pose feedback prototype
+# Computer Vision-Based Human Pose Estimation with Biomechanical Modeling and Explainable Feedback
 
-Runnable, dependency-free implementation of the first thesis concept. It compares two ways to explain a difference between a reference motion and a user motion:
+Master's thesis repository investigating how a biomechanical human model affects the quality and explainability of movement correction feedback generated from video.
 
-- **A / angle baseline:** report the largest reliable joint-angle difference.
-- **B / constrained correction:** search small changes to one joint angle, preserve segment lengths, enforce configured angle limits, and rank the candidates by residual error and edit size.
+The research scope, system architecture, dataset, and evaluation plan are defined in [docs/concept.md](docs/concept.md). Read it before making implementation or experiment decisions.
 
-The current input is JSON containing 2D or 3D joint coordinates and confidence values. It deliberately keeps video pose extraction behind an adapter boundary. The MMPose/MotionBERT packages and model weights could not be downloaded in this environment, so video inference is not part of the runnable prototype yet.
+## Current status
 
-## Run
+The previous prototype has been removed from the working tree. The repository currently contains the thesis concept, project instructions, and AI-DLC configuration; the new implementation and experimental evaluation have not yet been completed. There is no runnable application or measured result to report.
 
-Requires Python 3.10 or newer and only the standard library.
+## Planned implementation
 
-```powershell
-python -m pose_feedback.cli compare examples/reference.json examples/user.json --output report.json
-```
+Build the data pipeline and the three core experimental variants:
 
-The JSON schema is shown in `examples/reference.json`. `parents` describes the articulated tree. Each angle has `[proximal, joint, distal]` keypoints, a correction limit in degrees, and the root of the subtree that rotates during the IK-style correction.
+- **B0:** Geometric comparison and corrections without a biomechanical model.
+- **B1:** Biomechanical reconstruction with inverse kinematics, without additional validation of correction candidates.
+- **B2:** Biomechanical reconstruction, candidate validation, reranking, and correction impact analysis.
 
-The report contains the DTW alignment, A and B feedback, confidence, joint-angle evidence, before/after objective values, and the proposed skeleton frame. It is an analysis prototype. A proposed pose is not a safety recommendation or a clinically validated correction.
+Use the same input data, pose estimators, reference-selection rules, and temporal alignment procedure across variants, with leave-one-subject-out evaluation. ST-GNN and LLM-based wording are optional extensions.
 
-## Implementation notes
+Compliance with the model's kinematic constraints does not establish safety or clinical appropriateness.
 
-- DTW aligns motions with different durations.
-- Angles are computed from coordinates in 2D or 3D.
-- Unreliable/missing keypoints are omitted; the system abstains if no usable angle remains.
-- B rotates the distal subtree around the measured joint, preserves bone lengths, rejects candidates beyond the configured joint range, and includes a local continuity penalty in its candidate score.
-- Correction is local to the most informative aligned frame in this version. Temporal smoothing and dataset-level scoring remain future work.
-- Coordinates and the confidence attached to every joint must use the same units and conventions in both sequences.
+## Project guidance
 
-## MMPose/MotionBERT status
-
-The design document identifies MMPose's `human3d` inferencer as the video front end. This checkout does not vendor third-party source, checkpoints, or datasets. To integrate it, create a separate compatible Python environment (the current host Python is 3.14), run the official MMPose/MotionBERT inference, map its joint order to the JSON schema, and save the model/config/checkpoint versions in the experiment manifest. Keep model weights outside Git.
+- [AGENTS.md](AGENTS.md): repository instructions and research requirements.
+- [docs/concept.md](docs/concept.md): authoritative thesis proposal.
+- `aidlc/`: AI-DLC project memory and development records.
