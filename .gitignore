@@ -24,3 +24,8 @@ aidlc/spaces/*/intents/*/runtime-graph.json
 aidlc/spaces/*/intents/*/.aidlc-*
 aidlc/diagnostics/
 # END AI-DLC:gitignore
+
+# BEGIN JETBRAINS:gitignore
+/.idea/inspectionProfiles/profiles_settings.xml
+/.idea/.gitignore
+# END JETBRAINS:gitignore
