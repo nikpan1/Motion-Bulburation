@@ -1,10 +1,10 @@
 # Motion-Bulbulation
 
-Biomechanically and Explanatorily Supported Estimation of Human Posture Using Computer Vision
+Motion-Bulbulation analyzes human movement during exercise using computer vision. It compares a person’s movement with a reference recording of the same exercise to identify where in the movement a change may be needed. It uses a biomechanical model to check proposed adjustments against joint movement limits, then shows what to change and explains why.
 
 ## Markdown Language
 
-Always write Markdown files in English, including `AGENTS.md` and all files intended for AI agents.
+Write Markdown files in English, including `AGENTS.md` and files intended for AI agents. Maintain the main development plan in both [English](docs/development/README.md) and [Polish](docs/development/README.pl.md), and update both versions together.
 
 ## Communication
 
