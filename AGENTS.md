@@ -20,6 +20,11 @@ The project includes a planned master's thesis in English, typeset in LaTeX.
 
 Keep project documentation in `docs/`. Update the affected documentation as part of each change it describes.
 
+## AI Logs
+
+- Use the heading format `[YYYY-MM-DD HH:MM] Short title` in both logs. Keep entries chronological and use one concise English sentence per bullet.
+- Record key facts or findings shared with the user in [the information log](.ai/information-log.md) and significant project changes in [the work log](.ai/work-log.md). Omit commit hashes, version labels, and routine upkeep.
+
 ## Repository Boundaries
 
 The `papers/` directory is reserved for the author. Do not enter it, read its contents, or modify anything in it. Exclude it from searches and automated checks.
