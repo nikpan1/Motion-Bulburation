@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "skills": {
+    "agents-md": {
+      "source": "mblode/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/agents-md/SKILL.md",
+      "computedHash": "75d8dc78b749298709b74edcada06d0155f3cabf6cb436bf80b61799f5ee06b7",
+      "installMode": "copy"
+    },
+    "latex-paper-en": {
+      "source": "bahayonghang/academic-writing-skills",
+      "sourceType": "github",
+      "skillPath": "academic-writing-skills/latex-paper-en/SKILL.md",
+      "computedHash": "39ba7ba2dbf3fbb352427671f372b4528c050ad7f933ac0aabeaa14446320b33",
+      "installMode": "copy"
+    }
+  }
+}
