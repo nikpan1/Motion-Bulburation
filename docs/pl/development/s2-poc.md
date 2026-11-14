@@ -196,15 +196,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.21. Uruchomienie drugiej ścieżki estymacji pozy
 
-- **Status** In progress. **Zależności** S2.1.
+- **Status** Done. **Zależności** S2.1.
 - **Zadanie** Pobierz i wstępnie uruchom P2, YOLO26s Pose oraz wskazane wagi MotionBERT, w odpowiednim środowisku. Zapisz dokładne zasoby, rewizje, format wejścia i konwencje wyjścia.
 - **Wynik** Notatka wykonalności i oryginalne wyniki inferencji; oficjalny przykład MotionBERT służy do osobnego sprawdzenia etapu odtwarzania 3D.
 - **Sprawdzenie** Oba etapy zwracają rzeczywiste wyniki dla opisanych wejść. Zapisz problemy instalacji lub wag jako blokady bez niejawnego zastępowania modelu innym.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Wykonalność P2](../p2-feasibility.md): `p2-smoke --case PM_038-r002-c17` w `p2_smoke.py` i oddzielnym `p2_worker.py` zapisał rzeczywiste detekcje YOLO26s Pose dla 80 klatek, skończony wynik MotionBERT 80 x 17 x 3 przez jawne prowizoryczne mapowanie oraz niezależne uruchomienie oficjalnego `infer_wild.py` na lokalnym syntetycznym wejściu Halpe26 o 16 klatkach. Dokładne zasoby, poprawki, środowiska i czasy zapisano w `data/poc/runs/s2-21/`; nakładki sprawdzono, a skala natywna pozostaje niezweryfikowana. `.venv/Scripts/python.exe -m pytest -q` przeszedł 206 testów na hoście po znanym błędzie DLL OpenSim w sandboxie.
 
 ### S2.22. Dodanie drugiego adaptera pozy
 
-- **Status** Planned. **Zależności** S2.21, S2.5, S2.6.
+- **Status** In progress. **Zależności** S2.21, S2.5, S2.6.
 - **Zadanie** Zaimplementuj mapowanie COCO do H36M, oznaczenia punktów wyliczonych, normalizację i obsługę okien czasowych dla P2. Zamień wynik na istniejący rekord ruchu.
 - **Wynik** Adapter P2 z buforem i nakładką dla wybranego w manifeście przypadku z części do opracowania metody, wspólnego z P1, gdy jest dostępne.
 - **Sprawdzenie** Zweryfikuj tożsamość osoby, zgodność klatek, semantykę stawów, jednostki i obsługę braków; zachowaj oryginalne obserwacje i przekształcenia.

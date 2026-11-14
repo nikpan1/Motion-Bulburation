@@ -174,3 +174,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 17:10] S2.20 evidence-based development results
 
 - Added reproducible result aggregation and bilingual findings covering reconstruction coverage, candidate changes, traceable feedback, failures and explicit validation limits.
+
+## [2026-11-14 17:21] S2.21 real alternative pose inference
+
+- Verified exact YOLO and MotionBERT assets in an isolated GPU environment with real-video inference, an independent official-entrypoint check, pinned dependencies and bilingual feasibility evidence.

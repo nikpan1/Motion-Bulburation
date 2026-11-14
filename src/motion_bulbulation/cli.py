@@ -18,7 +18,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch", "summarize-results"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "p2-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch", "summarize-results"], default="check-config")
+    parser.add_argument("--p2-python", type=Path, default=Path(".venv-p2/Scripts/python.exe"), help="Isolated P2 interpreter")
     parser.add_argument("--batch-dir", type=Path, help="Completed development batch with preserved first-run summary")
     parser.add_argument("--partition", choices=["development", "held_out"], help="Explicit batch partition; development only until final evaluation")
     parser.add_argument("--pose-cache", type=Path, default=Path("data/poc/pose"))
@@ -64,6 +65,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config, args.output_dir)
+        if args.command == "p2-smoke":
+            from .p2_smoke import run_p2_smoke
+            if not args.case:
+                raise ValueError("p2-smoke requires --case")
+            result = run_p2_smoke(config.dataset_root, args.manifest, args.case, config.output_root, args.p2_python)
+            print(json.dumps(result))
+            return 0
         if args.command == "summarize-results":
             from .results import summarize_batch
             if args.batch_dir is None:

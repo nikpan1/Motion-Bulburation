@@ -196,15 +196,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.21. Run the second pose route
 
-- **Status** In progress. **Depends on** S2.1.
+- **Status** Done. **Depends on** S2.1.
 - **Task** Acquire and smoke-test P2, YOLO26s Pose and the specified MotionBERT checkpoint, in an appropriate environment. Record exact assets, revisions, input format and output conventions.
 - **Output** A feasibility record and native inference artifacts, with the official MotionBERT example used to check its lifting stage independently.
 - **Check** Both stages produce real outputs on documented inputs. Record installation or checkpoint failures as blockers without substituting a different model silently.
-- **Evidence** Pending.
+- **Evidence** [P2 feasibility](../p2-feasibility.md): `p2-smoke --case PM_038-r002-c17` in `p2_smoke.py` and isolated `p2_worker.py` saved real YOLO26s Pose detections for 80 frames, finite 80 x 17 x 3 MotionBERT output through a documented provisional bridge, and an independent official `infer_wild.py` run on a local 16-frame synthetic Halpe26 fixture. Exact assets, patches, environments and timings are recorded under `data/poc/runs/s2-21/`; overlays were inspected and native scale remains unverified. `.venv/Scripts/python.exe -m pytest -q` passed 206 tests on the host after the known sandbox OpenSim DLL failure.
 
 ### S2.22. Add the second pose adapter
 
-- **Status** Planned. **Depends on** S2.21, S2.5, S2.6.
+- **Status** In progress. **Depends on** S2.21, S2.5, S2.6.
 - **Task** Implement COCO-to-H36M mapping, derived-point flags, normalization and temporal-window handling for P2. Convert its output to the existing movement record.
 - **Output** A cached P2 adapter and overlay for a manifest-selected development case, shared with P1 when available.
 - **Check** Verify person identity, frame correspondence, joint semantics, units and treatment of missing points; retain native observations and transformations.
