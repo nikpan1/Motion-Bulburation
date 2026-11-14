@@ -204,15 +204,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.22. Add the second pose adapter
 
-- **Status** In progress. **Depends on** S2.21, S2.5, S2.6.
+- **Status** Done. **Depends on** S2.21, S2.5, S2.6.
 - **Task** Implement COCO-to-H36M mapping, derived-point flags, normalization and temporal-window handling for P2. Convert its output to the existing movement record.
 - **Output** A cached P2 adapter and overlay for a manifest-selected development case, shared with P1 when available.
 - **Check** Verify person identity, frame correspondence, joint semantics, units and treatment of missing points; retain native observations and transformations.
-- **Evidence** Pending.
+- **Evidence** [P2 adapter](../p2-adapter.md): `estimate-p2` in `p2_adapter.py` and its isolated worker exported the shared development query/reference with 80/71 selected frames, verified cache reruns and inspected overlays. Separate COCO17 pixel and H36M17 native-normalized records retain derived-point support, masks and exact timing; native 3D is barred from metric IK. The query matched the official S2.21 MotionBERT output with maximum absolute difference 0 at tolerance 1e-5. Evidence is in `data/poc/runs/s2-22/summary.json`; `.venv/Scripts/python.exe -m pytest -q` passed 228 host tests.
 
 ### S2.23. Add the second existing body model
 
-- **Status** Planned. **Depends on** S2.12.
+- **Status** In progress. **Depends on** S2.12.
 - **Task** Add K2 `RajagopalLaiUhlrich2023.osim` to the OpenSim adapter, recording differences in coordinates, constraints and observation mapping from K1. Verify its import and forward evaluation independently of real video fitting; reuse the scaling policy when fitting in S2.25.
 - **Output** K2 model configuration, documented mapping differences and synthetic forward-evaluation artifacts.
 - **Check** Run the same model-adapter checks as K1 and list settings that cannot be identical. Confirm the run uses K2's recorded asset hash.

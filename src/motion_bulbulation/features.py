@@ -109,6 +109,8 @@ def extract_features(record: MovementRecord) -> FeatureRecord:
     record.validate()
     if record.positions.shape[2] != 3 or record.units in ("px", "normalized") or record.coordinate_frame["name"] == "image":
         raise ValueError("Shared features require 3D spatial observations, not image projections")
+    if record.units == "model_normalized" and record.metadata.get("angular_diagnostic_only") is not True:
+        raise ValueError("Native normalized 3D requires explicit angular_diagnostic_only metadata")
     n = len(record.frame_indices)
     values = np.full((n, len(FEATURE_NAMES)), np.nan)
     valid = np.zeros_like(values, dtype=bool)

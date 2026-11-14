@@ -178,3 +178,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 17:21] S2.21 real alternative pose inference
 
 - Verified exact YOLO and MotionBERT assets in an isolated GPU environment with real-video inference, an independent official-entrypoint check, pinned dependencies and bilingual feasibility evidence.
+
+## [2026-11-14 17:33] S2.22 cached alternative pose adapter
+
+- Implemented traceable COCO and H36M movement records with explicit nonmetric units, missing-data handling, temporal windows and verified cached inference.

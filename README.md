@@ -6,6 +6,12 @@ Project concept ([English](docs/en/concept.md), [Polski](docs/pl/concept.md))
 
 Initial data ([English](docs/en/data.md), [Polski](docs/pl/data.md))
 
+## Local proof of concept
+
+The local Python pipeline compares recorded movement, uses OpenSim to reconstruct it, generates traceable correction proposals and exports bilingual HTML reports. Current findings and limitations are documented in the [results](docs/en/poc-results.md) ([Polski](docs/pl/poc-results.md)); implementation status is tracked in the [S2 plan](docs/en/development/s2-poc.md) ([Polski](docs/pl/development/s2-poc.md)).
+
+Follow the [environment setup](docs/en/runtime.md) ([Polski](docs/pl/runtime.md)) and [development batch instructions](docs/en/batch-runner.md) ([Polski](docs/pl/batch-runner.md)). The alternative pose route uses a [separate GPU environment](docs/en/p2-feasibility.md) ([Polski](docs/pl/p2-feasibility.md)). Generated data, model weights and local environments remain outside Git.
+
 ## Concept visualizations
 
 ### How it works

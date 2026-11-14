@@ -7,8 +7,8 @@ from typing import Any
 
 import numpy as np
 
-UNITS = {"m", "cm", "mm", "px", "normalized", "dataset_native"}
-FRAMES = {"mediapipe_world", "image", "camera", "opensim_ground", "dataset_native", "synthetic"}
+UNITS = {"m", "cm", "mm", "px", "normalized", "dataset_native", "model_normalized"}
+FRAMES = {"mediapipe_world", "image", "camera", "opensim_ground", "dataset_native", "synthetic", "motionbert_native"}
 SOURCE_KINDS = {"video_estimate", "reference", "model_reconstruction", "synthetic",
                 "video_pose", "reference_trajectory", "biomechanical_reconstruction"}
 
@@ -99,6 +99,11 @@ class MovementRecord:
                 raise ValueError("dataset_native requires uncertainty metadata and metric_ready=false")
         if self.coordinate_frame["name"] == "image" and self.units not in ("px", "normalized"):
             raise ValueError("Image coordinates require pixel or normalized units")
+        if self.units == "model_normalized" or self.coordinate_frame["name"] == "motionbert_native":
+            if self.units != "model_normalized" or self.coordinate_frame["name"] != "motionbert_native" or self.positions.shape[-1] != 3:
+                raise ValueError("Native MotionBERT requires model_normalized 3D coordinates")
+            if self.metadata.get("metric_ready") is not False or not self.metadata.get("uncertainty"):
+                raise ValueError("model_normalized requires uncertainty metadata and metric_ready=false")
         if self.confidence is None:
             if self.confidence_meaning is not None:
                 raise ValueError("confidence_meaning requires confidence observations")

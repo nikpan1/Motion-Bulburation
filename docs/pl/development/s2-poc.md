@@ -204,15 +204,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.22. Dodanie drugiego adaptera pozy
 
-- **Status** In progress. **Zależności** S2.21, S2.5, S2.6.
+- **Status** Done. **Zależności** S2.21, S2.5, S2.6.
 - **Zadanie** Zaimplementuj mapowanie COCO do H36M, oznaczenia punktów wyliczonych, normalizację i obsługę okien czasowych dla P2. Zamień wynik na istniejący rekord ruchu.
 - **Wynik** Adapter P2 z buforem i nakładką dla wybranego w manifeście przypadku z części do opracowania metody, wspólnego z P1, gdy jest dostępne.
 - **Sprawdzenie** Zweryfikuj tożsamość osoby, zgodność klatek, semantykę stawów, jednostki i obsługę braków; zachowaj oryginalne obserwacje i przekształcenia.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Adapter P2](../p2-adapter.md): `estimate-p2` w `p2_adapter.py` i oddzielnym procesie wyeksportował wspólną parę rozwojową z 80/71 wybranymi klatkami, sprawdzonymi ponownymi odczytami pamięci podręcznej i nakładkami. Osobne rekordy COCO17 w pikselach i H36M17 w natywnych jednostkach znormalizowanych zachowują wsparcie punktów pochodnych, maski i dokładne czasy; natywne 3D jest odrzucane przez metryczne IK. Wynik wejścia odpowiada oficjalnemu MotionBERT z S2.21 z maksymalną różnicą 0 przy tolerancji 1e-5. Dowody: `data/poc/runs/s2-22/summary.json`; `.venv/Scripts/python.exe -m pytest -q` przeszedł 228 testów na hoście.
 
 ### S2.23. Dodanie drugiego gotowego modelu ciała
 
-- **Status** Planned. **Zależności** S2.12.
+- **Status** In progress. **Zależności** S2.12.
 - **Zadanie** Dodaj K2 `RajagopalLaiUhlrich2023.osim` do adaptera OpenSim, zapisując różnice współrzędnych, ograniczeń i mapowania obserwacji względem K1. Sprawdź import i kinematykę prostą niezależnie od rzeczywistego dopasowania wideo; przy dopasowaniu w S2.25 użyj tej samej zasady skalowania.
 - **Wynik** Konfiguracja K2, opisane różnice mapowania i syntetyczne wyniki kinematyki prostej.
 - **Sprawdzenie** Wykonaj te same sprawdzenia adaptera co dla K1 i wymień ustawienia, które nie mogą być identyczne. Potwierdź użycie zapisanej sumy kontrolnej zasobu K2.
