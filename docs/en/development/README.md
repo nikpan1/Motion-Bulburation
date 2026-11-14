@@ -27,6 +27,8 @@ S1.3 and S1.4 were completed as preliminary analyses on 14 November 2026. Their 
 
 ## S2. Minimal proof of concept
 
+Current startup state and any execution blockers are recorded in the [execution note](execution-note.md).
+
 Status is `Planned`. The [S2 implementation specification](s2-poc.md) defines 26 tasks with dependencies, outputs, completion checks, and evidence fields. S2.1 through S2.20 build one complete pipeline; S2.21 through S2.26 add alternative components and controlled comparisons.
 
 The goal is a local video-to-feedback experiment on the downloaded squat sample. It compares geometric analysis, reconstruction with existing OpenSim models, correction validation and two temporal alignment methods. The [technical variants specification](../technical-variants.md) names pose estimators, model files, adapters and component/end-to-end experiments. Its final report will support a decision about continuing or revising the approach; custom body modeling remains a later option.

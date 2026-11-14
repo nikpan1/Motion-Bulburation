@@ -52,3 +52,7 @@ This log records key project findings shared by AI with the user.
 - The S2 audit found no planned requirement for author recordings or expert participation, but asset access, data interpretation, model integration and mandatory workflow approvals can still block completion.
 - Local inspection found no active AI-DLC workflow, a default Python 3.14.8 interpreter, an RTX 4070 Ti SUPER with approximately 16 GiB VRAM and approximately 41 GiB free disk.
 - Autonomous Construction does not itself remove all AI-DLC human checkpoints, so uninterrupted execution remains unverified until an actual startup readiness check.
+
+## [2026-11-14 14:11] Autonomous startup refusal
+
+- AI-DLC refused plan selection without a subsequent human answer despite the author's explicit autonomous-work instruction, while its diagnostic reported zero problems and one advisory instruction-block warning.
