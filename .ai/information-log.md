@@ -96,3 +96,7 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 17:52] Pose-route agreement
 
 - Both pose routes produced development outputs, with approximately 8.5 degrees of performance-macro knee-angle disagreement on their common valid observations; this measures agreement rather than accuracy.
+
+## [2026-11-14 18:08] Body-model comparison outcome
+
+- The second body model produces two fewer development candidates because its selected phase intersects missing observations, while both models accept every candidate that reaches their declared validation checks.

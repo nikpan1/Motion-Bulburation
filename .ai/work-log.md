@@ -190,3 +190,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 17:57] S2.24 controlled pose-route comparison
 
 - Compared both complete pose routes on all development views with common masks, explicit provisional diagnostics, performance-level aggregation and verified cached reruns.
+
+## [2026-11-14 18:12] Body-model comparison
+
+- Implemented and verified the controlled body-model comparison using fixed visual observations, separate person calibration and traceable candidate outcomes.

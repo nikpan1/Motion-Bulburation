@@ -228,15 +228,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.25. Compare existing body models
 
-- **Status** In progress. **Depends on** S2.23, S2.19.
+- **Status** Done. **Depends on** S2.23, S2.19.
 - **Task** Scale and fit K2 using the same input-only policy as K1. Run E2 with fixed cached P1 observations and K1/K2, then B1/B2 for each model. Keep common observation definitions, criteria, alignment and ranking fixed.
 - **Output** Reconstruction, constraint and candidate differences linked to model-specific artifacts.
 - **Check** Verify unchanged observation hashes and record unavoidable adapter differences. Compare shared geometric features rather than assuming equal meanings for native model coordinates.
-- **Evidence** Pending.
+- **Evidence** [E2 model comparison](../model-comparison.md) completed and reverified all 33 scored development views using 37 unchanged cached P1 records and the same calibration/solver/comparison policy. Both models fit 2665/2901 query frames; K1 generated 40 candidates and K2 38, all accepted by their own B2. One K2 phase window withheld feedback because of an invalid observation; both models retain two partial cases. Artifacts: `data/poc/runs/s2-25/`. All 263 host tests passed; K1 evidence/hashes remained unchanged.
 
 ### S2.26. Evaluate the complete variant matrix
 
-- **Status** Planned. **Depends on** S2.24, S2.25, S2.20.
+- **Status** In progress. **Depends on** S2.24, S2.25, S2.20.
 - **Task** Freeze the protocol and run E5 on development and held-out cases with partitioned reporting: two pose-specific B0 configurations and eight P1/P2 × K1/K2 × B1/B2 configurations. Update both versions of `poc-results.md` with component and end-to-end findings.
 - **Output** Ten configured variants, run manifests, failure records and a reasoned next-step recommendation.
 - **Check** Every requested case/variant has an outcome and every reported value resolves to an artifact. Verify held-out targets did not determine calibration or tuning; report untested comparisons and limitations explicitly.

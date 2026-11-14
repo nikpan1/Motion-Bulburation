@@ -18,7 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "p2-smoke", "estimate-p2", "compare-pose-routes", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch", "summarize-results"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "p2-smoke", "estimate-p2", "compare-pose-routes", "compare-body-models", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch", "summarize-results"], default="check-config")
     parser.add_argument("--p2-python", type=Path, default=Path(".venv-p2/Scripts/python.exe"), help="Isolated P2 interpreter")
     parser.add_argument("--batch-dir", type=Path, help="Completed development batch with preserved first-run summary")
     parser.add_argument("--partition", choices=["development", "held_out"], help="Explicit batch partition; development only until final evaluation")
@@ -42,7 +42,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--person-id", type=int, help="Participant identifier for input-only calibration")
     parser.add_argument("--person-model", type=Path, help="Frozen R1 directory for native IK")
     parser.add_argument("--body-model", type=Path, help="Pinned OpenSim asset; defaults to the selected model's filename")
-    parser.add_argument("--body-model-id", choices=["K1", "K2"], default="K1", help="Existing model for model-smoke/model-forward; K2 fitting is not enabled yet")
+    parser.add_argument("--body-model-id", choices=["K1", "K2"], default="K1", help="Existing asset for forward evaluation or person calibration; fitting reads the frozen person model")
     parser.add_argument("--coordinates", type=Path, help="JSON list of native OpenSim coordinate configurations")
     parser.add_argument("--radius", type=int, default=10, help="DTW Sakoe-Chiba radius in progress-grid samples")
     parser.add_argument("--query-features", type=Path, help="Query feature record for alignment")
@@ -66,10 +66,17 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         from .opensim_model import MODEL_FILES
-        if args.body_model_id != "K1" and args.command not in ("model-smoke", "model-forward"):
-            raise ValueError("K2 selection currently supports only model-smoke and model-forward")
+        if args.body_model_id != "K1" and args.command not in ("model-smoke", "model-forward", "create-person-model"):
+            raise ValueError("K2 selection supports model-smoke, model-forward and create-person-model; fitting uses the frozen --person-model")
         args.body_model = args.body_model or Path("data/poc/models") / MODEL_FILES[args.body_model_id]
         config = load_config(args.config, args.output_dir)
+        if args.command == "compare-body-models":
+            from .model_comparison import run_model_comparison
+            if args.batch_dir is None or args.person_model is None:
+                raise ValueError("compare-body-models requires --batch-dir K1 baseline and --person-model K2 output")
+            result = run_model_comparison(args.batch_dir, args.person_model, config.output_root)
+            print(json.dumps({"summary": str(config.output_root / "summary.json"), "totals": result["totals"]}))
+            return 0
         if args.command == "compare-pose-routes":
             from .pose_comparison import run_pose_comparison
             result = run_pose_comparison(config.dataset_root,args.manifest,args.audit,config.output_root,
@@ -152,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.movement is None or args.person_id is None:
                 raise ValueError("create-person-model requires --movement and --person-id")
             result = create_person_model(MovementRecord.load(args.movement), args.body_model,
-                                         config.output_root, args.person_id)
+                                         config.output_root, args.person_id, model_id=args.body_model_id)
             print(json.dumps({"person_model": str(config.output_root), "uniform_scale": result["descriptor"]["uniform_scale"],
                               "model_sha256": result["model_sha256"], "semantic_sha256": result["semantic_sha256"]}))
             return 0

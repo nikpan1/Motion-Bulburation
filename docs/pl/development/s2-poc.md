@@ -228,15 +228,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.25. Porównanie gotowych modeli ciała
 
-- **Status** In progress. **Zależności** S2.23, S2.19.
+- **Status** Done. **Zależności** S2.23, S2.19.
 - **Zadanie** Przeskaluj i dopasuj K2 według tej samej reguły wyłącznie z wejścia co K1. Wykonaj E2 przy stałych buforowanych obserwacjach P1 i K1/K2, a następnie B1/B2 dla każdego modelu. Zachowaj wspólne definicje obserwacji, kryteria, dopasowanie i szeregowanie.
 - **Wynik** Różnice rekonstrukcji, ograniczeń i propozycji powiązane z wynikami dla modeli.
 - **Sprawdzenie** Potwierdź niezmienione sumy kontrolne obserwacji i zapisz nieuniknione różnice adapterów. Porównaj wspólne cechy geometryczne bez zakładania identycznego znaczenia oryginalnych współrzędnych modeli.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Porównanie modeli E2](../model-comparison.md) ukończyło i ponownie zweryfikowało wszystkie 33 oceniane widoki rozwojowe z 37 niezmienionymi zapisanymi rekordami P1 i tą samą polityką kalibracji/solvera/porównania. Oba modele dopasowały 2665/2901 klatek wejścia; K1 wygenerował 40 propozycji, K2 38, wszystkie przyjęte przez własne B2. Jedno okno fazy K2 wstrzymało wskazówki z powodu niepoprawnej obserwacji; oba modele zachowują dwa częściowe przypadki. Artefakty: `data/poc/runs/s2-25/`. Przeszły 263 testy na hoście; dowody/skróty K1 pozostały niezmienione.
 
 ### S2.26. Ocena pełnej macierzy wariantów
 
-- **Status** Planned. **Zależności** S2.24, S2.25, S2.20.
+- **Status** In progress. **Zależności** S2.24, S2.25, S2.20.
 - **Zadanie** Zamroź protokół i wykonaj E5 na części do opracowania metody oraz części odłożonej, z osobnym raportowaniem: dwie konfiguracje B0 dla ścieżek pozy i osiem konfiguracji P1/P2 × K1/K2 × B1/B2. Uzupełnij obie wersje `poc-results.md` o wyniki komponentów i całego procesu.
 - **Wynik** Dziesięć skonfigurowanych wariantów, manifesty przebiegów, zapisy błędów i uzasadniona propozycja kolejnego kroku.
 - **Sprawdzenie** Każdy żądany przypadek/wariant ma wynik, a każda podana wartość wskazuje artefakt. Sprawdź, że odłożone dane referencyjne nie wyznaczały kalibracji ani strojenia; jawnie opisz niewykonane porównania i ograniczenia.

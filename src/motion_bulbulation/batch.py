@@ -121,8 +121,12 @@ def _process_case(context: dict, case: dict, output: Path) -> dict:
     poses, fits = {}, {}
     for role, case_id in (("query", case["case_id"]), ("reference", case["reference_case_id"])):
         start = time.perf_counter()
-        poses[role] = export_pose(context["dataset_root"], context["manifest_path"], case_id,
-                                 context["model"], context["pose_cache"])
+        if "frozen_pose_sources" in context:
+            from .model_comparison import frozen_pose
+            poses[role] = frozen_pose(context["frozen_pose_sources"][case_id])
+        else:
+            poses[role] = export_pose(context["dataset_root"], context["manifest_path"], case_id,
+                                     context["model"], context["pose_cache"])
         timings[f"pose_{role}"] = time.perf_counter() - start
         stages[f"pose_{role}"] = poses[role]
     for role in ("query", "reference"):

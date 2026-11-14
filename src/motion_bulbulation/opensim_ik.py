@@ -11,7 +11,7 @@ import numpy as np
 from .experiment_manifest import semantic_hash
 from .features import extract_features
 from .movement import MovementRecord
-from .opensim_model import OBSERVATIONS, OpenSimModel, ensure_k1, sha256
+from .opensim_model import OBSERVATIONS, OpenSimModel, ensure_k1, ensure_model, sha256
 
 REVISION = "native-ik-uniform-1"
 FREE_COORDINATES = ("pelvis_tx", "pelvis_ty", "pelvis_tz", "pelvis_list", "pelvis_rotation",
@@ -60,14 +60,14 @@ def _prepare(adapter: OpenSimModel) -> None:
 
 
 def create_person_model(calibration: MovementRecord, model_path: Path, output: Path,
-                        person_id: int, *, window: int = 15) -> dict:
+                        person_id: int, *, window: int = 15, model_id: str = "K1") -> dict:
     points, valid = _points(calibration)
     source_case = calibration.source["provenance"].get("case", {})
     if source_case.get("person_id") != person_id:
         raise ValueError("Calibration person differs from the declared person")
     rows = _window(calibration, valid, window)
-    asset = ensure_k1(model_path)
-    adapter = OpenSimModel(model_path, asset=asset)
+    asset = ensure_model(model_path, model_id)
+    adapter = OpenSimModel(model_path, expected_sha256=asset["sha256"], asset=asset)
     neutral = adapter.landmarks(adapter.initial_state)
     names = list(OBSERVATIONS)
     ratios = []
@@ -115,7 +115,7 @@ def create_person_model(calibration: MovementRecord, model_path: Path, output: P
               "mass_note": {"original_model_kg": original_mass, "scaled_model_kg": sum(b.getMass() for b in adapter.model.getBodySet()), "used_for_dynamics": False, "person_mass_measured": False},
               "weights": {name: 1.0 for name in OBSERVATIONS},
               "locks": {name: c.getDefaultLocked() for name, c in adapter.coordinates.items()},
-              "asset": {"id": f"R1-person-{person_id}-K1", "sha256": model_hash, "parent_asset": asset,
+              "asset": {"id": f"R1-person-{person_id}-{model_id}", "sha256": model_hash, "parent_asset": asset,
                         "uniform_scale": scale, "calibration_observation_sha256": descriptor["calibration_observation_sha256"]}}
     result["semantic_sha256"] = semantic_hash(result)
     _write(output / "person.json", result)

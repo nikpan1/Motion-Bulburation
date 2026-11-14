@@ -158,5 +158,5 @@ def test_k2_inventory_differences_and_extended_range(tmp_path):
 
 def test_k2_cli_does_not_silently_use_k1_fitting(capsys):
     from motion_bulbulation.cli import main
-    assert main(["create-person-model", "--body-model-id", "K2"]) != 0
-    assert "only model-smoke and model-forward" in capsys.readouterr().err
+    assert main(["ik-recovery", "--body-model-id", "K2"]) != 0
+    assert "fitting uses the frozen" in capsys.readouterr().err

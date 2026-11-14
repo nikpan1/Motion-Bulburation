@@ -53,6 +53,26 @@ def test_person_scale_is_frozen_and_reference_calibration_rejected(ik_fixture):
         create_person_model(changed, model, directory / "bad", 4)
 
 
+def test_k2_reuses_input_calibration_policy_without_changing_k1(ik_fixture):
+    from motion_bulbulation.opensim_model import K2_SHA256
+    model, directory, record, r1, original = ik_fixture
+    k2_model = model.with_name("RajagopalLaiUhlrich2023.osim")
+    if not k2_model.exists():
+        pytest.skip("Pinned K2 asset required")
+    person = create_person_model(record, k2_model, directory / "k2", 4, model_id="K2")
+    assert person["descriptor"]["base_asset"]["sha256"] == K2_SHA256
+    assert person["asset"]["id"] == "R1-person-4-K2"
+    for key in ("calibration_observation_sha256", "calibration_frames", "calibration_policy", "free_coordinates", "solver_options", "coordinate_policy"):
+        assert person["descriptor"][key] == original["descriptor"][key]
+    assert person["descriptor"]["uniform_scale"] != original["descriptor"]["uniform_scale"]
+    fitted, diagnostics = fit_record(record, directory / "k2")
+    assert diagnostics["accepted_frames"] == len(record.frame_indices)
+    assert diagnostics["body_local_geometry_sha256_before"] == diagnostics["body_local_geometry_sha256_after"]
+    assert fitted.source["provenance"]["person_model_sha256"] == person["semantic_sha256"]
+    assert create_person_model(record, model, r1, 4) == original
+    assert load_person_model(r1)[0] == original
+
+
 def test_fit_preserves_missing_frame_and_body_geometry(ik_fixture):
     _, _, record, r1, person = ik_fixture
     changed = deepcopy(record); changed.valid[20, :] = False
