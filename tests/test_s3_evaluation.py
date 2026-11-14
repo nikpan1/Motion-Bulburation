@@ -3,7 +3,7 @@ from copy import deepcopy
 import pytest
 
 from motion_bulbulation.experiment_manifest import semantic_hash
-from motion_bulbulation.s3_evaluation import GENERATORS, _aggregate, legacy_windows
+from motion_bulbulation.s3_evaluation import GENERATORS, _aggregate, _compatibility_row, legacy_windows
 from motion_bulbulation.s3_records import identity, make_record
 
 
@@ -64,3 +64,25 @@ def test_aggregation_weights_performances_equally_and_retains_unavailability():
     assert result["performance_count"] == 3
     assert result["performances_with_selected_action"] == 2
     assert result["mean_performance_objective_improvement_when_selected"] == 3
+
+
+def test_compatibility_withholds_physical_p2_and_keeps_dtw_failure():
+    case = {"case_id": "test", "reference_case_id": "reference", "route": "P2", "model": "K2",
+            "method": "dtw", "status": "unavailable", "reasons": ["boundary_fraction"],
+            "elapsed_s": 0.1, "artifacts": {}}
+    result = _compatibility_row(case, {})
+    assert result["roles"] == {}
+    assert result["status"] == "unavailable"
+    assert result["reasons"] == ["boundary_fraction"]
+    assert result["physical_p2_fit"] == {"status": "unavailable",
+                                         "reason": "missing_independent_scale_calibration"}
+
+
+def test_compatibility_requires_nonmetric_p2_positions(monkeypatch):
+    case = {"case_id": "test", "reference_case_id": "reference", "route": "P2", "model": "K2",
+            "method": "linear", "status": "ok", "reasons": [], "elapsed_s": 0.1,
+            "artifacts": {"interpretation-query": "fixture.json"}}
+    record = {"units": {"landmarks": "m"}, "payload": {}}
+    monkeypatch.setattr("motion_bulbulation.s3_evaluation._load_stage", lambda *_: record)
+    with pytest.raises(ValueError, match="cannot report"):
+        _compatibility_row(case, {})

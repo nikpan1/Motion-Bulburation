@@ -352,19 +352,103 @@ def evaluate(output, protocol, *, selected=None, run=None, workers=1):
     return result
 
 
+def _compatibility_row(case, protocol):
+    result = {key: case[key] for key in ("case_id", "reference_case_id", "route", "model",
+                                         "method", "status", "reasons", "elapsed_s")}
+    result["artifact_paths"] = case["artifacts"]
+    result["physical_p2_fit"] = {"status": "unavailable", "reason": "missing_independent_scale_calibration"} \
+        if case["route"] == "P2" else None
+    if "alignment" in case["artifacts"]:
+        value = _load_stage(case, "alignment", protocol)
+        result["alignment"] = {"sha256": semantic_hash(value), "quality": value["payload"].get("diagnostics")}
+    result["roles"] = {}
+    for role in ("query", "reference"):
+        stage = f"interpretation-{role}"
+        if stage not in case["artifacts"]:
+            continue
+        record = _load_stage(case, stage, protocol)
+        payload = record["payload"]
+        unit = record["units"]["landmarks"]
+        if case["route"] == "P2" and (
+            unit != "model_normalized" or payload["fit_diagnostics"]["residual_unit"] != "model_normalized"
+            or "m" in payload["coordinate_units"].values()
+        ):
+            raise ValueError("P2 route cannot report a normalized model fit in meters")
+        result["roles"][role] = {
+            "case_id": record["identities"]["input"]["case_id"], "sha256": semantic_hash(record),
+            "person_model": payload["person_model"],
+            "landmark_unit": unit, "residual_unit": payload["fit_diagnostics"]["residual_unit"],
+            "available_frames": sum(row is not None for row in payload["native_coordinates"]),
+            "support": {
+                name: {"unit": item["unit"], "native_coordinate": item["native_coordinate"],
+                       "supported_frames": sum(item["valid"]),
+                       "reasons": dict(Counter(reason for reason in item["reasons"] if reason))}
+                for name, item in payload["parameters"].items()
+            },
+        }
+    if "proposals" in case["artifacts"]:
+        proposals = _load_stage(case, "proposals", protocol)
+        result["model_guided"] = _generator_summary(proposals["payload"]["episodes"],
+                                                    case.get("model_generation_elapsed_s"),
+                                                    empty_reason="no_eligible_episodes")
+    return result
+
+
+def _run_compatibility_route(request):
+    output, protocol, selected, route, model = request
+    run = run_s3(output, protocol, selected=selected, route=route, model=model, methods=METHODS)
+    return run["cases"]
+
+
+def compatibility(output, protocol, *, selected, workers=1):
+    output = output_directory(output)
+    if protocol["status"] != "frozen" or protocol["evaluation"]["p2_scope"] != "normalized_diagnostic":
+        raise ValueError("Compatibility evaluation requires the frozen nonmetric P2 policy")
+    if workers < 1:
+        raise ValueError("Compatibility evaluation requires at least one worker")
+    routes = [tuple(pair.split("/")) for pair in protocol["evaluation"]["compatibility"]]
+    if set(routes) != {("P1", "K2"), ("P2", "K1"), ("P2", "K2")}:
+        raise ValueError("Unsupported compatibility route matrix")
+    requests = [(output / f"{route}-{model}", protocol, selected, route, model) for route, model in routes]
+    if workers == 1:
+        reports = map(_run_compatibility_route, requests)
+    else:
+        with ProcessPoolExecutor(max_workers=min(workers, len(routes))) as pool:
+            reports = list(pool.map(_run_compatibility_route, requests))
+    rows = [_compatibility_row(case, protocol) for report in reports for case in report]
+    result = {"schema_version": 1, "protocol_sha256": semantic_hash(protocol),
+              "scope": "Compatibility across mapped semantic names on selected P4 development recordings",
+              "routes": {f"{route}/{model}": [row for row in rows if (row["route"], row["model"]) == (route, model)]
+                         for route, model in routes},
+              "unit_limitation": "P2 model outputs retain fixed calibration-thigh units. S2 primary physical P2 remains unavailable."}
+    write_json(output / "compatibility.json", result)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["compare"])
+    parser.add_argument("command", choices=["compare", "compatibility"])
     parser.add_argument("--protocol", type=Path, default=CONFIG_ROOT / "evaluation.json")
-    parser.add_argument("--output", type=Path, default=RUN_ROOT / "evaluation")
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--case", dest="cases", action="append")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--reuse-run", action="store_true", help="Evaluate a complete saved run in the output directory")
     args = parser.parse_args()
     protocol = load_s3_protocol(args.protocol, evaluation=True)
-    previous = read_json(args.output / "summary.json") if args.reuse_run else None
-    result = evaluate(args.output, protocol, selected=args.cases, run=previous, workers=args.workers)
-    print(result["aggregate"])
+    if args.command == "compatibility":
+        if not args.cases or args.reuse_run:
+            parser.error("compatibility requires explicit --case and uses its own checkpoints")
+        output = args.output or RUN_ROOT / "compatibility"
+        result = compatibility(output, protocol, selected=args.cases, workers=args.workers)
+        print({route: [(row["case_id"], row["method"], row["status"], row["reasons"]) for row in rows]
+               for route, rows in result["routes"].items()})
+    else:
+        output = args.output or RUN_ROOT / "evaluation"
+        if args.reuse_run and args.cases:
+            parser.error("--reuse-run preserves the saved run's case selection")
+        previous = read_json(output / "summary.json") if args.reuse_run else None
+        result = evaluate(output, protocol, selected=args.cases, run=previous, workers=args.workers)
+        print(result["aggregate"])
 
 
 if __name__ == "__main__":
