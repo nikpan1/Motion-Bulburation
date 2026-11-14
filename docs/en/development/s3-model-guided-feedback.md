@@ -119,11 +119,11 @@ Every task below starts as **Planned**, with **Evidence: Pending**. Dependencies
 
 ### S3.6. Run alignment before comparative processing
 
-- **Status** Planned. **Depends on** S3.5.
+- **Status** Implemented. **Depends on** S3.5.
 - **Task** Introduce the S3 execution entry point through the alignment boundary and persist success/failure before downstream interpretation.
 - **Output** Initial `s3_pipeline.py` stage runner with a restartable alignment checkpoint.
 - **Check** Failed alignment prevents correction generation while retaining inspectable upstream evidence; there is no implicit linear fallback or mutation of original timestamps.
-- **Evidence** Pending.
+- **Evidence** `python -m motion_bulbulation.s3_pipeline` saved and reopened the alignment checkpoint. The three requested cases returned ok, unavailable and failed, respectively, with no fallback. See [summary](../../../data/poc/runs/s3/alignment-smoke/summary.json).
 
 ### S3.7. Define the biomechanical parameter registry
 

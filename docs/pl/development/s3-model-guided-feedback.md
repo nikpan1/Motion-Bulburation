@@ -119,11 +119,11 @@ Wszystkie zadania poniżej zaczynają ze statusem **Planned** i **Dowodem wykona
 
 ### S3.6. Uruchom dopasowanie przed przetwarzaniem porównawczym
 
-- **Status** Planned. **Zależności** S3.5.
+- **Status** Implemented. **Zależności** S3.5.
 - **Zadanie** Wprowadź punkt uruchomienia S3 do granicy dopasowania i zapisuj jego powodzenie lub błąd przed dalszą interpretacją.
 - **Wynik** Początkowy runner etapów `s3_pipeline.py` z możliwością wznowienia od zapisanego dopasowania.
 - **Sprawdzenie** Nieudane dopasowanie blokuje wyznaczanie korekt, zachowując wcześniejsze dowody do inspekcji; nie ma ukrytego przejścia na metodę liniową ani zmiany oryginalnego czasu.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Polecenie `python -m motion_bulbulation.s3_pipeline` zapisało i ponownie odczytało dopasowanie. Trzy przypadki zwróciły kolejno ok, unavailable i failed, bez zastępowania metody. Zobacz [podsumowanie](../../../data/poc/runs/s3/alignment-smoke/summary.json).
 
 ### S3.7. Zdefiniuj rejestr parametrów biomechanicznych
 
