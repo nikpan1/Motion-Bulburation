@@ -1,7 +1,9 @@
 """Checks for replay of S3 artifacts alongside the historical S2 schema."""
 
 import json
+from pathlib import Path
 
+import numpy as np
 import pytest
 
 from motion_bulbulation.experiment_manifest import semantic_hash
@@ -74,3 +76,39 @@ def test_s3_tampering_cannot_replace_catalog(viewer_runs):
     with pytest.raises(ValueError, match='Changed experiment artifact'):
         export_viewer(dataset, manifest, modern, output)
     assert (output / 'catalog.json').read_bytes() == before
+
+
+@pytest.mark.parametrize('model', ('K1', 'K2'))
+def test_scene_replays_real_knee_translation_and_bilateral_control_points(model):
+    from motion_bulbulation.interpretation import forward_native, load_interpretation_model
+    from motion_bulbulation.s3_scene import export_scene, geometry_manifest
+
+    directory = Path('data/poc/person-models') / f'p4-{model.lower()}-native'
+    if not (directory / 'person.json').is_file():
+        pytest.skip('local OpenSim person model is unavailable')
+    person, adapter = load_interpretation_model(directory, 'P1')
+    original = adapter.evaluate()
+    changed = forward_native(adapter, adapter.evaluate({'knee_angle_r': 1.0})['realized_coordinates'])
+    interpretation = {'identities': {'input': {'route': 'P1', 'model': model, 'person_id': 4,
+                      'model_sha256': person['semantic_sha256']}},
+                      'sources': {'scaled_model': person['model_sha256']},
+                      'timing': {'input': {'frame_indices': [10, 11], 'timestamps_s': [0.5, 0.6]}},
+                      'units': {'landmarks': 'm'}, 'payload': {'parameters': {},
+                      'positions': [original['positions'], None],
+                      'native_coordinates': [original['realized_coordinates'], None]}}
+    proposals = {'payload': {'episodes': [{'status': 'selected', 'episode_id': 'example',
+                 'selected_alternative_id': 'a', 'alternatives': [{'alternative_id': 'a', 'frames': [
+                     {'frame_index': 10, 'timestamp_s': 0.5,
+                      'landmarks_after': changed['positions'], 'native_after': changed['realized_coordinates']},
+                     {'frame_index': 11, 'context': True}]}]}]}}
+    scene = export_scene(interpretation, directory, geometry_manifest(), proposals=proposals)
+    before, after = scene['frames']['10'], scene['corrections']['example']['a']['10']
+    assert scene['valid'] == [True, False]
+    assert set(scene['corrections']['example']['a']) == {'10'}
+    assert {'pelvis','trunk','left_foot','right_foot','left_shank','right_shank'} <= set(scene['segments'])
+    np.testing.assert_allclose(before['landmarks'], original['positions'], atol=1e-5)
+    np.testing.assert_allclose(after['landmarks'], changed['positions'], atol=1e-5)
+    np.testing.assert_allclose(before['bodies']['tibia_l'], after['bodies']['tibia_l'], atol=2e-5)
+    assert not np.allclose(before['bodies']['tibia_r'], after['bodies']['tibia_r'])
+    knee = after['joint_frames']['walker_knee_r']
+    assert not np.allclose(np.asarray(knee['parent'])[:,3], np.asarray(knee['child'])[:,3])

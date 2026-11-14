@@ -284,6 +284,7 @@ def export_viewer(dataset_root, manifest_path, run_directory, output, *, case_id
 
 def s3_variant(outcome, protocol_hash, evidence, cases):
     from .s3_records import validate_hash, validate_record
+    from .s3_scene import export_scene, geometry_manifest
 
     checksums = outcome['checksums']
     for source, checksum in checksums.items():
@@ -305,7 +306,7 @@ def s3_variant(outcome, protocol_hash, evidence, cases):
             raise ValueError(f'Unsupported S3 replay record: {key}')
         record, links[key] = source_json(path)
         records[key] = validate_record(record, kind=S3_RECORDS[key], protocol_sha256=protocol_hash)
-    pose = {}
+    pose, scenes = {}, {}
     for role, case in cases.items():
         item = outcome['inputs'].get(role, {})
         pose[role] = {'status': 'unavailable'}
@@ -335,15 +336,26 @@ def s3_variant(outcome, protocol_hash, evidence, cases):
                 raise ValueError('S3 replay observation hash differs')
             if source['model'] and source['model'] != outcome['model']:
                 raise ValueError('S3 replay record identifies a different model')
+        interpretation = records.get(f'interpretation-{role}')
+        if interpretation and interpretation['status'] == 'ok':
+            location = Path(item['person_model'])
+            person_directory = location.parent if location.name == 'person.json' else location
+            person_path, model_path = (person_directory / name for name in ('person.json', 'scaled.osim'))
+            if any(str(path) not in checksums for path in (person_path, model_path)):
+                raise ValueError('S3 scene model lacks declared checksums')
+            _, links[f'person-{role}'] = source_json(person_path)
+            scenes[role] = export_scene(interpretation, person_directory, geometry_manifest(),
+                                        proposals=records.get('proposals') if role == 'query' else None)
     if outcome['status'] not in ('ok', 'failed', 'unavailable', 'withheld'):
         raise ValueError('Unsupported S3 replay outcome')
     return {'status': outcome['status'], 'reasons': outcome['reasons'], 'route': outcome['route'],
             'model': outcome['model'], 'method': outcome['method'],
-            'pose': pose, 'records': records, 'evidence': links}
+            'pose': pose, 'records': records, 'evidence': links, 'scenes': scenes}
 
 
 def export_s3_viewer(dataset_root, manifest_path, run_directory, output, *, case_ids=None):
     from .s3_records import validate_hash
+    from .s3_scene import SCENE_REVISION, geometry_manifest
 
     dataset_root, manifest_path, run_directory, output = viewer_paths(
         dataset_root, manifest_path, run_directory, output)
@@ -364,6 +376,7 @@ def export_s3_viewer(dataset_root, manifest_path, run_directory, output, *, case
         raise ValueError('No S3 outcomes for one or more requested cases')
     run_id = semantic_hash({'schema': S3_SCHEMA, 'source': str(run_directory),
                             'manifest': manifest['semantic_sha256'], 'summary': summary,
+                            'scene_revision': SCENE_REVISION, 'geometry': geometry_manifest()['asset_sha256'],
                             'cases': sorted(names)})[:20]
     evidence = Evidence(roots, output)
     protocol, protocol_link = evidence.read(run_directory / 'protocol.json')
