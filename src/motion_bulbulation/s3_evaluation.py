@@ -213,6 +213,37 @@ def _load_stage(case, name, protocol):
     return load_record(path, protocol_sha256=semantic_hash(protocol))
 
 
+def _interpretation_evidence(explanation, records):
+    for stage, record in records.items():
+        if explanation["sources"][stage] != semantic_hash(record):
+            raise ValueError(f"Explanation source hash differs: {stage}")
+    explained = explanation["payload"]["episodes"]
+    proposals = records["proposals"]["payload"]["episodes"]
+    if len(explained) != len(proposals):
+        raise ValueError("Explanation and proposal counts differ")
+    claim_count = pointer_count = selected_count = suppressed_count = 0
+    for item, proposal in zip(explained, proposals):
+        if item["episode_id"] != proposal["episode_id"]:
+            raise ValueError("Explanation episode and proposal IDs differ")
+        if item["status"] == "selected":
+            if proposal["status"] != "selected":
+                raise ValueError("Explanation describes an unselected proposal as selected")
+            selected_count += 1
+        elif proposal["status"] == "selected":
+            suppressed_count += 1
+        for claim in item["claims"]:
+            claim_count += 1
+            for pointer in claim["evidence"]:
+                node = records[pointer["source"]]
+                for part in pointer["pointer"].split("/")[1:]:
+                    node = node[int(part)] if isinstance(node, list) else node[part]
+                if node is None:
+                    raise ValueError("Explanation pointer resolves to unavailable evidence")
+                pointer_count += 1
+    return {"claims": claim_count, "resolved_pointers": pointer_count, "selected_explanations": selected_count,
+            "suppressed_selected_proposals": suppressed_count}
+
+
 def _evaluate_case(case, output, protocol):
     result = {key: case[key] for key in ("case_id", "reference_case_id", "performance_id",
                                          "route", "model", "method", "status", "reasons")}
@@ -239,6 +270,10 @@ def _evaluate_case(case, output, protocol):
             or proposals["sources"]["criteria"] != semantic_hash(criteria)
             or proposals["sources"]["interpretation"] != semantic_hash(query)):
         raise ValueError("Factorial comparison requires the same saved path and interpretation for both generators")
+    explanation = _load_stage(case, "explanation", protocol)
+    result["explanation_evidence"] = _interpretation_evidence(
+        explanation, {"proposals": proposals, "criteria": criteria, "interpretation": query},
+    )
     result["shared_inputs"].update(query_interpretation=semantic_hash(query), reference_interpretation=semantic_hash(reference),
                                    paired=semantic_hash(paired))
     for name, record in (("query", query), ("reference", reference)):
@@ -338,7 +373,7 @@ def evaluate(output, protocol, *, selected=None, run=None, workers=1):
     for case in run["cases"]:
         try:
             cases.append(_evaluate_case(case, output, protocol))
-        except (KeyError, OSError, RuntimeError, ValueError) as exc:
+        except (IndexError, KeyError, OSError, RuntimeError, ValueError) as exc:
             cases.append({**{key: case[key] for key in ("case_id", "reference_case_id", "performance_id",
                                                        "route", "model", "method")},
                           "status": "failed", "reasons": [str(exc)], "generators": {
@@ -348,6 +383,16 @@ def evaluate(output, protocol, *, selected=None, run=None, workers=1):
               "legacy_inversion": LEGACY_INVERSION,
               "aggregate": _aggregate(cases, METHODS),
               "inference_limit": "Objective and coverage describe modeled reference proximity. Expert feedback quality was not assessed."}
+    benchmark_path = RUN_ROOT / "alignment-benchmark.json"
+    if benchmark_path.is_file():
+        benchmark = read_json(benchmark_path)
+        radius = protocol["alignment"]["selected_radius"]
+        if benchmark["selected_radius"] == radius and benchmark["baseline_protocol_sha256"] == protocol["baseline_protocol_sha256"]:
+            result["known_warp_benchmark"] = {
+                "path": str(benchmark_path), "sha256": digest(benchmark_path), "selected_radius": radius,
+                "synthetic": {name: {method: detail.get(method if method == "linear" else str(radius), {})
+                                     for method in METHODS} for name, detail in benchmark["synthetic"].items()},
+            }
     write_json(output / "comparison.json", result)
     return result
 
