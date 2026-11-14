@@ -31,3 +31,5 @@ Jeśli porównanie nie daje podstaw do korekty, system informuje o tym użytkown
 Trener mógłby przesyłać nagrania wzorcowe i przydzielać ćwiczenia poszczególnym osobom. Ćwiczący mogliby nagrywać własne wykonanie i otrzymywać wskazówki między sesjami z trenerem. Jeśli na kolejnych nagraniach powtarzałby się wyraźny problem z wykonaniem, platforma mogłaby powiadomić trenera, aby mógł go sprawdzić.
 
 Zobacz [problem badawczy](problem.md), w którym opisano proponowane badanie, oraz [proces tworzenia projektu](development/README.md).
+
+[Możliwe rozszerzenia poza MVP](future-extensions.md) opisują dwa późniejsze kierunki: wskazówki trenera dołączone do nagrania wzorcowego i generowane animacje korekt w postaci stickmana.

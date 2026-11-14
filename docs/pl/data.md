@@ -27,7 +27,7 @@ Zaczniemy od obejrzenia powtórzeń, powiązania klatek z trajektoriami stawów 
 
 Do nagrań i granic powtórzeń używamy plików `30fps.npy`. Próbka zawiera trajektorie w wersjach 30 FPS i 120 FPS. Sprawdzone tablice 30 FPS mają wymiary `(klatki, 26, 2)` dla 2D oraz `(klatki, 26, 4)` dla 3D. Przed napisaniem importera należy ustalić znaczenie czwartej wartości zapisanej w danych 3D.
 
-Próbka jest punktem startowym do opracowania rozwiązania. Podział na dane treningowe i dane do oceny ustalimy po wyborze modeli. Wszystkie nagrania i widoki jednej osoby powinny trafić do tej samej części podziału. Referencyjne pozycje stawów mogą służyć do oceny rekonstrukcji. Uczenie lub ocena konkretnych wskazówek wymaga adnotacji proponowanej zmiany i jej uzasadnienia.
+Próbka jest punktem startowym do opracowania rozwiązania. [S2](development/s2-poc.md) przeznacza osobę 4 do opracowania metody, a osobę 5 do odłożonej oceny, ze wszystkimi widokami jednej osoby w tej samej części. S2 korzysta z gotowych modeli bez ich trenowania na tej próbce. Wybór wzorców i wykluczenia opisują [zasady samodzielnego wykonania](development/autonomous-execution.md). Referencyjne pozycje stawów mogą służyć do oceny rekonstrukcji. Uczenie lub ocena konkretnych wskazówek wymaga adnotacji proponowanej zmiany i jej uzasadnienia.
 
 ## Pobranie całości
 

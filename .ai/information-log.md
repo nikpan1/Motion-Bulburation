@@ -32,3 +32,23 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 12:35] REHAB24-6 starting data
 
 - The local sample contains two participants, four videos, and 40 repetitions with 27 correct and 13 incorrect labels, occupying approximately 133 MB.
+
+## [2026-11-14 13:10] Biomechanical model clarification
+
+- The proposed S2 biomechanical layer is an unspecified custom kinematic model fitted with SciPy, while the OpenSim Rajagopal model is a concrete alternative requiring adaptation and evaluation.
+
+## [2026-11-14 13:22] Existing-model comparison strategy
+
+- The author chose existing pose and biomechanical models as the initial experimental basis, with custom kinematics deferred until comparisons reveal a concrete need.
+- The authorized LaTeX review confirmed that the original concept already used OpenSim IK and reused its person-specific model for correction validation.
+- The planned comparison separates pose routes, biomechanical models and complete pipelines while retaining common feature definitions and independent evaluation targets.
+
+## [2026-11-14 13:35] Extensions deferred beyond the MVP
+
+- The author proposed adding descriptive coach instructions to reference videos and exploring diffusion-based stick-figure visualizations of corrections, with detailed investigation deferred.
+
+## [2026-11-14 13:45] Unattended execution readiness
+
+- The S2 audit found no planned requirement for author recordings or expert participation, but asset access, data interpretation, model integration and mandatory workflow approvals can still block completion.
+- Local inspection found no active AI-DLC workflow, a default Python 3.14.8 interpreter, an RTX 4070 Ti SUPER with approximately 16 GiB VRAM and approximately 41 GiB free disk.
+- Autonomous Construction does not itself remove all AI-DLC human checkpoints, so uninterrupted execution remains unverified until an actual startup readiness check.

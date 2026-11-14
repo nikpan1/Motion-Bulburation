@@ -50,6 +50,8 @@ The biomechanical branch is enabled for the variants that use it. The same logic
 
 ## Role of the biomechanical model
 
+S2 starts with existing OpenSim models: `Rajagopal2016.osim` and `RajagopalLaiUhlrich2023.osim`, with Gait2392 as a later comparator. OpenSim IK fits the selected model to observations. The same person-specific model and constraints are reused to validate correction candidates. A custom model remains a later experiment motivated by observed limitations. No integration has been verified locally yet. The [technical variants specification](technical-variants.md) defines model files, adapters, R1 reuse and comparison rules.
+
 The model has two proposed uses. During reconstruction it expresses the observed movement through segment relationships and joint coordinates. Each fit should retain its residual error and the portions of the recording that supplied its observations.
 
 During correction validation the model checks a proposed configuration or trajectory against its defined joint limits and structural relationships. A candidate may be revised or rejected if it violates those constraints. Any revision requires another check. The resulting statement concerns compliance with the chosen model. Claims about loads or clinical benefit would require additional models and evidence.
@@ -87,6 +89,14 @@ Compare B0 with B1 to study reconstruction and B1 with B2 to study model-based v
 Evaluate correction appropriateness, clarity, explanation faithfulness, and the share of recordings that receive feedback. Expert assessment remains dependent on reviewer availability. Agreement with model constraints can be measured directly, while the appropriateness of a correction requires an independent basis. Keep recordings of one person together when separating development and evaluation data.
 
 ## Decisions for the next iteration
+
+### Concrete candidates for S2
+
+The [technical variants specification](technical-variants.md) is the source of concrete model choices and interfaces. It defines MediaPipe Full and YOLO26s Pose plus MotionBERT as initial pose routes, existing OpenSim models for reconstruction, linear alignment and constrained DTW, and deterministic feedback with HTML reporting.
+
+First build one working pipeline, then compare pose routes and body models independently, and finally run the combined experiment matrix. The [S2 plan](development/s2-poc.md) covers the initial pipeline and incremental comparisons. Acquire and verify each dependency before marking it usable; a model documented here is not yet an implemented component.
+
+### Remaining choices
 
 - Choose exercises, views, and reference-selection rules supported by available recordings.
 - Define exercise criteria and an independent basis for judging corrections.

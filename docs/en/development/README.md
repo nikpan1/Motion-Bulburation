@@ -4,13 +4,13 @@
 
 Update both language versions when the plan changes. Keep stage and step IDs identical.
 
-This stage defines the research problem, drafts a preliminary abstract, outlines the proposed solution, and reviews related work. Use the [functional concept](../concept.md) as a starting point. Keep the work and deliverables for this stage in `docs/`.
+The plan progresses from research framing in S1 to a minimal implementation in S2. Use the [functional concept](../concept.md) as a starting point. Research documents and specifications belong in `docs/`; implementation and generated outputs follow the locations specified in each stage.
 
 ## AI-DLC instructions for the AI agent
 
 1. When the user asks you to carry out a step in this plan, invoke the `$aidlc` skill yourself. Use the step ID, expected output, completion criterion, and relevant documents as context.
-2. Follow the workflow for the requested scope. Surface decisions that need the user's input.
-3. Work in `docs/en/` and update the matching files in `docs/pl/`, incorporating any changes the author makes in Polish. Check the deliverable against the step's completion criterion and record its location and the result using the [stage template](stage-template.md).
+2. Follow the workflow for the requested scope. For S2, use the [autonomy audit and execution rules](autonomous-execution.md) to resolve delegated technical choices without repeated questions and record decisions outside that scope. Verify actual workflow settings before promising unattended execution; preserve mandatory human approvals.
+3. Use specifications in `docs/en/` and update matching documentation in `docs/pl/`, incorporating changes the author makes in Polish. Check the deliverable against the step's completion criterion and record its location and verification result in the step's Evidence field or the [stage template](stage-template.md).
 
 ## S1. Define the problem and explore the solution
 
@@ -24,3 +24,9 @@ This stage defines the research problem, drafts a preliminary abstract, outlines
 The preliminary abstract can be revisited as the study develops.
 
 S1.3 and S1.4 were completed as preliminary analyses on 14 November 2026. Their documents contain the proposed data flow, component responsibilities, source summaries, and implications for the architecture. Source verification coverage is recorded in the review. These outputs provide material for the next discussion of the solution.
+
+## S2. Minimal proof of concept
+
+Status is `Planned`. The [S2 implementation specification](s2-poc.md) defines 26 tasks with dependencies, outputs, completion checks, and evidence fields. S2.1 through S2.20 build one complete pipeline; S2.21 through S2.26 add alternative components and controlled comparisons.
+
+The goal is a local video-to-feedback experiment on the downloaded squat sample. It compares geometric analysis, reconstruction with existing OpenSim models, correction validation and two temporal alignment methods. The [technical variants specification](../technical-variants.md) names pose estimators, model files, adapters and component/end-to-end experiments. Its final report will support a decision about continuing or revising the approach; custom body modeling remains a later option.

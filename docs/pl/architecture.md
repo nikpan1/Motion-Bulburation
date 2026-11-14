@@ -50,6 +50,8 @@ Gałąź biomechaniczna jest aktywna w wariantach, które z niej korzystają. Po
 
 ## Rola modelu biomechanicznego
 
+S2 zaczyna od gotowych modeli OpenSim: `Rajagopal2016.osim` i `RajagopalLaiUhlrich2023.osim`, z Gait2392 jako późniejszym wariantem porównawczym. OpenSim IK dopasowuje wybrany model do obserwacji. Ten sam model osoby i ograniczenia służą ponownie do walidacji kandydatów korekt. Własny model pozostaje późniejszym eksperymentem uzasadnionym zaobserwowanymi ograniczeniami. Żadnej integracji nie sprawdzono jeszcze lokalnie. [Specyfikacja wariantów technicznych](technical-variants.md) określa pliki modeli, adaptery, ponowne użycie R1 i zasady porównań.
+
 Model ma dwa proponowane zastosowania. Podczas rekonstrukcji opisuje zaobserwowany ruch przez zależności między segmentami i współrzędne stawów. Dla każdego dopasowania należy zachować jego błąd oraz wskazanie fragmentów nagrania, które dostarczyły obserwacji.
 
 Podczas walidacji korekt model sprawdza proponowaną konfigurację lub trajektorię względem zdefiniowanych zakresów ruchu stawów i zależności strukturalnych. Propozycja może zostać zmieniona lub odrzucona, jeśli narusza te ograniczenia. Każda zmiana wymaga ponownego sprawdzenia. Uzyskana ocena dotyczy zgodności z przyjętym modelem. Twierdzenia o obciążeniach lub korzyści klinicznej wymagałyby dodatkowych modeli i dowodów.
@@ -87,6 +89,14 @@ Porównanie B0 z B1 służy ocenie rekonstrukcji, a B1 z B2 ocenie walidacji bio
 Ocena obejmie trafność korekt, jasność komunikatów, wierność uzasadnień i udział nagrań, dla których system zwraca wskazówki. Ocena ekspercka zależy od dostępności ekspertów. Zgodność z ograniczeniami modelu można zmierzyć bezpośrednio, a ocena zasadności korekty wymaga niezależnej podstawy. Przy podziale danych na część do opracowania metody i część do oceny nagrania tej samej osoby powinny pozostać razem.
 
 ## Decyzje do kolejnej iteracji
+
+### Konkretni kandydaci do S2
+
+[Specyfikacja wariantów technicznych](technical-variants.md) jest źródłem konkretnych wyborów modeli i interfejsów. Wskazuje MediaPipe Full oraz YOLO26s Pose z MotionBERT jako początkowe ścieżki estymacji pozy, gotowe modele OpenSim do rekonstrukcji, dopasowanie liniowe i DTW z ograniczeniami oraz deterministyczne wskazówki z raportami HTML.
+
+Najpierw tworzymy jeden działający pipeline, następnie osobno porównujemy ścieżki pozy i modele ciała, a na końcu wykonujemy połączoną macierz eksperymentów. [Plan S2](development/s2-poc.md) obejmuje pierwszy pipeline oraz stopniowe porównania. Każdą zależność pobieramy i sprawdzamy przed oznaczeniem jako działająca; opisany tutaj model nie jest jeszcze zaimplementowanym komponentem.
+
+### Pozostałe wybory
 
 - Wybrać ćwiczenia, widoki i zasady wyboru wzorca dostępne w materiale badawczym.
 - Określić kryteria ćwiczeń i niezależną podstawę oceny korekt.

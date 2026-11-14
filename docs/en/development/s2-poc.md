@@ -1,0 +1,246 @@
+# S2. Minimal proof of concept
+
+[Polski](../../pl/development/s2-poc.md)
+
+## Objective and scope
+
+Build a local, reproducible experiment that turns a pair of squat recordings into a few traceable suggestions. Compare direct geometric analysis, biomechanical reconstruction, and validation of candidate corrections. Use the [downloaded sample](../data.md) and the [architecture outline](../architecture.md).
+
+The proposed first implementation uses Python, a command-line entry point, a pretrained pose estimator, and a static HTML report. Each run processes an explicitly selected person and repetition. Both camera views are separate inputs. Model training and a web platform are possible later extensions.
+
+The [technical variants specification](../technical-variants.md) defines P1/P2 pose routes and K1/K2 existing OpenSim models. Steps S2.1 through S2.20 describe the first working pipeline; S2.21 through S2.26 describe alternatives and comparisons. Availability checks for alternatives may run early when their dependencies are ready. Start with available body models and OpenSim IK. A custom model is a later option requiring evidence from these comparisons.
+
+S2 is exploratory. Its outcome is evidence about integration feasibility, reconstruction behavior, and generated suggestions on the local sample. An independent assessment of correction appropriateness and a larger evaluation set would support later conclusions about feedback quality.
+
+## Instructions for the implementing AI
+
+Use the AI-DLC instructions in the [development plan](README.md) when assigned a step. Implement the named step and its prerequisites, preserving existing work. Read the English specification and synchronize affected Polish documents. Source code belongs in `src/motion_bulbulation/`, focused regression checks in `tests/`, and generated data in `data/poc/`. These paths are proposed conventions to establish in S2.1.
+
+Every step starts as `Planned`. A completed step must record its implemented path, verification command and result in its Evidence field. Mark it `Done` in both versions after its completion criterion passes. If a dependency fails, record the concrete cause and the affected comparison. Existing diagnostic components may still be developed using the reference trajectories.
+
+Use the [autonomy audit and execution rules](autonomous-execution.md) for delegated choices, experimental defaults, resource limits and failure handling. Work through ready dependencies rather than treating step numbers as a mandatory order. Test model availability early. Routine technical decisions belong to AI; mandatory lifecycle or tool approvals still follow their actual rules. Use `In progress` and `Blocked` where appropriate, without marking partial outputs `Done`.
+
+## Experimental rules
+
+- Reserve participant 4 for development and participant 5 for a small held-out check. Select reference repetitions from the development portion using documented correctness labels. Freeze selection and configuration before the held-out run. Report cases excluded due to visibility or data quality.
+- Use original 30 FPS frame indices and preserve timestamps. Resolve coordinate systems, units, joint mappings, and the fourth value in the reference 3D arrays before using them.
+- Store visual estimates and reference motion-capture trajectories as distinct sources. Reference trajectories supply evaluation targets and a separate diagnostic run. Each result identifies its source.
+- Compare B0 geometric features, B1 the same features after constrained reconstruction, and B2 B1 plus validation of proposed corrections. Keep the visual estimator, reference selection, thresholds, alignment, and text templates fixed for this comparison.
+- Compare linear alignment and constrained DTW separately on B0. Select the primary alignment on development data before comparing B0/B1/B2.
+- Reuse the same person-specific model and constraints for reconstruction and candidate validation. Keep shared geometric features distinct from native OpenSim coordinates, and keep motion-capture calibration out of video-only experiments.
+- Run initial implementation checks on development cases. Use the held-out participant only in S2.26 after the complete comparison protocol is frozen.
+- Initial suggestions express deviations from the selected reference using explicit experimental tolerances. Dataset correctness labels describe whole repetitions. Their use for an aggregate check and any evaluation of individual suggestions must be reported separately.
+
+## Implementation steps
+
+### S2.1. Create the executable project skeleton
+
+- **Status** Planned. **Depends on** S1.3, S1.4.
+- **Task** Establish a Python environment, dependency declaration, package, and one CLI entry point with configuration and output-directory arguments.
+- **Output** Package under `src/motion_bulbulation/` and documented installation and execution commands in both language trees.
+- **Check** A fresh environment can install the package and run its help command. An invalid configuration path produces an actionable error.
+- **Evidence** Pending.
+
+### S2.2. Verify one pretrained estimator can run locally
+
+- **Status** Planned. **Depends on** S2.1.
+- **Task** Start with P1 MediaPipe Full from the technical variants specification, checking current installation requirements, weight availability, usage terms and local hardware requirements. Run its official minimal inference example and document any necessary change of the initial candidate.
+- **Output** A feasibility note recording the exact model, weights, software revision, output joints, coordinate convention, and whether usable 3D output is available.
+- **Check** Save one real inference output and measured runtime. Record any missing 3D capability or mapping that must be resolved before S2.8.
+- **Evidence** Pending.
+
+### S2.3. Audit the downloaded sample
+
+- **Status** Planned. **Depends on** S2.1.
+- **Task** Implement a read-only inventory of the videos, annotations, and 30 FPS joint arrays. Check checksums and verify frame-index, unit, axis, and fourth-component semantics against source documentation.
+- **Output** `data/poc/audit.json` and a bilingual data-format note.
+- **Check** Account for the four videos and 40 annotations. Flag missing files, out-of-range annotations, invalid trajectory values, and unresolved semantics explicitly.
+- **Evidence** Pending.
+
+### S2.4. Freeze the experiment manifest
+
+- **Status** Planned. **Depends on** S2.3.
+- **Task** Implement manifest creation for development and held-out repetitions, references, camera views, person selection, and exclusions.
+- **Output** A machine-readable manifest with stable case IDs and reasons for reference selection.
+- **Check** Participant IDs do not cross partitions. Both views of one performance stay together. Every reference and repetition resolves to an audited source.
+- **Evidence** Pending.
+
+### S2.5. Read a repetition from video
+
+- **Status** Planned. **Depends on** S2.4.
+- **Task** Implement frame decoding for one manifest case while retaining original frame indices and timestamps.
+- **Output** A repetition reader with an inspection command that exports its first and last frame.
+- **Check** The frame count and boundaries match the verified indexing convention. Reading the same case twice returns identical indices.
+- **Evidence** Pending.
+
+### S2.6. Define and validate the movement record
+
+- **Status** Planned. **Depends on** S2.1.
+- **Task** Implement one record format for trajectories, joint names, timestamps, coordinate system, units, missing-value mask, source, and optional confidence.
+- **Output** A serializer and validator used by all trajectory adapters.
+- **Check** A round trip preserves values and metadata. Invalid dimensions, nonmonotonic timestamps, and unidentified units or frames are rejected. Missing observations remain explicit.
+- **Evidence** Pending.
+
+### S2.7. Import reference trajectories
+
+- **Status** Planned. **Depends on** S2.4, S2.6.
+- **Task** Adapt the reference 3D arrays to the movement record and select the annotated repetition. Import reference 2D arrays for E1 only where camera identity and projection conventions have been verified; otherwise record why that metric is unavailable.
+- **Output** A reference adapter retaining source fields and documented conversions.
+- **Check** Verify selected joint values and endpoints against the original arrays. Preserve reference-source identity in the output.
+- **Evidence** Pending.
+
+### S2.8. Adapt video inference to the movement record
+
+- **Status** Planned. **Depends on** S2.2, S2.5, S2.6.
+- **Task** Connect the verified estimator to the repetition reader. Use the person or region specified in the manifest and map its joints into the agreed record.
+- **Output** A visual-estimation adapter with a cache keyed by input, model, and configuration.
+- **Check** Process one development repetition. Verify person selection on an overlay and frame correspondence. Changes to the input or model invalidate the cache. Identify the usable 3D coordinates and any unresolved mapping.
+- **Evidence** Pending.
+
+### S2.9. Compute geometric movement features
+
+- **Status** Planned. **Depends on** S2.6.
+- **Task** Implement a small shared set of feature functions, initially left and right knee flexion and trunk inclination where its reference axis is available. Develop against synthetic movement records; real adapter comparisons follow when their inputs are ready.
+- **Output** Feature trajectories with definitions, units, and validity masks for B0.
+- **Check** Known synthetic configurations produce the expected angles. Translation and uniform scaling preserve angular values. Degenerate segments yield invalid features with a reason.
+- **Evidence** Pending.
+
+### S2.10. Implement linear time alignment
+
+- **Status** Planned. **Depends on** S2.9.
+- **Task** Resample each repetition onto normalized progress while preserving the mapping to original frames.
+- **Output** A simple alignment baseline and paired feature differences.
+- **Check** A sequence aligned with itself has negligible difference. A uniformly time-stretched copy aligns while retaining its original duration.
+- **Evidence** Pending.
+
+### S2.11. Implement constrained DTW
+
+- **Status** Planned. **Depends on** S2.10.
+- **Task** Add a monotonic, bounded alignment option using the same valid features and an explicit missing-data rule.
+- **Output** A DTW path, matched frame pairs, and alignment diagnostics.
+- **Check** Validate identical and time-warped synthetic sequences. An impossible path or insufficient valid observations produces an explicit failure.
+- **Evidence** Pending.
+
+### S2.12. Import the first existing biomechanical model
+
+- **Status** Planned. **Depends on** S2.1, S2.6.
+- **Task** Load K1 `Rajagopal2016.osim` in OpenSim. Record the asset hash, bodies, coordinate definitions, ranges, locks and coupling constraints. Define model locations corresponding to the shared visual observations and expose forward evaluation through an adapter.
+- **Output** A versioned model configuration, observation mapping and command mapping model coordinates to landmark positions.
+- **Check** The model loads and evaluates known neutral and flexed configurations. Verify units, observation locations and actual constraint behavior with synthetic inputs; record unsupported coordinates.
+- **Evidence** Pending.
+
+### S2.13. Fit the kinematic model to trajectories
+
+- **Status** Planned. **Depends on** S2.8, S2.9, S2.12.
+- **Task** Scale K1 once per person under an input-only calibration rule and run OpenSim IK on the same shared observations as B0. Preserve the scaled model as R1. Record mapping, weights, locks, residuals and failures; do not assume built-in temporal regularization. Compute B1's shared features from fitted landmarks and retain native model coordinates separately.
+- **Output** Fitted trajectories and the shared features for B1.
+- **Check** Recover observable coordinates of a known model pose from synthetic observations within a declared tolerance. Document any ambiguous coordinates and test the declared constraints. Report failed fits and verify fixed segment lengths across a real development repetition.
+- **Evidence** Pending.
+
+### S2.14. Configure the controlled comparisons
+
+- **Status** Planned. **Depends on** S2.11, S2.13.
+- **Task** Add configuration switches for B0/B1 and linear/DTW alignment. Select the primary alignment on development data and freeze the configuration for the biomechanical comparison.
+- **Output** A comparison configuration and a stored pair of aligned B0/B1 feature records.
+- **Check** Verify that only the declared variant settings change. Store both alignment paths and identify correspondence changes caused by reconstruction.
+- **Evidence** Pending.
+
+### S2.15. Generate one type of correction candidate
+
+- **Status** Planned. **Depends on** S2.10.
+- **Task** Implement a rule for a knee-flexion deviation around the deepest squat phase. Use a configurable tolerance and specify the affected side, phase, observed value, reference value, and suggested direction.
+- **Output** A structured candidate record with evidence and the rule identifier.
+- **Check** Controlled feature differences trigger the expected direction. Values within tolerance or unreliable phases produce no candidate and a recorded reason.
+- **Evidence** Pending.
+
+### S2.16. Validate candidate corrections
+
+- **Status** Planned. **Depends on** S2.13, S2.15.
+- **Task** Map the proposed feature change to a model-coordinate adjustment, reusing the person's R1 model. Recalculate features and check the realized configuration against declared constraints. Add B2 by retaining or rejecting B1's candidates, with the same ranking rule. Record coupled effects and any unsupported checks.
+- **Output** A validation result with the candidate configuration, constraint outcomes, and reason.
+- **Check** A synthetic candidate exceeding a limit is rejected and an admissible one passes. B1 and B2 share candidate generation. Report the proposed change's magnitude.
+- **Evidence** Pending.
+
+### S2.17. Render feedback from recorded evidence
+
+- **Status** Planned. **Depends on** S2.15.
+- **Task** Create short deterministic text templates for B0/B1 suggestions, B2 validation outcomes and cases with insufficient evidence. Verify the formatting against explicitly synthetic candidate records before real validation is available.
+- **Output** Feedback text linked to the candidate, rule, measurements, and validation result.
+- **Check** All values and reasons in the text match their source records. A rejected candidate cannot appear as an accepted suggestion.
+- **Evidence** Pending.
+
+### S2.18. Export a report for one case
+
+- **Status** Planned. **Depends on** S2.5, S2.8, S2.10, S2.17.
+- **Task** Generate a static HTML report with reference and input frames, feature plots, aligned moments, suggestions and recorded evidence. Verify a real B0 case first and show unavailable biomechanical results explicitly; integrate real B1/B2 records in S2.19.
+- **Output** A local case report under `data/poc/runs/`.
+- **Check** Open the report and verify that plots, images, and evidence links resolve and frame labels match the manifest.
+- **Evidence** Pending.
+
+### S2.19. Run the complete sample reproducibly
+
+- **Status** Planned. **Depends on** S2.4, S2.14, S2.16, S2.18.
+- **Task** Add a batch command over the manifest and B0/B1/B2 variants, supporting an explicit partition filter. Execute the development partition first and leave the held-out comparison to S2.26. Keep reference-input diagnostic results and video-input results separately identified.
+- **Output** Per-case reports and a machine-readable run summary recording configuration, timings, failures, and withheld feedback.
+- **Check** Every case in the requested partition has an outcome. Verify real B1/B2 records reach the report with the correct source and validation status. A rerun reuses valid cached inference. One failing case is recorded and the remaining cases finish; the development run does not read held-out evaluation targets.
+- **Evidence** Pending.
+
+### S2.20. Compare results and decide the next experiment
+
+- **Status** Planned. **Depends on** S2.19.
+- **Task** Summarize development runtime, coverage, reconstruction residuals, constraint violations, changes to candidates, and text-to-evidence consistency. Compare shared joint features with reference trajectories under documented conventions. Identify integration changes needed before the alternative-component experiments.
+- **Output** Bilingual `poc-results.md` with case examples and a reasoned proposal to continue, revise, or stop the current approach.
+- **Check** Every reported value resolves to a run artifact. Cover an improvement, degradation, or unchanged outcome as actually observed, and failures. State what remains untested about correction appropriateness.
+- **Evidence** Pending.
+
+### S2.21. Run the second pose route
+
+- **Status** Planned. **Depends on** S2.1.
+- **Task** Acquire and smoke-test P2, YOLO26s Pose and the specified MotionBERT checkpoint, in an appropriate environment. Record exact assets, revisions, input format and output conventions.
+- **Output** A feasibility record and native inference artifacts, with the official MotionBERT example used to check its lifting stage independently.
+- **Check** Both stages produce real outputs on documented inputs. Record installation or checkpoint failures as blockers without substituting a different model silently.
+- **Evidence** Pending.
+
+### S2.22. Add the second pose adapter
+
+- **Status** Planned. **Depends on** S2.21, S2.5, S2.6.
+- **Task** Implement COCO-to-H36M mapping, derived-point flags, normalization and temporal-window handling for P2. Convert its output to the existing movement record.
+- **Output** A cached P2 adapter and overlay for a manifest-selected development case, shared with P1 when available.
+- **Check** Verify person identity, frame correspondence, joint semantics, units and treatment of missing points; retain native observations and transformations.
+- **Evidence** Pending.
+
+### S2.23. Add the second existing body model
+
+- **Status** Planned. **Depends on** S2.12.
+- **Task** Add K2 `RajagopalLaiUhlrich2023.osim` to the OpenSim adapter, recording differences in coordinates, constraints and observation mapping from K1. Verify its import and forward evaluation independently of real video fitting; reuse the scaling policy when fitting in S2.25.
+- **Output** K2 model configuration, documented mapping differences and synthetic forward-evaluation artifacts.
+- **Check** Run the same model-adapter checks as K1 and list settings that cannot be identical. Confirm the run uses K2's recorded asset hash.
+- **Evidence** Pending.
+
+### S2.24. Compare pose routes
+
+- **Status** Planned. **Depends on** S2.7, S2.8, S2.9, S2.22.
+- **Task** Run E1 on development cases, comparing P1/P2 image points and complete 3D routes against shared reference observations without changing downstream fitting settings.
+- **Output** Per-case errors, coverage and timings with documented evaluation transformations.
+- **Check** Use identical case IDs and feature definitions, report exclusions and separate similarity-aligned metrics. Identify the comparison as one of complete pose routes rather than isolated 2D detectors.
+- **Evidence** Pending.
+
+### S2.25. Compare existing body models
+
+- **Status** Planned. **Depends on** S2.23, S2.19.
+- **Task** Scale and fit K2 using the same input-only policy as K1. Run E2 with fixed cached P1 observations and K1/K2, then B1/B2 for each model. Keep common observation definitions, criteria, alignment and ranking fixed.
+- **Output** Reconstruction, constraint and candidate differences linked to model-specific artifacts.
+- **Check** Verify unchanged observation hashes and record unavoidable adapter differences. Compare shared geometric features rather than assuming equal meanings for native model coordinates.
+- **Evidence** Pending.
+
+### S2.26. Evaluate the complete variant matrix
+
+- **Status** Planned. **Depends on** S2.24, S2.25, S2.20.
+- **Task** Freeze the protocol and run E5 on development and held-out cases with partitioned reporting: two pose-specific B0 configurations and eight P1/P2 × K1/K2 × B1/B2 configurations. Update both versions of `poc-results.md` with component and end-to-end findings.
+- **Output** Ten configured variants, run manifests, failure records and a reasoned next-step recommendation.
+- **Check** Every requested case/variant has an outcome and every reported value resolves to an artifact. Verify held-out targets did not determine calibration or tuning; report untested comparisons and limitations explicitly.
+- **Evidence** Pending.
+
+## Completion of S2
+
+The proof of concept processes video to reports with two pose routes and two existing body models, preserving the same estimator within each B0/B1/B2 comparison. The report covers component experiments and the combined matrix. If a required route fails, record its blocker and retain the affected steps and S2 as incomplete; completed baseline work remains usable. A reference-only diagnostic does not complete video integration. Any changed tolerances or model choices after the held-out run require a new declared experiment.

@@ -27,7 +27,7 @@ Start by inspecting repetitions, matching video frames to joint trajectories, an
 
 Use the `30fps.npy` files with the videos and repetition annotations. Both 30 FPS and 120 FPS trajectory files are present. The inspected 30 FPS arrays have shapes `(frames, 26, 2)` for 2D and `(frames, 26, 4)` for 3D. Resolve the meaning of the fourth stored 3D value before implementing an importer.
 
-The sample is a starting point for development. A training and evaluation split remains to be designed after choosing the models. Keep all recordings and views from a participant in the same partition. Reference joint positions can support reconstruction evaluation. Learning or evaluating specific corrective instructions requires annotations of the proposed change and its justification.
+The sample is a starting point for development. [S2](development/s2-poc.md) reserves participant 4 for development and participant 5 for held-out evaluation, with all views from one person in the same partition. S2 uses pretrained models without training them on this sample. Reference selection and exclusions follow the [autonomous execution rules](development/autonomous-execution.md). Reference joint positions can support reconstruction evaluation. Learning or evaluating specific corrective instructions requires annotations of the proposed change and its justification.
 
 ## Full download
 

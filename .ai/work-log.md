@@ -63,3 +63,29 @@ This log tracks significant changes made to the project over time.
 
 - Downloaded and checksum-verified two REHAB24-6 squat recordings with both camera views, joint trajectories, annotations, and provenance into the Git-ignored data directory.
 - Added bilingual dataset documentation describing the sample and its intended development use.
+
+## [2026-11-14 12:45] Proof-of-concept implementation plan
+
+- Added a bilingual S2 specification with 20 implementation tasks, explicit dependencies, deliverables, verification criteria, and a final comparison of the prototype variants.
+
+## [2026-11-14 13:06] Concrete PoC components
+
+- Added concrete model and library candidates to both architecture documents, including input-format requirements for the alternative pose-estimation pipeline.
+
+## [2026-11-14 13:10] Biomechanical component definition
+
+- Clarified the custom kinematic model, fitting solver and OpenSim alternative in both architecture documents.
+
+## [2026-11-14 13:22] Technical variants and incremental comparisons
+
+- Added mirrored technical specifications with named pose assets, existing OpenSim model files, integration contracts, model reuse and controlled comparison protocols.
+- Replaced initial custom-model construction with existing-model integration and extended the bilingual S2 plan with six incremental comparison steps.
+
+## [2026-11-14 13:35] Future extension ideas
+
+- Added linked bilingual notes on coach-provided instructions and generated stick-figure correction animations as optional directions outside the MVP and S2.
+
+## [2026-11-14 13:45] Autonomous S2 planning audit
+
+- Audited all 26 steps in mirrored execution-policy documents and specified delegated defaults, recovery limits, external blockers and handoff evidence.
+- Decoupled independent model checks, feature development and B0 reporting while adding explicit integration prerequisites and correcting the dataset split documentation.

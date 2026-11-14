@@ -31,3 +31,5 @@ If the comparison supports no adjustment, the system reports that outcome. If a 
 A coach could upload reference recordings and assign exercises to individual participants. Participants could record their own performance and get feedback between coaching sessions. If a clear issue recurs across recordings, the platform could notify the coach so they can review it.
 
 See the [research problem](problem.md) for the proposed study and the [development process](development/README.md) for the planned work.
+
+[Possible extensions beyond the MVP](future-extensions.md) record two later directions: coach instructions accompanying the reference video and generated stick-figure animations of corrections.
