@@ -17,7 +17,7 @@ from .video_reader import load_manifest
 
 SCHEMA = 1
 S3_SCHEMA = 2
-ASSETS = ('index.html', 'app.js', 'style.css')
+ASSETS = ('index.html', 'app.js', 's3_replay.js', 'style.css')
 S3_STAGES = ('video', 'image_pose', 'spatial_pose', 'alignment', 'interpretation',
              'deviations', 'proposals', 'explanation')
 S3_RECORDS = {'observations-query': 'observations', 'observations-reference': 'observations',

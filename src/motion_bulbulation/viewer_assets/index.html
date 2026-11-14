@@ -11,6 +11,7 @@
 <label>Estymator<select id="route"><option value="P1">P1 · MediaPipe Full</option><option value="P2">P2 · YOLO + MotionBERT</option></select></label>
 <label>Model ciała<select id="model"><option value="K1">K1 · Rajagopal2016</option><option value="K2">K2 · RajagopalLaiUhlrich2023</option></select></label>
 <label>Zakres<select id="scope"><option value="primary">Podstawowy</option><option value="normalized">Znormalizowany P2</option></select></label>
+<label id="s3VariantLabel" hidden>Wariant S3<select id="s3Variant"></select></label>
 </section>
 <nav id="steps" aria-label="Etapy analizy"></nav>
 <section class="stage-heading"><div><p id="stageKicker" class="eyebrow"></p><h2 id="stageTitle"></h2><p id="stageDescription"></p></div><div class="step-arrows"><button id="previous">← Poprzedni etap</button><button id="next">Następny etap →</button></div></section>
@@ -21,8 +22,13 @@
 </section>
 <section class="transport" aria-label="Odtwarzanie porównania"><div class="play-controls"><button id="backFrame" title="Poprzednia klatka" aria-label="Poprzednia klatka">−1</button><button id="play" class="primary">▶ Odtwórz</button><button id="forwardFrame" title="Następna klatka" aria-label="Następna klatka">+1</button><select id="speed" aria-label="Prędkość odtwarzania"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select><label class="check"><input id="loop" type="checkbox" checked>Pętla</label></div><div class="scrubber"><input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Postęp powtórzenia"><div><span>Początek</span><b id="progressLabel">0%</b><span>Koniec</span></div></div><div class="transport-options"><label class="check"><input id="overlay" type="checkbox" checked>Punkty 2D</label><label class="check"><input id="ghost" type="checkbox" checked>Przed / po</label><button id="resetView">Reset widoku</button></div></section>
 <p id="syncNote" class="sync-note"></p>
+<section id="s3PathPanel" class="analysis" hidden>
+  <h3>Ścieżka dopasowania czasu</h3>
+  <canvas id="s3Path" aria-label="Zapisane pary próby i wzorca. Kliknięcie przewija próbę."></canvas>
+  <p id="s3PathReadout"></p>
+</section>
 <section id="analysis" class="analysis"><div class="analysis-top"><div><p class="eyebrow">PRZEBIEGI CECH</p><h3>Kąt zgięcia kolana w czasie</h3></div><div class="chart-options"><select id="feature" aria-label="Strona kolana"><option value="left_knee_flexion">Lewe kolano</option><option value="right_knee_flexion">Prawe kolano</option></select><select id="representation" aria-label="Reprezentacja cech"><option value="B0">B0 · estymacja</option><option value="B1">B1 · po rekonstrukcji</option></select></div></div><canvas id="chart" aria-label="Wykres kątów próby i wzorca; kliknięcie przewija nagrania"></canvas><div class="chart-footer"><span><i class="swatch q"></i>Próba <i class="swatch r"></i>Wzorzec</span><span id="angleReadout"></span><span>Kliknij wykres, aby przejść do chwili</span></div></section>
 <section id="corrections" class="corrections" hidden><div class="analysis-top"><div><p class="eyebrow">PROPOZYCJE I ICH KONTROLA</p><h3>Co zmienia model?</h3></div><button id="jumpPhase">Przejdź do ocenianej fazy</button></div><div id="candidateCards" class="candidate-cards"></div><p id="correctionNote" class="notice"></p></section>
 <section class="inspector"><div class="analysis-top"><div><p class="eyebrow">INSPEKTOR ETAPU</p><h3>Dane, diagnoza i pochodzenie wyniku</h3></div><div id="inspectorTabs" class="tabs"><button data-tab="values" class="active">Bieżąca klatka</button><button data-tab="diagnosis">Diagnoza</button><button data-tab="sources">Źródła i konfiguracja</button></div></div><div id="inspectorBody"></div></section>
 <footer>Odtwarzanie zapisanych wyników. Wskazówki opisują różnice względem wzorca; kontrole modelu nie potwierdzają zasadności korekty. Spacja: odtwarzanie · ← / →: klatki.</footer>
-</main><script src="app.js"></script></body></html>
+</main><script src="s3_replay.js"></script><script src="app.js"></script></body></html>

@@ -42,7 +42,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         path = (self.root / relative).resolve()
-        allowed = relative in ('index.html', 'app.js', 'style.css', 'catalog.json') or relative.split('/')[0] in ('media', 'evidence', 'runs')
+        allowed = relative in ('index.html', 'app.js', 's3_replay.js', 'style.css', 'catalog.json') or relative.split('/')[0] in ('media', 'evidence', 'runs')
         if not allowed or not path.is_relative_to(self.root) or not path.is_file():
             self.send_error(404)
             return

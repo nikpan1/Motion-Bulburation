@@ -4,3 +4,9 @@
 header{padding:10px 24px}main{padding:16px 24px 30px}.intro{margin-bottom:12px;gap:15px}.intro h1{font-size:23px}.intro p{margin:4px 0;font-size:12px}.intro .eyebrow{display:none}.selectors{padding:10px 12px}nav{margin:12px 0;gap:7px}nav button{min-height:50px;padding:7px}.stage-heading{margin:12px 0 6px}.stage-heading h2{font-size:21px}.stage-heading p{margin:4px 0;font-size:12px}.notice{padding:7px 12px;margin:8px 0}.players{margin-top:10px}.player-heading{padding:8px 12px}
 
 nav{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0}.transport{position:fixed;bottom:12px;left:max(12px,calc((100vw - 1552px)/2));right:max(12px,calc((100vw - 1552px)/2));margin:0}main{padding-bottom:125px}@media(max-width:1050px){main{padding-bottom:180px}}
+
+.s3-steps{grid-template-columns:repeat(8,minmax(0,1fr))}
+#s3Path{display:block;width:100%;height:210px;cursor:crosshair}
+#s3PathReadout{margin:5px 0;color:var(--muted);font-size:12px}
+@media(max-width:1050px){.s3-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){.s3-steps{grid-template-columns:repeat(3,minmax(0,1fr));font-size:11px}}

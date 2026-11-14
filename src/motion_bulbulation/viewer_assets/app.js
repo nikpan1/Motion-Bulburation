@@ -15,7 +15,7 @@ const state = {run: params.get('run') || saved.run, case: params.get('case') || 
   route: params.get('route') || saved.route || 'P1', model: params.get('model') || saved.model || 'K1',
   scope: params.get('scope') || saved.scope || 'primary', step: Number(params.get('step') ?? saved.step ?? 0),
   progress: Number(params.get('p') ?? saved.progress ?? 0), yaw: Number(params.get('yaw') ?? saved.yaw ?? -.3), pitch: Number(params.get('pitch') ?? saved.pitch ?? .06), playing: false, tab: 'values', candidate: Number(params.get('candidate') ?? saved.candidate ?? 0), representation: params.get('representation') || saved.representation || 'B0', feature: params.get('feature') || saved.feature || 'left_knee_flexion'};
-state.step = Math.max(0, Math.min(5, state.step || 0));
+state.step = Math.max(0, Math.floor(state.step) || 0);
 state.progress = Math.max(0, Math.min(1, state.progress || 0));
 state.candidate=Math.max(0,Math.floor(state.candidate)||0);
 state.yaw=Number.isFinite(state.yaw)?state.yaw:-.3;state.pitch=Math.max(-1,Math.min(1,state.pitch||0));
@@ -33,6 +33,7 @@ function error(message) {$('error').textContent = message; $('error').hidden = !
 async function fetchJSON(url) {const r = await fetch(url, {cache:'no-cache'}); if (!r.ok) throw Error(`Nie można wczytać ${url}: HTTP ${r.status}`); return r.json();}
 function remember() {
   const snapshot = Object.fromEntries(['run','case','route','model','scope','step','progress','candidate','representation','feature','yaw','pitch'].map(k => [k,state[k]]));
+  if (isS3()) Object.assign(snapshot, S3Replay.snapshot());
   try {localStorage.setItem('motion-debug-v1', JSON.stringify(snapshot));} catch {}
   const q = new URLSearchParams({...snapshot, p:state.progress.toFixed(5)}); q.delete('progress');
   history.replaceState(null, '', '?' + q);
@@ -68,6 +69,7 @@ async function loadCase() {
   try {
     const next=await fetchJSON(item.url); if(request!==loading)return;
     data=next;
+    if (isS3()) S3Replay.load();
     for (const role of ['query','reference']) {
       decoded[role]=null;
       const video=$(role+'Video'), url=new URL(data.videos[role].url,location.href).href;
@@ -90,12 +92,19 @@ function waitVideo(video) {
     video.addEventListener('loadedmetadata',ok,{once:true});video.addEventListener('error',bad,{once:true});
   });
 }
-function routeData() {return data?.routes[state.route];}
-function fit(role) {return state.route==='P2' && state.scope==='primary' ? null : routeData()?.models[state.model]?.[role];}
+function isS3() {return data?.schema_version===2 && typeof S3Replay!=='undefined';}
+function routeData() {return isS3() ? S3Replay.variant() : data?.routes[state.route];}
+function fit(role) {return state.route==='P2' && state.scope==='primary' ? null : routeData()?.models?.[state.model]?.[role];}
 function key(variant) {return state.route+(variant==='B0'?'':`-${state.model}`)+`-${variant}`+(state.route==='P2'&&state.scope==='normalized'&&variant!=='B0'?'-normalized':'');}
 function cell(variant) {return data?.cells[key(variant)];}
 function currentVariant() {return state.step<3?'B0':state.step===4?$('representation').value:'B1';}
-function alignment() {return cell(currentVariant())?.data?.alignment || cell('B0')?.data?.alignment;}
+function alignment() {
+  if (isS3()) {
+    const entry = S3Replay.record('alignment');
+    return entry?.status === 'ok' ? entry.payload.path : null;
+  }
+  return cell(currentVariant())?.data?.alignment || cell('B0')?.data?.alignment;
+}
 function interpolate(xs,ys,x) {
   if(x<=xs[0])return ys[0];
   for(let i=1;i<xs.length;i++)if(x<=xs[i]){const t=(x-xs[i-1])/(xs[i]-xs[i-1]||1);return ys[i-1]+t*(ys[i]-ys[i-1]);}
@@ -109,6 +118,7 @@ function referenceTime(qtime) {
     for(const [qi,values] of [...groups].sort((a,b)=>a[0]-b[0])){values.sort((a,b)=>a-b);xs.push(a.query.mapping.timestamps_s[qi]); const n=values.length;ys.push(n%2?values[(n-1)/2]:(values[n/2-1]+values[n/2])/2);}
     return interpolate(xs,ys,qtime);
   }
+  if (isS3()) return null;
   const p=(qtime*q.fps-q.first_frame)/(q.last_frame-q.first_frame);
   return (r.first_frame+Math.max(0,Math.min(1,p))*(r.last_frame-r.first_frame))/r.fps;
 }
@@ -117,7 +127,9 @@ function seekProgress(p) {
   state.progress=Math.max(0,Math.min(1,p));
   decoded.query=null;decoded.reference=null;
   const q=data.videos.query, time=(q.first_frame+state.progress*(q.last_frame-q.first_frame))/q.fps+.001;
-  $('queryVideo').currentTime=time;$('referenceVideo').currentTime=referenceTime(time)+.001;
+  $('queryVideo').currentTime=time;
+  const target = referenceTime(time);
+  if (target !== null) $('referenceVideo').currentTime=target+.001;
   paint();renderInspector();remember();
 }
 function pause() {state.playing=false;['query','reference'].forEach(r=>$(r+'Video').pause());$('play').textContent='▶ Odtwórz';if(data){remember();renderInspector();}}
@@ -127,7 +139,7 @@ async function play() {
   if(state.progress>.995)seekProgress(0);
   const speed=Number($('speed').value),q=$('queryVideo'),r=$('referenceVideo');
   q.playbackRate=speed;r.playbackRate=Math.max(.1,Math.min(4,speed*(data.videos.reference.last_frame-data.videos.reference.first_frame)/(data.videos.query.last_frame-data.videos.query.first_frame)));
-  try {await Promise.all([q.play(),r.play()]);state.playing=true;$('play').textContent='Ⅱ Pauza';} catch(e) {pause();error('Odtwarzanie nie wystartowało: '+e.message);}
+  try {await Promise.all(alignment() || !isS3() ? [q.play(),r.play()] : [q.play()]);state.playing=true;$('play').textContent='Ⅱ Pauza';} catch(e) {pause();error('Odtwarzanie nie wystartowało: '+e.message);}
 }
 function actualFrame(role) {
   const m=data.videos[role];
@@ -136,6 +148,13 @@ function actualFrame(role) {
 function row(record,role) {return record?.frame_indices?.indexOf(actualFrame(role))??-1;}
 function configure() {
   if(!data)return;
+  if (typeof S3Replay!=='undefined') S3Replay.toggle(isS3());
+  if (isS3()) {
+    S3Replay.configure();
+    renderInspector();paint();remember();
+    return;
+  }
+  state.step=Math.min(stages.length-1,state.step);
   if(!['P1','P2'].includes(state.route))state.route='P1';
   if(!['K1','K2'].includes(state.model))state.model='K1';
   if(state.route==='P1'){state.scope='primary';$('scope').value='primary';}
@@ -182,6 +201,7 @@ function correctionFrame() {
   return proposal?.status==='accepted'?proposal.frames.find(f=>f.original_frame===actualFrame('query')):null;
 }
 function geometry(role) {
+  if (isS3() && state.step !== 2) return S3Replay.geometry(role);
   if(![2,3,5].includes(state.step))return;
   const canvas=setupCanvas(role+'3d');if(!canvas)return;const {ctx,w,h}=canvas;
   let names,points,valid,before,beforeValid,unit,note,extra;
@@ -259,11 +279,12 @@ function renderCandidates() {
   $('correctionNote').textContent=feedback.scope_note.pl+' Podgląd korekty obejmuje tylko zapisane klatki kontroli, nie całe poprawione nagranie. Propozycje oglądasz pojedynczo.';
   $('jumpPhase').disabled=!candidates.length;
 }
-function jumpPhase(){const v=cell('B2')?.data?.validation?.validation_results?.[state.candidate];const frame=v?.frames?.[Math.floor(v.frames.length/2)]?.original_frame;if(frame!==undefined){pause();seekProgress((frame-data.videos.query.first_frame)/(data.videos.query.last_frame-data.videos.query.first_frame));}}
+function jumpPhase(){if(isS3())return S3Replay.jump();const v=cell('B2')?.data?.validation?.validation_results?.[state.candidate];const frame=v?.frames?.[Math.floor(v.frames.length/2)]?.original_frame;if(frame!==undefined){pause();seekProgress((frame-data.videos.query.first_frame)/(data.videos.query.last_frame-data.videos.query.first_frame));}}
 function table(headers,rows){return '<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';}
 function details(title,value){return '<details><summary>'+esc(title)+'</summary><pre>'+esc(JSON.stringify(value,null,2))+'</pre></details>';}
 function links(items){return '<div class="source-links">'+Object.entries(items||{}).map(([k,v])=>'<a target="_blank" rel="noopener" href="'+esc(v.url)+'">'+esc(k)+' · JSON ↗</a>').join('')+'</div>';}
 function frameValues(role) {
+  if (isS3() && state.step>=3) return S3Replay.frameValues(role);
   const p=routeData()?.pose[role],f=fit(role);
   if(state.step===0)return {video:data.videos[role],frame:actualFrame(role)};
   if(state.step===1||state.step===2){const record=state.step===1?p?.image:p?.world,i=row(record,role);return {units:record?.units,frame:actualFrame(role),points:i<0?[]:record.joint_names.map((name,j)=>({name,position:record.positions[i][j],valid:record.valid[i][j],confidence:record.confidence?.[i]?.[j]}))};}
@@ -291,7 +312,9 @@ function frameValues(role) {
 function renderInspector() {
   if(!data)return;
   let content='';
-  if(state.tab==='values'){
+  if(isS3() && (state.step>=3 || state.tab!=='values')){
+    content=S3Replay.inspector();
+  }else if(state.tab==='values'){
     content='<div class="values-grid">'+['query','reference'].map(role=>{
       const values=frameValues(role);let html='<div><h3>'+(role==='query'?'Próba':'Wzorzec')+' · klatka '+actualFrame(role)+'</h3>';
       if(state.step<=2&&values.points){const names=['left_shoulder','right_shoulder','left_hip','right_hip','left_knee','right_knee','left_ankle','right_ankle'];html+=table(['Punkt','Współrzędne','Dostępny','Pewność wejścia'],values.points.filter(p=>names.includes(p.name)).map(p=>[p.name,p.valid?p.position.map(v=>fmt(v,3)).join(' / '):'brak',p.valid?'tak':'nie',fmt(p.confidence,2)]));html+='<p>Jednostka: '+esc(values.units)+'</p>';}else if(values.coordinates){html+=table(['Współrzędna modelu','Wartość','Jednostka'],Object.entries(values.coordinates).map(([k,v])=>[k,fmt(v,5),values.coordinate_units?.[k]]));}else if(values.features){html+=table(['Cecha','Wartość [°]','Brak danych'],values.features.map(f=>[f.name,fmt(f.value),f.value===null?f.reason:'']));}else if(values.validation_frame){const f=values.validation_frame;html+=table(['Przed [°]','Cel [°]','Po [°]'],[[fmt(f.before_deg),fmt(f.target_deg),fmt(f.after_deg)]]);}else html+='<p>'+esc(values.status||'Oryginalne nagranie wejściowe')+'</p>';
@@ -326,6 +349,7 @@ function paint() {
     $(role+'Frame').textContent=`Klatka ${frame} · ${fmt(frame/data.videos[role].fps,3)} s`;
     $(role+'Coverage').textContent=i>=0?`${p.valid[i].filter(Boolean).length}/${p.joint_names.length} punktów 2D`:'Brak punktów';overlay(role);geometry(role);
   }
+  if (isS3()) return S3Replay.paint();
   const target=referenceTime($('queryVideo').currentTime),r=data.videos.reference,rf=target*r.fps;
   $('syncNote').textContent=`${alignment()?.method||'linear'} · wzorzec w dopasowaniu: klatki ${Math.floor(rf+.00001)} / ${Math.ceil(rf-.00001)}, waga prawej ${fmt(rf-Math.floor(rf),3)}. Wideo i szkielety pokazują oryginalną zdekodowaną klatkę, nie interpolowaną animację.`;
   chart();
@@ -334,9 +358,11 @@ function tick(now) {
   if(data&&state.playing){const q=data.videos.query,v=$('queryVideo');state.progress=Math.max(0,Math.min(1,(v.currentTime*q.fps-q.first_frame)/(q.last_frame-q.first_frame)));
     if(v.currentTime>=(q.last_frame+.8)/q.fps){if($('loop').checked){seekProgress(0);}else pause();}
     const target=referenceTime(v.currentTime),r=$('referenceVideo');
-    if(!r.seeking&&Math.abs(r.currentTime-target)>.075)r.currentTime=target+.001;
-    const slope=(referenceTime(v.currentTime+.04)-target)/.04;
-    r.playbackRate=Math.max(.1,Math.min(4,Number($('speed').value)*Math.max(.1,slope)));
+    if(target!==null){
+      if(!r.seeking&&Math.abs(r.currentTime-target)>.075)r.currentTime=target+.001;
+      const slope=(referenceTime(v.currentTime+.04)-target)/.04;
+      r.playbackRate=Math.max(.1,Math.min(4,Number($('speed').value)*Math.max(.1,slope)));
+    }
   }
   if(now-lastPaint>30){paint();lastPaint=now;}
   if(now-lastInspector>250){if(state.playing)renderInspector();lastInspector=now;}
@@ -358,7 +384,7 @@ $('case').addEventListener('change',()=>{state.progress=0;loadCase();});
 $('route').addEventListener('change',()=>{state.route=$('route').value;state.scope=state.route==='P2'?'normalized':'primary';$('scope').value=state.scope;state.candidate=0;configure();seekProgress(state.progress);});
 $('model').addEventListener('change',()=>{state.model=$('model').value;state.candidate=0;configure();seekProgress(state.progress);});
 $('scope').addEventListener('change',()=>{state.scope=$('scope').value;configure();seekProgress(state.progress);});
-$('previous').addEventListener('click',()=>setStep(Math.max(0,state.step-1)));$('next').addEventListener('click',()=>setStep(Math.min(5,state.step+1)));
+$('previous').addEventListener('click',()=>setStep(Math.max(0,state.step-1)));$('next').addEventListener('click',()=>setStep(Math.min((isS3()?data.stages:stages).length-1,state.step+1)));
 $('play').addEventListener('click',play);$('speed').addEventListener('change',()=>{if(state.playing)$('queryVideo').playbackRate=Number($('speed').value);});
 $('timeline').addEventListener('input',()=>{pause();seekProgress(Number($('timeline').value)/1000);});
 function stepFrame(delta){if(!data)return;pause();seekProgress((actualFrame('query')+delta-data.videos.query.first_frame)/(data.videos.query.last_frame-data.videos.query.first_frame));}
@@ -370,4 +396,5 @@ $('chart').addEventListener('click',e=>{pause();const rect=$('chart').getBoundin
 $('inspectorTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;state.tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));renderInspector();});
 $('bookmark').addEventListener('click',()=>{if(!data)return;pause();remember();const point={schema_version:1,url:location.href,run_id:state.run,case_id:state.case,route:state.route,model:state.model,scope:state.scope,stage:state.step+1,progress:state.progress,query:frameValues('query'),reference:frameValues('reference')};const url=URL.createObjectURL(new Blob([JSON.stringify(point,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=`debug-${state.case}-stage${state.step+1}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName))return;if(e.code==='Space'){e.preventDefault();play();}if(e.code==='ArrowLeft'){e.preventDefault();stepFrame(-1);}if(e.code==='ArrowRight'){e.preventDefault();stepFrame(1);}});
+if (typeof S3Replay!=='undefined') S3Replay.init();
 loadCatalog();requestAnimationFrame(tick);
