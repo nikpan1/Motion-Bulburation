@@ -212,15 +212,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.23. Add the second existing body model
 
-- **Status** In progress. **Depends on** S2.12.
+- **Status** Done. **Depends on** S2.12.
 - **Task** Add K2 `RajagopalLaiUhlrich2023.osim` to the OpenSim adapter, recording differences in coordinates, constraints and observation mapping from K1. Verify its import and forward evaluation independently of real video fitting; reuse the scaling policy when fitting in S2.25.
 - **Output** K2 model configuration, documented mapping differences and synthetic forward-evaluation artifacts.
 - **Check** Run the same model-adapter checks as K1 and list settings that cannot be identical. Confirm the run uses K2's recorded asset hash.
-- **Evidence** Pending.
+- **Evidence** [K2 native model and differences](../k2-model.md): pinned import, neutral/flexed and 2.3-rad extended-range forward checks passed. The shared adapter preserves native differences in ten coordinate ranges and two knee observation offsets; K1 person models and caches are unchanged. Native artifacts: `data/poc/runs/s2-23/`, including exact inventory comparison and asset hash. Full host suite: 243 tests passed. Video fitting remains S2.25.
 
 ### S2.24. Compare pose routes
 
-- **Status** Planned. **Depends on** S2.7, S2.8, S2.9, S2.22.
+- **Status** In progress. **Depends on** S2.7, S2.8, S2.9, S2.22.
 - **Task** Run E1 on development cases, comparing P1/P2 image points and complete 3D routes against shared reference observations without changing downstream fitting settings.
 - **Output** Per-case errors, coverage and timings with documented evaluation transformations.
 - **Check** Use identical case IDs and feature definitions, report exclusions and separate similarity-aligned metrics. Identify the comparison as one of complete pose routes rather than isolated 2D detectors.

@@ -13,6 +13,9 @@ from .movement import MovementRecord
 K1_REVISION = "d9b05d470b1a481c222372c85b75772faf8f7792"
 K1_SHA256 = "3f5c5f23e486073f2ad2aa4a4967ffe2fcdd582b1e355512bc54f70c36376bf4"
 K1_URL = f"https://raw.githubusercontent.com/opensim-org/opensim-models/{K1_REVISION}/Models/Rajagopal/Rajagopal2016.osim"
+K2_SHA256 = "8f30d0b64750b87eb7f705907862590535212b4afd7e919faa3fd7d1683d22ec"
+K2_URL = f"https://raw.githubusercontent.com/opensim-org/opensim-models/{K1_REVISION}/Models/Rajagopal/RajagopalLaiUhlrich2023.osim"
+MODEL_FILES = {"K1": "Rajagopal2016.osim", "K2": "RajagopalLaiUhlrich2023.osim"}
 MAPPING_REVISION = "rajagopal-joint-parent-stations-1"
 OBSERVATIONS = {f"{side}_{landmark}": {"joint": prefix + suffix, "frame": "parent"}
                 for side, suffix in (("left", "l"), ("right", "r"))
@@ -26,19 +29,30 @@ def sha256(path: Path) -> str:
 
 
 def ensure_k1(path: Path) -> dict:
+    return ensure_model(path, "K1")
+
+
+def ensure_model(path: Path, model_id: str = "K1") -> dict:
+    """Acquire one explicitly selected pinned asset; never repair a corrupt cache silently."""
+    if model_id not in MODEL_FILES:
+        raise ValueError(f"Unknown OpenSim model ID: {model_id}")
+    expected, url = (K1_SHA256, K1_URL) if model_id == "K1" else (K2_SHA256, K2_URL)
     if not path.exists():
-        with urlopen(K1_URL, timeout=60) as response:
+        with urlopen(url, timeout=60) as response:
             payload = response.read(2 * 1024 * 1024 + 1)
-        if len(payload) > 2 * 1024 * 1024 or hashlib.sha256(payload).hexdigest() != K1_SHA256:
-            raise ValueError("Downloaded K1 model failed its pinned size/hash check")
+        if len(payload) > 2 * 1024 * 1024 or hashlib.sha256(payload).hexdigest() != expected:
+            raise ValueError(f"Downloaded {model_id} model failed its pinned size/hash check")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(payload)
-    if sha256(path) != K1_SHA256:
-        raise ValueError("K1 model differs from its pinned asset hash")
-    return {"id": "K1", "path": str(path.resolve()), "sha256": K1_SHA256,
-            "url": K1_URL, "repository_revision": K1_REVISION,
+    if sha256(path) != expected:
+        raise ValueError(f"{model_id} model differs from its pinned asset hash")
+    asset = {"id": model_id, "path": str(path.resolve()), "sha256": expected,
+            "url": url, "repository_revision": K1_REVISION,
             "license_status": "No explicit license found in the pinned model package or repository root; original SimTK project was inaccessible. Local asset is not redistributed.",
             "publication_doi": "10.1109/TBME.2016.2586891"}
+    if model_id == "K2":
+        asset["publication_scope"] = "DOI identifies the base Rajagopal model, not a separate validation of this modified asset"
+    return asset
 
 
 def _vec(vector) -> list[float]:
@@ -144,7 +158,7 @@ class OpenSimModel:
         return {"requested_coordinates": requested, "realized_coordinates": self.coordinate_values(state),
                 "positions": self.landmarks(state).tolist(), "constraints": self.constraint_report(state)}
 
-    def forward_record(self, configurations: list[dict], *, source_id: str = "K1-forward") -> MovementRecord:
+    def forward_record(self, configurations: list[dict], *, source_id: str | None = None) -> MovementRecord:
         if not configurations:
             raise ValueError("Forward evaluation requires at least one configuration")
         results = [self.evaluate(values) for values in configurations]
@@ -152,7 +166,7 @@ class OpenSimModel:
         return MovementRecord(positions=positions, joint_names=tuple(self.frames),
             timestamps_s=np.arange(len(results)) / 30, frame_indices=np.arange(len(results)),
             valid=np.ones(positions.shape[:2], dtype=bool), units="m",
-            source={"kind": "synthetic", "id": source_id,
+            source={"kind": "synthetic", "id": source_id or f"{self.asset['id']}-forward",
                     "provenance": {"asset": self.asset, "mapping_revision": MAPPING_REVISION,
                                    "opensim": version("opensim"), "configurations": configurations}},
             coordinate_frame={"name": "opensim_ground", "axes": "Model x forward, y up, z right; not a calibrated video frame", "origin": "OpenSim ground origin"},
@@ -190,10 +204,10 @@ def probe_constraints(adapter: OpenSimModel) -> dict:
             "conclusion": "Ranges alone do not constrain unchecked setters. Clamping needs constraint enforcement; locks reject changes; assembly realizes patellar coupling. Adapter rejects invalid requests before assembly."}
 
 
-def export_model_smoke(model_path: Path, output: Path) -> dict:
+def export_model_smoke(model_path: Path, output: Path, *, model_id: str = "K1") -> dict:
     from .features import extract_features
-    asset = ensure_k1(model_path)
-    adapter = OpenSimModel(model_path, asset=asset)
+    asset = ensure_model(model_path, model_id)
+    adapter = OpenSimModel(model_path, expected_sha256=asset["sha256"], asset=asset)
     output.mkdir(parents=True, exist_ok=True)
     inventory = adapter.inventory()
     (output / "inventory.json").write_text(json.dumps(inventory, indent=2, allow_nan=False) + "\n", encoding="utf-8")
@@ -213,13 +227,31 @@ def export_model_smoke(model_path: Path, output: Path) -> dict:
     return summary
 
 
-def export_forward(model_path: Path, configurations_path: Path, output: Path) -> dict:
+def export_forward(model_path: Path, configurations_path: Path, output: Path, *, model_id: str = "K1") -> dict:
     if output.resolve() in (model_path.resolve(), configurations_path.resolve()):
         raise ValueError("Forward output must not overwrite its model or configurations")
-    asset = ensure_k1(model_path)
+    asset = ensure_model(model_path, model_id)
     configurations = json.loads(configurations_path.read_text(encoding="utf-8"))
     if not isinstance(configurations, list) or any(not isinstance(item, dict) for item in configurations):
         raise ValueError("Coordinates file must contain a list of coordinate dictionaries in native units")
-    record = OpenSimModel(model_path, asset=asset).forward_record(configurations)
+    record = OpenSimModel(model_path, expected_sha256=asset["sha256"], asset=asset).forward_record(configurations)
     record.save(output)
     return {"artifact": str(output), "frames": len(record.frame_indices), "model_sha256": asset["sha256"]}
+
+
+def compare_inventories(first: dict, second: dict) -> dict:
+    """Report exact differences in the adapter's inventoried quantities, not all model physics."""
+    differences = {}
+    for section in ("bodies", "coordinates", "constraints", "observation_mapping"):
+        a, b = first[section], second[section]
+        if isinstance(a, list):
+            a, b = {v["name"]: v for v in a}, {v["name"]: v for v in b}
+        changes = {}
+        for name in sorted(a.keys() | b.keys()):
+            if a.get(name) != b.get(name):
+                changes[name] = {field: {"first": a.get(name, {}).get(field), "second": b.get(name, {}).get(field)}
+                    for field in sorted(a.get(name, {}).keys() | b.get(name, {}).keys())
+                    if a.get(name, {}).get(field) != b.get(name, {}).get(field)}
+        differences[section] = {"first_count": len(a), "second_count": len(b), "changes": changes}
+    return {"first_asset": first["asset"], "second_asset": second["asset"], "differences": differences,
+            "scope": "Body names/masses, coordinate units/ranges/defaults/locks/clamps, linear couplings and observation attachments. This is not a comparison of muscle, force or inertia properties."}

@@ -84,3 +84,7 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 17:05] Development-wide correction side effects
 
 - Full development aggregation found a model-accepted correction moving the left ankle by about 0.315 native meters, reinforcing the need to evaluate ground contact before claiming practical correction quality.
+
+## [2026-11-14 17:36] Alternative body model structure
+
+- The second native OpenSim model loads with the same body, coordinate and coupling counts but changes several movement ranges and knee observation offsets.

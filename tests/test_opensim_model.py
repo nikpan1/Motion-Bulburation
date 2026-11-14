@@ -4,15 +4,17 @@ import numpy as np
 import pytest
 
 from motion_bulbulation.features import extract_features
-from motion_bulbulation.opensim_model import K1_SHA256, OpenSimModel, ensure_k1, export_forward, probe_constraints
+from motion_bulbulation.opensim_model import (K1_SHA256, K2_SHA256, MODEL_FILES, OpenSimModel,
+    ensure_k1, ensure_model, export_forward, probe_constraints, compare_inventories)
 
 
-@pytest.fixture(scope="module")
-def adapter():
-    path = Path("data/poc/models/Rajagopal2016.osim")
+@pytest.fixture(scope="module", params=["K1", "K2"])
+def adapter(request):
+    path = Path("data/poc/models") / MODEL_FILES[request.param]
     if not path.exists():
         pytest.skip("Run model-smoke once to acquire the pinned official asset")
-    return OpenSimModel(path)
+    asset = ensure_model(path, request.param)
+    return OpenSimModel(path, expected_sha256=asset["sha256"], asset=asset)
 
 
 def test_asset_hash_rejects_changed_file(tmp_path):
@@ -26,7 +28,7 @@ def test_asset_hash_rejects_changed_file(tmp_path):
 
 def test_native_inventory_and_attached_stations(adapter):
     inventory = adapter.inventory()
-    assert inventory["asset"]["sha256"] == K1_SHA256
+    assert inventory["asset"]["sha256"] == {"K1": K1_SHA256, "K2": K2_SHA256}[adapter.asset["id"]]
     assert len(inventory["bodies"]) == 22
     assert len(inventory["coordinates"]) == 39
     assert len(inventory["constraints"]) == 2
@@ -94,3 +96,67 @@ def test_forward_export_cannot_overwrite_inputs(tmp_path, target):
     model, configurations = tmp_path / "model.osim", tmp_path / "poses.json"
     with pytest.raises(ValueError, match="overwrite"):
         export_forward(model, configurations, model if target == "model" else configurations)
+
+
+def test_k2_asset_dispatch_rejects_corruption_and_wrong_model(tmp_path):
+    path = tmp_path / "bad.osim"
+    path.write_text("corrupt")
+    with pytest.raises(ValueError, match="pinned"):
+        ensure_model(path, "K2")
+    assert path.read_text() == "corrupt"
+    with pytest.raises(ValueError, match="Unknown"):
+        ensure_model(path, "K3")
+    k1 = Path("data/poc/models") / MODEL_FILES["K1"]
+    if k1.exists():
+        with pytest.raises(ValueError, match="K2.*pinned"):
+            ensure_model(k1, "K2")
+
+
+def test_k2_acquisition_checks_before_writing(tmp_path, monkeypatch):
+    from io import BytesIO
+    from motion_bulbulation import opensim_model
+    calls = []
+    def download(url, timeout):
+        calls.append((url, timeout))
+        return BytesIO(b"invalid model download")
+    monkeypatch.setattr(opensim_model, "urlopen", download)
+    path = tmp_path / "new.osim"
+    with pytest.raises(ValueError, match="pinned size/hash"):
+        ensure_model(path, "K2")
+    assert not path.exists()
+    assert calls == [(opensim_model.K2_URL, 60)]
+
+
+def test_k2_inventory_differences_and_extended_range(tmp_path):
+    import json
+    from motion_bulbulation.movement import MovementRecord
+    paths = {key: Path("data/poc/models") / value for key, value in MODEL_FILES.items()}
+    if not all(p.exists() for p in paths.values()):
+        pytest.skip("Pinned K1/K2 assets required")
+    adapters = {}
+    for key, path in paths.items():
+        asset = ensure_model(path, key)
+        adapters[key] = OpenSimModel(path, expected_sha256=asset["sha256"], asset=asset)
+    difference = compare_inventories(adapters["K1"].inventory(), adapters["K2"].inventory())["differences"]
+    assert difference["bodies"]["changes"] == difference["constraints"]["changes"] == {}
+    assert set(difference["coordinates"]["changes"]) == {
+        f"{name}_{side}" for name in ("knee_angle", "ankle_angle", "subtalar_angle", "mtp_angle", "pro_sup") for side in ("l", "r")}
+    assert all(set(fields) == {"range"} for fields in difference["coordinates"]["changes"].values())
+    assert set(difference["observation_mapping"]["changes"]) == {"left_knee", "right_knee"}
+    assert all(set(fields) == {"body_local_position_m"} for fields in difference["observation_mapping"]["changes"].values())
+    with pytest.raises(ValueError, match="range"):
+        adapters["K1"].evaluate({"knee_angle_r": 2.3})
+    assert adapters["K2"].evaluate({"knee_angle_r": 2.3})["constraints"]["passes"]
+    out = tmp_path / "forward.json"
+    export_forward(paths["K2"], Path("configs/k2-forward.json"), out, model_id="K2")
+    record = MovementRecord.load(out)
+    assert len(record.frame_indices) == 3
+    assert record.source["id"] == "K2-forward"
+    assert record.source["provenance"]["asset"]["sha256"] == K2_SHA256
+    assert all(report["passes"] for report in record.extras["constraint_reports"])
+
+
+def test_k2_cli_does_not_silently_use_k1_fitting(capsys):
+    from motion_bulbulation.cli import main
+    assert main(["create-person-model", "--body-model-id", "K2"]) != 0
+    assert "only model-smoke and model-forward" in capsys.readouterr().err

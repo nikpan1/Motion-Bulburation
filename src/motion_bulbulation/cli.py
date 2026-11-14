@@ -41,7 +41,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--comparison-alignments", nargs="+", choices=["linear", "dtw"], default=["linear", "dtw"])
     parser.add_argument("--person-id", type=int, help="Participant identifier for input-only calibration")
     parser.add_argument("--person-model", type=Path, help="Frozen R1 directory for native IK")
-    parser.add_argument("--body-model", type=Path, default=Path("data/poc/models/Rajagopal2016.osim"), help="Pinned OpenSim K1 model")
+    parser.add_argument("--body-model", type=Path, help="Pinned OpenSim asset; defaults to the selected model's filename")
+    parser.add_argument("--body-model-id", choices=["K1", "K2"], default="K1", help="Existing model for model-smoke/model-forward; K2 fitting is not enabled yet")
     parser.add_argument("--coordinates", type=Path, help="JSON list of native OpenSim coordinate configurations")
     parser.add_argument("--radius", type=int, default=10, help="DTW Sakoe-Chiba radius in progress-grid samples")
     parser.add_argument("--query-features", type=Path, help="Query feature record for alignment")
@@ -64,6 +65,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        from .opensim_model import MODEL_FILES
+        if args.body_model_id != "K1" and args.command not in ("model-smoke", "model-forward"):
+            raise ValueError("K2 selection currently supports only model-smoke and model-forward")
+        args.body_model = args.body_model or Path("data/poc/models") / MODEL_FILES[args.body_model_id]
         config = load_config(args.config, args.output_dir)
         if args.command == "estimate-p2":
             from .p2_adapter import export_p2
@@ -159,13 +164,13 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if result["passes"] else 1
         if args.command == "model-smoke":
             from .opensim_model import export_model_smoke
-            print(json.dumps(export_model_smoke(args.body_model, config.output_root)))
+            print(json.dumps(export_model_smoke(args.body_model, config.output_root, model_id=args.body_model_id)))
             return 0
         if args.command == "model-forward":
             from .opensim_model import export_forward
             if args.coordinates is None:
                 raise ValueError("model-forward requires --coordinates in native radians/meters")
-            print(json.dumps(export_forward(args.body_model, args.coordinates, config.output_root / "forward.json")))
+            print(json.dumps(export_forward(args.body_model, args.coordinates, config.output_root / "forward.json", model_id=args.body_model_id)))
             return 0
         if args.command == "align-dtw":
             from .dtw import export_dtw

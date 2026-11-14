@@ -212,15 +212,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.23. Dodanie drugiego gotowego modelu ciała
 
-- **Status** In progress. **Zależności** S2.12.
+- **Status** Done. **Zależności** S2.12.
 - **Zadanie** Dodaj K2 `RajagopalLaiUhlrich2023.osim` do adaptera OpenSim, zapisując różnice współrzędnych, ograniczeń i mapowania obserwacji względem K1. Sprawdź import i kinematykę prostą niezależnie od rzeczywistego dopasowania wideo; przy dopasowaniu w S2.25 użyj tej samej zasady skalowania.
 - **Wynik** Konfiguracja K2, opisane różnice mapowania i syntetyczne wyniki kinematyki prostej.
 - **Sprawdzenie** Wykonaj te same sprawdzenia adaptera co dla K1 i wymień ustawienia, które nie mogą być identyczne. Potwierdź użycie zapisanej sumy kontrolnej zasobu K2.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Natywny model K2 i różnice](../k2-model.md): przeszedł import przypiętego zasobu oraz kinematyka prosta konfiguracji neutralnej/zgiętej i rozszerzonego zakresu 2,3 rad. Wspólny adapter zachowuje natywne różnice dziesięciu zakresów współrzędnych i dwóch przesunięć obserwacji kolana; modele osób K1 i pamięć podręczna pozostają niezmienione. Natywne artefakty: `data/poc/runs/s2-23/`, w tym dokładne porównanie inwentarzy i skrót zasobu. Pełny zestaw na hoście: 243 testy przeszły. Dopasowanie do wideo pozostaje w S2.25.
 
 ### S2.24. Porównanie ścieżek estymacji pozy
 
-- **Status** Planned. **Zależności** S2.7, S2.8, S2.9, S2.22.
+- **Status** In progress. **Zależności** S2.7, S2.8, S2.9, S2.22.
 - **Zadanie** Wykonaj E1 na części do opracowania metody, porównując punkty obrazu P1/P2 i kompletne ścieżki 3D ze wspólnymi obserwacjami referencyjnymi bez zmiany ustawień dalszego dopasowania.
 - **Wynik** Błędy, pokrycie i czasy dla przypadków z opisanymi przekształceniami do oceny.
 - **Sprawdzenie** Użyj tych samych ID przypadków i definicji cech, raportuj wykluczenia i oddziel miary po dopasowaniu podobieństwa. Oznacz porównanie jako dotyczące kompletnych ścieżek pozy, a nie samych detektorów 2D.
