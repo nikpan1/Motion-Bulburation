@@ -111,11 +111,11 @@ Wszystkie zadania poniżej zaczynają ze statusem **Planned** i **Dowodem wykona
 
 ### S3.5. Niezależnie sprawdź dopasowanie czasu
 
-- **Status** Planned. **Zależności** S3.4.
+- **Status** Implemented. **Zależności** S3.4.
 - **Zadanie** Zbuduj testy o znanym przekształceniu czasu: jednolita szybkość, różne tempo zejścia i wstawania, pauzy, brakujące fazy, zmiana samej amplitudy i luki obserwacji; porównaj metodę liniową i DTW.
 - **Wynik** Błąd mapowania czasu, odrzucone przypadki i analiza wrażliwości; zapisany wybór ustawień DTW na podstawie danych syntetycznych i rozwojowych P4.
 - **Sprawdzenie** Odzyskanie czasu oceniane jest względem znanego mapowania z tolerancją zadeklarowaną przed benchmarkiem; pauzy z niejednoznacznym dopasowaniem są oznaczane, a mniejsza różnica kątów nie wystarcza do zaliczenia.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Polecenie `python -m motion_bulbulation.s3_benchmark` wybrało promień 10. Spełniono uprzednio ustalony próg p95 równy 3 próbkom, wstrzymano pauzę, brak wstawania i lukę, a wybrany DTW dopuścił 1 z 33 przypadków P4. Zobacz [wyniki JSON](../../../data/poc/runs/s3/alignment-benchmark.json).
 
 ### S3.6. Uruchom dopasowanie przed przetwarzaniem porównawczym
 

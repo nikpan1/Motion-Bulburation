@@ -111,11 +111,11 @@ Every task below starts as **Planned**, with **Evidence: Pending**. Dependencies
 
 ### S3.5. Verify temporal correspondence independently
 
-- **Status** Planned. **Depends on** S3.4.
+- **Status** Implemented. **Depends on** S3.4.
 - **Task** Build known-warp tests for uniform speed, descent/ascent speed changes, pauses, missing phases, amplitude-only changes and observation gaps; compare linear and DTW.
 - **Output** Temporal mapping error, rejected cases and sensitivity results; recorded choice of DTW settings using synthetic and P4 development evidence.
 - **Check** Recovery is measured against the known mapping with a tolerance declared before running the benchmark; pauses with ambiguous matches are flagged, and lower angle discrepancy alone cannot pass the benchmark.
-- **Evidence** Pending.
+- **Evidence** `python -m motion_bulbulation.s3_benchmark` selected radius 10. The predeclared 3-sample p95 recovery check passed, the pause, missing ascent and gap were withheld, and the selected DTW accepted 1 of 33 P4 cases. See [benchmark JSON](../../../data/poc/runs/s3/alignment-benchmark.json).
 
 ### S3.6. Run alignment before comparative processing
 

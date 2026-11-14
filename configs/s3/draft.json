@@ -20,7 +20,7 @@
       "max_repeated_match": 9,
       "max_local_stretch_deviation": 0.9
     },
-    "selected_radius": null
+    "selected_radius": 10
   },
   "parameters": {
     "registry": "semantic-joints-1",

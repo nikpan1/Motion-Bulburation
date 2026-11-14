@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "p95_tolerance_samples": 3,
+  "recovery_cases": [
+    "uniform_speed",
+    "different_descent_ascent"
+  ],
+  "unavailable_cases": [
+    "pause",
+    "missing_ascent",
+    "observation_gap"
+  ],
+  "amplitude_guard_deg": 20,
+  "selection": "Require all synthetic checks and at least one development case. Maximize accepted development cases, with the smaller radius first on ties; angle discrepancy does not rank radii."
+}

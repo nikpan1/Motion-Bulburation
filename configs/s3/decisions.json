@@ -7,7 +7,7 @@
     },
     {
       "task": "S3.5",
-      "decision": null
+      "decision": "Select radius 10 after the known-warp benchmark and fixed-limit P4 development sensitivity; preserve low path coverage as a finding."
     },
     {
       "task": "S3.9",
