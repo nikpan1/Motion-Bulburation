@@ -76,11 +76,11 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.6. Definicja i walidacja rekordu ruchu
 
-- **Status** Planned. **Zależności** S2.1.
+- **Status** Done. **Zależności** S2.1.
 - **Zadanie** Zaimplementuj wspólny format trajektorii, nazw stawów, czasu, układu współrzędnych, jednostek, maski braków, źródła i opcjonalnej pewności.
 - **Wynik** Serializator i walidator używane przez wszystkie adaptery trajektorii.
 - **Sprawdzenie** Zapis i odczyt zachowują wartości oraz metadane. Błędne wymiary, niemonotoniczny czas oraz niezidentyfikowane jednostki lub układy są odrzucane. Brakujące obserwacje pozostają jawne.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Rekord ruchu](../movement-record.md): sprawdzane trajektorie 2D/3D, jawne maski i deklaracje źródła, układu i jednostek przechodzą przez standardowy JSON z zachowaniem brakujących wartości. Przechodzą testy zapisu/odczytu, niepoprawnego schematu i niepewności natywnej; cały zestaw obejmuje 40 poprawnych testów.
 
 ### S2.7. Import trajektorii referencyjnych
 

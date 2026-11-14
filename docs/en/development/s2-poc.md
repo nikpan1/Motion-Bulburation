@@ -76,11 +76,11 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.6. Define and validate the movement record
 
-- **Status** Planned. **Depends on** S2.1.
+- **Status** Done. **Depends on** S2.1.
 - **Task** Implement one record format for trajectories, joint names, timestamps, coordinate system, units, missing-value mask, source, and optional confidence.
 - **Output** A serializer and validator used by all trajectory adapters.
 - **Check** A round trip preserves values and metadata. Invalid dimensions, nonmonotonic timestamps, and unidentified units or frames are rejected. Missing observations remain explicit.
-- **Evidence** Pending.
+- **Evidence** [Movement record](../movement-record.md): validated 2D/3D trajectories, explicit masks and source/frame/unit declarations serialize through standard JSON with missing values preserved. Round-trip, invalid-schema and native-uncertainty tests pass; the full suite passes 40 tests.
 
 ### S2.7. Import reference trajectories
 
