@@ -18,7 +18,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear"], default="check-config")
+    parser.add_argument("--query-features", type=Path, help="Query feature record for alignment")
+    parser.add_argument("--reference-features", type=Path, help="Reference feature record for alignment")
+    parser.add_argument("--samples", type=int, default=101, help="Normalized-progress alignment grid size")
     parser.add_argument("--movement", type=Path, help="Serialized 3D movement record for feature extraction")
     parser.add_argument("--manifest", type=Path, default=Path("data/poc/manifest.json"), help="Frozen experiment manifest")
     parser.add_argument("--case", help="Explicit manifest case ID")
@@ -37,6 +40,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config, args.output_dir)
+        if args.command == "align-linear":
+            from .alignment import export_linear
+            if args.query_features is None or args.reference_features is None:
+                raise ValueError("align-linear requires --query-features and --reference-features")
+            print(json.dumps(export_linear(args.query_features, args.reference_features,
+                                           config.output_root / "alignment.json", args.samples)))
+            return 0
         if args.command == "extract-features":
             from .features import export_features
             if args.movement is None:

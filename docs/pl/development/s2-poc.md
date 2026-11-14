@@ -108,11 +108,11 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.10. Liniowe dopasowanie czasowe
 
-- **Status** Planned. **Zależności** S2.9.
+- **Status** Done. **Zależności** S2.9.
 - **Zadanie** Próbkuj każde powtórzenie według znormalizowanego postępu, zachowując mapowanie do oryginalnych klatek.
 - **Wynik** Prosta bazowa metoda dopasowania i różnice sparowanych cech.
 - **Sprawdzenie** Sekwencja porównana ze sobą daje pomijalną różnicę. Jej jednolicie rozciągnięta w czasie kopia zostaje dopasowana z zachowaniem pierwotnego czasu trwania.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Dopasowanie czasowe](../alignment.md): `align-linear` zapisał rzeczywistą parę na 101 próbkach z oryginalnymi długościami, czasem, granicami klatek i wagami. Oba kolana mają 101 poprawnych par; brak opcjonalnej cechy tułowia jest jawny. Przeszło wszystkich 80 testów, w tym dopasowanie do siebie, równomierne rozciągnięcie czasu i brak interpolacji przez brakujące obserwacje lub klatki.
 
 ### S2.11. Dopasowanie DTW z ograniczeniami
 

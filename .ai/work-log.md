@@ -130,3 +130,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 15:00] S2.9 shared geometric features
 
 - Implemented source-linked knee flexion and verified-axis trunk features with explicit missing-data reasons and synthetic geometry checks.
+
+## [2026-11-14 15:04] S2.10 linear time alignment
+
+- Added normalized-progress comparisons with original frame mappings, preserved durations and no interpolation across missing observations.

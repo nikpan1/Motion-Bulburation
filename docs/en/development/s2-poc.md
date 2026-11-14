@@ -108,11 +108,11 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.10. Implement linear time alignment
 
-- **Status** Planned. **Depends on** S2.9.
+- **Status** Done. **Depends on** S2.9.
 - **Task** Resample each repetition onto normalized progress while preserving the mapping to original frames.
 - **Output** A simple alignment baseline and paired feature differences.
 - **Check** A sequence aligned with itself has negligible difference. A uniformly time-stretched copy aligns while retaining its original duration.
-- **Evidence** Pending.
+- **Evidence** [Time alignment](../alignment.md): `align-linear` saved a real 101-sample pair with original durations, timestamps, frame brackets and weights. Both knees have 101 valid pairs; optional trunk absence is explicit. All 80 tests passed, including self-alignment, uniform time stretching and no interpolation across missing observations or frames.
 
 ### S2.11. Implement constrained DTW
 
