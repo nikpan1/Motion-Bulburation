@@ -33,6 +33,7 @@ const S3Spatial = (() => {
     'gl_FragColor=vec4(color.rgb*mix(1.,shade,lit)+vec3(gloss*.13*lit),color.a); }',
   ].join('\n');
   const renderers = new WeakMap();
+  const timingRows = new WeakMap();
   const ident = [[1,0,0],[0,1,0],[0,0,1]];
   const origin = [0,0,0];
   const add = (a,b) => a.map((x,i)=>x+b[i]);
@@ -46,6 +47,12 @@ const S3Spatial = (() => {
   const columns = (matrix,indices) => new Float32Array(indices.flatMap(i=>matrix.map(row=>row[i])));
   const multiply = (a,b) => a.map(row=>b[0].map((_,i)=>dot(row,column(b,i))));
   const matrix4 = (r,p) => r.map((row,i)=>[...row,p[i]]).concat([[0,0,0,1]]);
+  function supportAt(scene, segment, frame) {
+    if (frame<0 || !scene.full_body_fit?.segment_support?.[segment]) return null;
+    if (!timingRows.has(scene))
+      timingRows.set(scene,new Map(scene.timing.frame_indices.map((index,row)=>[index,row])));
+    return scene.full_body_fit.segment_support[segment][timingRows.get(scene).get(frame)];
+  }
 
   function mesh(rows, cols) {
     const vertices = [], indices = [];
@@ -213,11 +220,14 @@ const S3Spatial = (() => {
         const side=selectedJoint?.endsWith('_l')?'left_':selectedJoint?.endsWith('_r')?'right_':'';
         const highlighted=selectedJoint==='back' ? id==='trunk'
           : side && markedSegments[selectedJoint.slice(0,-2)]?.some(name=>id===side+name);
+        const support=supportAt(scene,id,frame.frame_index);
         const unobserved=segment.supported_frames && frame.frame_index>=0
           ? !segment.supported_frames.includes(frame.frame_index)
           : segment.interpretation==='unobserved_assumption';
         const color=role==='corrected' ? palette.corrected : highlighted ? palette.highlight
-          : unobserved ? palette.assumption : palette[role];
+          : unobserved ? palette.assumption
+          : support==='partially_constrained' ? palette[role].map((value,i)=>.66*value+.34*palette.assumption[i])
+          : palette[role];
         drawSolid(renderer,segment.radii,transform(matrix,segment.center),multiply(rotation,segment.rotation),color,opacity);
       }
       for(const joint of Object.keys(jointNames)) {

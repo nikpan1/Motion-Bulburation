@@ -271,6 +271,7 @@ const S3Replay = (() => {
     }
     $(role+'GeometryNote').textContent = frame
       ? (neutral ? 'Pozycja neutralna modelu · podgląd geometrii.' : 'Siatka pomocnicza · szare segmenty oznaczają przyjęte założenia.')
+        +(!neutral && scene.full_body_fit ? ' Przygaszony kolor oznacza częściowe wsparcie obserwacji.' : '')
         +(presentation && compare==='overlap' && role==='query' ? ' Turkus: próba. Bursztyn: wzorzec.' : '')
         +(corrected ? ' Fiolet: zapisany efekt.' : '')
       : 'Brak dostępnej konfiguracji modelu dla tej klatki.';

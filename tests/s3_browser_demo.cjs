@@ -17,6 +17,7 @@ async function main() {
   const demonstrationVariant=process.env.S3_DEMO_VARIANT || 'P1-K1-linear';
   const mappedCase=process.env.S3_DEMO_MAPPED_CASE || 'PM_038-r015-c18';
   const mappedVariant=process.env.S3_DEMO_MAPPED_VARIANT || 'P1-K1-dtw';
+  const fullBody=process.env.S3_DEMO_FULL_BODY==='1';
   const endpoint=(await (await fetch(new URL('json/list',debug))).json()).find(t=>t.type==='page');
   const socket=new WebSocket(endpoint.webSocketDebuggerUrl);
   const errors=[], network=[], pending=new Map();
@@ -86,6 +87,22 @@ async function main() {
     await evaluate('$("next").click()');assert.equal(await evaluate('state.step'),3);
     assert.ok(await evaluate('$("s3PathReadout").textContent.includes("zapisane chwile wzorca")'));
     await capture('03-saved-correspondence');
+    if(fullBody){
+      await evaluate('setStep(4)');
+      const arm=await evaluate(`(() => {
+        const scene=S3Replay.variant().scenes.query, f=actualFrame('query');
+        const row=scene.timing.frame_indices.indexOf(f);
+        return {frame:f,armSupport:scene.full_body_fit.segment_support.right_upper_arm[row],
+          elbowSupport:scene.full_body_fit.coordinates.elbow_flex_r.support[row],
+          sameClip:document.getElementById('queryVideo').src===document.getElementById('referenceVideo').src};
+      })()`);
+      assert.ok(['observation_constrained','partially_constrained'].includes(arm.armSupport));
+      assert.equal(arm.elbowSupport,true);
+      await evaluate('$("s3Joint").value="elbow_r";$("s3Joint").dispatchEvent(new Event("change"));');
+      assert.match(await evaluate('$("s3JointValue").textContent'),/Prawy łokieć · próba [\d,.-]+° \(dopasowanie\)/);
+      await capture('09-fitted-arm-and-elbow');
+      write('full-body-support',arm);
+    }
     const dtw=at(mappedCase,mappedVariant,3,{compare:'pair',playback:'mapped'});
     await command('Page.navigate',{url:dtw});await ready();
     assert.equal(await evaluate('alignment().method'),mappedVariant.split('-').at(-1));
