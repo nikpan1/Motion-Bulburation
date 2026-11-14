@@ -69,11 +69,11 @@ Paths name proposed boundaries, not existing implementations. Reuse verified fun
 
 ## Instructions for the implementing AI
 
-This request prepares S3; it does not start its implementation. When asked to execute a task, invoke `$aidlc` yourself with this specification, the task ID and acceptance check. Recheck the installed workflow: the recorded S2 startup failure is historical, neither proof of current failure nor permission to bypass AI-DLC. Resolve delegated implementation choices from this specification; record concrete blockers and continue independent work where the workflow permits.
+Implementation began on 14 November 2026 under the author's autonomous execution request. AI-DLC rejected its suggested plan-selection command, and no active workflow was initialized. Implementation used the task specification and one implementation commit per task, with parallel work explicitly authorized.
 
 Work from English, synchronize Polish, preserve unrelated edits and exclude `papers/` from all reads and checks. Use one task-sized commit per completed task when implementation is authorized. Record changed paths, commands, results and artifact links under Evidence, then update both statuses. Keep tests focused on numerical meaning, provenance and failure behavior. Do not require new author recordings, expert availability, an LLM service or new model training to implement this stage.
 
-Every task below starts as **Planned**, with **Evidence: Pending**. Dependencies refer to this stage unless an S2 ID is explicit. The proposed order is sequential and respects all dependencies. Negative experimental findings do not justify changing frozen settings after evaluation.
+Each task records its status and verification evidence below. Dependencies refer to this stage unless an S2 ID is explicit. The frozen evaluation retains negative and unavailable results.
 
 ## Atomic implementation tasks
 
@@ -247,27 +247,27 @@ Every task below starts as **Planned**, with **Evidence: Pending**. Dependencies
 
 ### S3.22. Compare alignment and generation independently
 
-- **Status** Planned. **Depends on** S3.19.
+- **Status** Implemented. **Depends on** S3.19.
 - **Task** Run the controlled P1/K1 comparison described below on P4 development data, freezing the numerical protocol before this evaluation.
 - **Output** Matched-case results for linear/DTW and legacy/model-guided generation, including no-change and failed outcomes.
 - **Check** Each generator receives the same correspondence and interpretation within an alignment condition; report numerical effects and coverage separately from feedback quality; use known-warp error for temporal correspondence.
-- **Evidence** Pending.
+- **Evidence** `python -m motion_bulbulation.s3_evaluation compare --workers 6` completed 66 alignment conditions for 33 P4 cases. The [comparison JSON](../../../data/poc/runs/s3/evaluation/comparison.json) records both generators, source links, performance-level outcomes, costs and 3,764 verified evidence pointers.
 
 ### S3.23. Verify alternative pose routes and body models
 
-- **Status** Planned. **Depends on** S3.22, S2.24, S2.25.
+- **Status** Implemented. **Depends on** S3.22, S2.24, S2.25.
 - **Task** Apply the frozen S3 contracts to P1/K2 and P2/K1/K2 with explicit normalized diagnostics where physical scale is unresolved.
 - **Output** Compatibility and support matrix, mapped semantic quantities and route-specific failure reasons.
 - **Check** No normalized value is labeled meters; no semantic parameter is transferred by coordinate index; missing primary P2 calibration remains unavailable and does not become a completed S2 result.
-- **Evidence** Pending.
+- **Evidence** The [12-cell compatibility run](../../../data/poc/runs/s3/compatibility/compatibility.json) completed all six linear conditions and one K2 DTW condition, and recorded the five withheld DTW paths. Both P2 models retained normalized units.
 
 ### S3.24. Publish the local findings and acceptance record
 
-- **Status** Planned. **Depends on** S3.21, S3.22, S3.23.
+- **Status** Implemented. **Depends on** S3.21, S3.22, S3.23.
 - **Task** Summarize the architecture actually implemented, supported parameters, controlled comparisons, limitations and next research questions in mirrored local documentation.
 - **Output** S3 results page, reproducible commands, replay examples and task evidence; no external publication.
 - **Check** Every request has an outcome, unsupported capabilities are explicit, and the report distinguishes implementation verification, synthetic recovery, exploratory video findings and any independent human assessment.
-- **Evidence** Pending.
+- **Evidence** The [bilingual results](s3-results.md) document supported parameters, the synthetic benchmark, P4 evaluation, compatibility, reproduction commands and available replay examples. Human assessment remains separate.
 
 ## Controlled comparison and acceptance
 
@@ -290,7 +290,7 @@ The [future extensions](../future-extensions.md) remain separate. Do not turn th
 
 **Objective:** make the progression from image to points to biomechanical interpretation visually clear and engaging. The biomechanical stage should display an animated body model with solid segments and visible joints, with orbit, zoom and comparison to the reference. Immersion here means an engaging spatial browser view; a VR headset is not required.
 
-This block belongs to S3 and follows analytical tasks S3.1–S3.24. Existing S3.20–S3.21 provide functional diagnostic replay; S3.25–S3.29 add body geometry, a spatial scene and presentation controls. Every new task is `Planned`. Acceptance of the expanded S3 includes S3.29; S3.24 records the preceding analytical milestone.
+S3.20–S3.21 provide diagnostic replay. S3.25–S3.29 cover body geometry, a spatial scene and presentation controls. S3.24 records the analytical milestone, and S3.29 records demonstration acceptance.
 
 ### Visual language of the representations
 
@@ -320,11 +320,11 @@ If compatible geometry is unavailable under suitable terms, the default fallback
 
 ### S3.26. Export the model's actual segment motion
 
-- **Status** Planned. **Depends on** S3.25.
+- **Status** Implemented. **Depends on** S3.25.
 - **Task** Replay saved OpenSim coordinates and export body and joint-frame transforms for every original frame, including validated correction variants.
 - **Output** Versioned scene record: model/geometry identity, segment transforms, local mesh attachments, person scale, axes/units, availability masks, parameters and timing correspondence; linked to the S3.20 export.
 - **Check** Control points reconstructed from scene transforms match native forward kinematics within declared tolerance, including left/right identity, knee translations and scaling. Do not apply person scaling twice. Unobserved or locked parts of the full body retain explicit assumption status, and P2 retains its normalized units.
-- **Evidence** Pending.
+- **Evidence** `s3_scene.py` exported 81 query and 71 reference original native frames plus selected correction intervals. Tests verified left/right controls, knee translation and replay within 1e-5 model units.
 
 ### S3.27. Build the spatial biomechanics renderer
 

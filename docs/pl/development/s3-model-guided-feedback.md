@@ -69,11 +69,11 @@ Każdy nowy rekord zawiera schemat i rewizję, sumy kontrolne źródeł, identyf
 
 ## Instrukcja dla AI implementującego etap
 
-To zlecenie przygotowuje S3; nie rozpoczyna implementacji. Gdy użytkownik zleci wykonanie zadania, samodzielnie uruchom `$aidlc`, przekazując tę specyfikację, identyfikator zadania i kryterium sprawdzenia. Ponownie sprawdź zainstalowany proces: zapisany błąd uruchomienia S2 jest historyczny, nie dowodzi obecnej awarii i nie upoważnia do pominięcia AI-DLC. Rozstrzygaj delegowane wybory na podstawie tej specyfikacji; zapisuj konkretne blokady i kontynuuj niezależną pracę tam, gdzie proces na to pozwala.
+Implementacja rozpoczęła się 14 listopada 2026 na autonomiczne zlecenie autora. AI-DLC odrzucił zasugerowaną przez siebie komendę wyboru planu i nie uruchomił przebiegu. Prace wykonano według specyfikacji i zapisano w osobnym commicie dla każdego zadania, z wyraźną zgodą na równoległą implementację.
 
 Pracuj na wersji angielskiej, synchronizuj polską, zachowuj cudze zmiany i wyłącz `papers/` ze wszystkich odczytów i kontroli. Po autoryzowaniu implementacji wykonuj osobny commit dla ukończonego zadania. W dowodach zapisuj zmienione ścieżki, polecenia, wyniki i odnośniki do artefaktów, a następnie aktualizuj oba statusy. Testy mają sprawdzać znaczenie numeryczne, pochodzenie i zachowanie przy błędach. Implementacja etapu nie wymaga nowych nagrań autora, dostępności ekspertów, usługi LLM ani trenowania nowych modeli.
 
-Wszystkie zadania poniżej zaczynają ze statusem **Planned** i **Dowodem wykonania: Pending**. Zależności dotyczą tego etapu, chyba że wskazano identyfikator S2. Proponowana kolejność jest sekwencyjna i respektuje wszystkie zależności. Negatywny wynik eksperymentu nie uzasadnia zmieniania zamrożonych ustawień po ocenie.
+Poniżej zapisano stan i dowody weryfikacji każdego zadania. Zależności dotyczą tego etapu, chyba że wskazano identyfikator S2. W zamrożonej ocenie zachowano wyniki negatywne i niedostępne.
 
 ## Atomowe zadania implementacyjne
 
@@ -247,27 +247,27 @@ Wszystkie zadania poniżej zaczynają ze statusem **Planned** i **Dowodem wykona
 
 ### S3.22. Niezależnie porównaj dopasowanie i generowanie
 
-- **Status** Planned. **Zależności** S3.19.
+- **Status** Implemented. **Zależności** S3.19.
 - **Zadanie** Wykonaj opisane poniżej kontrolowane porównanie P1/K1 na danych rozwojowych P4, zamrażając protokół numeryczny przed tą oceną.
 - **Wynik** Wyniki tych samych przypadków dla wyrównania liniowego/DTW i starego generatora/generatora z modelem, z brakiem zmiany i błędami.
 - **Sprawdzenie** Generatory otrzymują to samo dopasowanie i interpretację dla danej metody wyrównania; oddziel efekty numeryczne i pokrycie od jakości wskazówek; dopasowanie czasu oceniaj błędem względem znanego przekształcenia.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** `python -m motion_bulbulation.s3_evaluation compare --workers 6` objęło 66 warunków dopasowania dla 33 przypadków P4. [Wyniki JSON](../../../data/poc/runs/s3/evaluation/comparison.json) zapisują oba generatory, powiązania ze źródłami, wyniki według wykonań, koszty i 3764 sprawdzone odsyłacze.
 
 ### S3.23. Sprawdź alternatywne estymatory i modele ciała
 
-- **Status** Planned. **Zależności** S3.22, S2.24, S2.25.
+- **Status** Implemented. **Zależności** S3.22, S2.24, S2.25.
 - **Zadanie** Zastosuj zamrożone kontrakty S3 do P1/K2 i P2/K1/K2, jawnie wydzielając diagnostykę znormalizowaną tam, gdzie skala fizyczna pozostaje nierozwiązana.
 - **Wynik** Macierz zgodności i podstaw oceny, zmapowane parametry o wspólnym znaczeniu oraz powody błędów poszczególnych ścieżek.
 - **Sprawdzenie** Wartość znormalizowana nie jest oznaczana jako metry; znaczenia nie przenosimy indeksem współrzędnej; brak podstawowej kalibracji metrycznej P2 pozostaje niedostępny i nie zamienia się w ukończony wynik S2.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** [Przebieg 12 warunków zgodności](../../../data/poc/runs/s3/compatibility/compatibility.json) ukończył sześć analiz liniowych i jedną DTW z K2, zapisując pięć wstrzymanych ścieżek DTW. Oba modele P2 zachowały jednostki znormalizowane.
 
 ### S3.24. Opublikuj lokalne wnioski i zapis akceptacji
 
-- **Status** Planned. **Zależności** S3.21, S3.22, S3.23.
+- **Status** Implemented. **Zależności** S3.21, S3.22, S3.23.
 - **Zadanie** Podsumuj rzeczywiście wdrożoną architekturę, obsługiwane parametry, kontrolowane porównania, ograniczenia i dalsze pytania badawcze w dokumentacji obu języków.
 - **Wynik** Strona wyników S3, powtarzalne polecenia, przykłady podglądu i dowody zadań; bez publikacji zewnętrznej.
 - **Sprawdzenie** Każde zlecenie ma wynik, nieobsługiwane możliwości są jawne, a raport oddziela weryfikację implementacji, odzyskiwanie danych syntetycznych, eksploracyjne wyniki nagrań i ewentualną niezależną ocenę człowieka.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** [Dwujęzyczne wyniki](s3-results.md) opisują dostępne parametry, próby syntetyczne, ewaluację P4, zgodność, polecenia odtworzenia oraz przykłady podglądu. Ocena przez ludzi pozostaje odrębnym zadaniem.
 
 ## Kontrolowane porównanie i akceptacja
 
@@ -290,7 +290,7 @@ Akceptacja techniczna S3 wymaga działającego generatora z identyfikowalnym poc
 
 **Cel:** wyraźnie i atrakcyjnie pokazać przejście od obrazu, przez punkty, do interpretacji biomechanicznej. Etap biomechaniczny ma prezentować animowany model ciała z bryłowymi segmentami i widocznymi stawami, z możliwością obrotu, przybliżenia i porównania ze wzorcem. Immersja oznacza tutaj przestrzenny, angażujący podgląd w przeglądarce; gogle VR nie są wymagane.
 
-Ten blok jest częścią S3, wykonywaną po zadaniach analitycznych S3.1–S3.24. Dotychczasowe S3.20–S3.21 zapewniają działający podgląd diagnostyczny; S3.25–S3.29 dodają geometrię ciała, scenę przestrzenną i warstwę prezentacyjną. Wszystkie nowe zadania mają status `Planned`. Akceptacja całego rozszerzonego S3 obejmuje również S3.29; S3.24 dokumentuje wcześniejszy kamień milowy części analitycznej.
+S3.20–S3.21 zapewniają podgląd diagnostyczny. S3.25–S3.29 obejmują geometrię ciała, scenę przestrzenną i tryb prezentacji. S3.24 dokumentuje część analityczną, a S3.29 akceptację demonstracji.
 
 ### Język wizualny kolejnych reprezentacji
 
@@ -320,11 +320,11 @@ Jeśli pasująca geometria nie jest dostępna na odpowiednich warunkach, domyśl
 
 ### S3.26. Eksportuj rzeczywisty ruch segmentów modelu
 
-- **Status** Planned. **Zależności** S3.25.
+- **Status** Implemented. **Zależności** S3.25.
 - **Zadanie** Odtwarzaj zapisane współrzędne OpenSim i eksportuj transformacje brył oraz ramek stawów dla każdej oryginalnej klatki, także dla zwalidowanych wariantów korekty.
 - **Wynik** Wersjonowany rekord sceny: tożsamość modelu i geometrii, transformacje segmentów, lokalne przyłączenia siatek, skala osoby, osie/jednostki, maski dostępności, parametry i mapowanie czasu. Powiązanie z eksportem S3.20.
 - **Sprawdzenie** Punkty kontrolne odtworzone z transformacji sceny zgadzają się z natywną kinematyką prostą w zadeklarowanej tolerancji; obejmuje to lewą/prawą stronę, przesunięcia stawu kolanowego i skalowanie. Nie skaluj geometrii osoby podwójnie. Niewyznaczone lub zablokowane części pełnej sylwetki zachowują jawny stan założenia, a P2 zachowuje jednostki znormalizowane.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** `s3_scene.py` wyeksportował 81 oryginalnych klatek próby i 71 wzorca oraz wybrane przedziały korekt. Testy sprawdziły strony ciała, translację kolan i odtwarzanie z tolerancją 1e-5 jednostki modelu.
 
 ### S3.27. Zbuduj przestrzenny renderer biomechaniki
 

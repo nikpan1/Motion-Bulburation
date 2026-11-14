@@ -4,7 +4,7 @@
 
 Update both language versions when the plan changes. Keep stage and step IDs identical.
 
-The plan progresses from research framing in S1 to a minimal implementation in S2. Use the [functional concept](../concept.md) as a starting point. Research documents and specifications belong in `docs/`; implementation and generated outputs follow the locations specified in each stage.
+The plan progresses from research framing in S1 through a minimal implementation in S2 to model-guided correction generation in S3. Use the [functional concept](../concept.md) as a starting point. Research documents and specifications belong in `docs/`; implementation and generated outputs follow the locations specified in each stage.
 
 ## Execution mode for S2
 
@@ -36,3 +36,17 @@ Current startup state and any execution blockers are recorded in the [execution 
 Status is `Partial`. Sequential implementation and local evaluation have covered all 26 tasks. S2.1 through S2.25 are `Done`; S2.26 retains `Partial` acceptance because P2's primary metric model variants lack independent physical calibration. The [complete matrix](../variant-matrix.md) records all 670 primary outcomes and 268 separate normalized diagnostic outcomes, including unavailable and failed results. The [S2 implementation specification](s2-poc.md) contains the per-task evidence.
 
 The local video-to-feedback experiment compares geometric analysis, reconstruction with existing OpenSim models, correction validation and two temporal alignment methods on the downloaded squat sample. The [technical variants specification](../technical-variants.md) names the components and experiments; [results](../poc-results.md) support continuing with a separately specified research experiment. Custom body modeling remains a later option. Current evidence establishes implementation behavior, not improved feedback quality.
+
+## S3. Temporal alignment and model-guided correction generation
+
+The [S3 specification and task evidence](s3-model-guided-feedback.md) track the analytical implementation, controlled P4 comparison and spatial replay. S3 performs observation-based alignment before comparing native biomechanical interpretations and generating model-guided corrections.
+
+| Tasks | Deliverable |
+| --- | --- |
+| S3.1–S3.6 | Separate protocol, stage contracts and verified DTW correspondence before downstream comparison. |
+| S3.7–S3.11 | Supported biomechanical parameters, their stability and aligned deviation episodes. |
+| S3.12–S3.18 | Model-guided search, interval checks, ranking and evidence-linked bilingual explanations. |
+| S3.19–S3.24 | Executable pipeline, interactive replay, controlled comparisons and local findings. |
+| S3.25–S3.29 | Animated solid body model, spatial inspection, presentation mode and a verified local demonstration. |
+
+S3 uses existing P1/P2 and K1/K2 components. The numerical policy for the P4 comparison is frozen in `configs/s3/evaluation.json`. P2 uses normalized diagnostics with physical scale unavailable. P5 was inspected in S2 and is outside the controlled S3 evaluation.

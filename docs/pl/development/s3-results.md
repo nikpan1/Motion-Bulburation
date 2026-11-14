@@ -1,0 +1,57 @@
+# Lokalne wyniki S3
+
+[English](../../en/development/s3-results.md)
+
+S3 dopasowuje obserwacje, porównuje niezależnie dopasowane parametry OpenSim w zapisanym odwzorowaniu czasowym i przeszukuje ograniczone zmiany współrzędnych natywnych. Zapisuje skutki każdej ocenionej zmiany i tworzy polskie oraz angielskie wyjaśnienia na podstawie zapisanych dowodów. [Rejestr zadań S3](s3-model-guided-feedback.md) zawiera implementację i weryfikację komponentów.
+
+## Lokalne odtworzenie
+
+Polecenia korzystają z oryginalnych nagrań i sprawdzonych artefaktów pozy, kalibracji i dopasowań S2.26. Uruchom je w katalogu głównym repozytorium, w środowisku Python projektu.
+
+```powershell
+.venv/Scripts/python.exe -m motion_bulbulation.s3_benchmark
+.venv/Scripts/python.exe -m motion_bulbulation run-s3 --case PM_038-r015-c18 --case PM_038-r002-c17 --method dtw --method linear --output data/poc/runs/s3/local-demo
+.venv/Scripts/python.exe -m motion_bulbulation.s3_evaluation compare --workers 6
+.venv/Scripts/python.exe -m motion_bulbulation.s3_evaluation compatibility --case PM_038-r002-c17 --case PM_038-r015-c18 --workers 3
+.venv/Scripts/python.exe -m motion_bulbulation export-viewer --run-dir data/poc/runs/s3/local-demo --output-dir data/poc/viewer
+.venv/Scripts/python.exe -m motion_bulbulation serve-viewer --output-dir data/poc/viewer
+```
+
+[Zamrożona konfiguracja](../../../configs/s3/evaluation.json) określa zasady porównania P4. W katalogach przebiegów zapisano protokół, sumy kontrolne źródeł, oryginalne klatki, stany niedostępności i wyniki. Ponowne uruchomienie dwóch przypadków demonstracyjnych potwierdziło zgodność 55 sum kontrolnych źródeł i dowodów. Wygenerowane dane pozostają lokalne.
+
+## Dopasowanie czasowe
+
+W syntetycznym teście przed porównaniem ustalono znane odwzorowanie faz. Dla zmiennego tempa zejścia i wstawania błąd p95 wyniósł 7,59 próbki dla dopasowania liniowego i 0,45 dla DTW z promieniem 10. Przy stałym względnym tempie obie metody mieściły się w granicach precyzji numerycznej. DTW wstrzymał porównanie dla niejednoznacznej pauzy, braku wstawania, zmiany samej amplitudy i luki w obserwacjach. Przypadek samej amplitudy pokazuje ograniczenie dopasowywania czasu na podstawie kątów kolan.
+
+Dla 33 par P4 ustalone progi dopuściły odpowiednio 0, 1 i 0 par przy promieniach 5, 10 i 15. Najczęstszymi przyczynami wstrzymania były wielokrotne dopasowania i lokalne rozciągnięcie. Dla tych nagrań brakuje znanego odwzorowania między klatkami, więc liczby opisują dostępność po zastosowaniu ustalonych progów. W zamrożonej ewaluacji pozostał promień 10. [Wyniki dopasowania](../../../data/poc/runs/s3/alignment-benchmark.json)
+
+## Parametry modelu
+
+Dostępne wielkości kątowe to obustronne natywne zgięcie kolana i kąt wyznaczony ze środków biodra, kolana i kostki modelu. Mają odrębne definicje. Przeszukiwanie ocenia skutki kątowe według znormalizowanych składników celu i regularyzacji oraz zachowuje każdy oceniony wariant. Wstrzymuje wynik przy niestabilnych danych, braku kontekstu granic lub wyczerpaniu budżetu. W próbie syntetycznej zmiana sprzężenia w modelu zmieniła wybraną grupę współrzędnych. Każdy zaakceptowany skutek oceniono oddzielnie.
+
+W przypadku stabilności PM_038-r002-c17 i jego wzorca 151 klatek obu nagrań przeszło wyznaczone trzy próby stabilności w każdej ścieżce i modelu. Maksymalna obserwowana zmiana wyniosła 2,32 stopnia w P1 i 3,35 stopnia w P2. Biodra, tułów, wysokość nad podłożem i rotacja osiowa pozostały niedostępne jako parametry wskazówek. [Dowody stabilności](../../../data/poc/s3-interpretation-evidence.json)
+
+## Porównanie kontrolowane
+
+Zamrożona ewaluacja P1/K1 obejmuje 33 przypadki zgrupowane w 18 wykonań. W każdym warunku oba generatory otrzymały to samo zapisane dopasowanie i interpretację w oryginalnym czasie. Reguła pięciu klatek korzysta z kąta kolana wyznaczonego ze środków stawów modelu. Jej kandydaturę najpierw odwzorowano na ograniczoną zmianę natywną, a następnie sprawdzono według tych samych ograniczeń modelu i zasad ciągłości co kandydatury wyznaczone z pomocą modelu.
+
+| Dopasowanie i generator | Z wybraną propozycją | Bez zmiany | Wstrzymane | Niedostępne |
+| --- | ---: | ---: | ---: | ---: |
+| Liniowe, reguła pięciu klatek | 2 | 5 | 24 | 2 |
+| Liniowe, generator z modelem | 29 | 0 | 2 | 2 |
+| DTW, reguła pięciu klatek | 0 | 1 | 0 | 32 |
+| DTW, generator z modelem | 0 | 0 | 1 | 32 |
+
+Analizę liniową ukończono dla 31 par. W dwóch brakowało odtwarzalnego dopasowania modelu dla próby. Żaden generator nie wybrał działania dla jednej dostępnej pary DTW. W wykonaniach z wybraną propozycją średnia redukcja funkcji celu dla dopasowania liniowego wyniosła 0,90 dla reguły pięciu klatek (2 wykonania) i 3,12 dla generatora z modelem (16 wykonań). Średnie podsumowują różne grupy wybranych wykonań według zamrożonej funkcji celu.
+
+Przy dopasowaniu liniowym reguła pięciu klatek oceniła 683 zmienione stany i 266 odtworzeń bez zmiany w czasie 5,87 s. Generator z modelem ocenił 158 256 zmienionych stanów i 4 278 odtworzeń bez zmiany w czasie 908,58 s, zsumowanym dla równoległych procesów. Żaden epizod nie wyczerpał budżetu. Zweryfikowano wszystkie 3764 odsyłacze w 1474 stwierdzeniach i 79 wybranych działaniach. [Wyniki wszystkich warunków](../../../data/poc/runs/s3/evaluation/comparison.json)
+
+## Zgodność ścieżek i modeli
+
+Dla dwóch przypadków sprawdzono oba dopasowania w P1/K2, P2/K1 i P2/K2. Wszystkie sześć analiz liniowych ukończono z wiarygodnymi parametrami kolan i co najmniej jedną wybraną propozycją. P1/K2 dopuścił DTW dla PM_038-r015-c18 i wstrzymał propozycję w tym warunku. Pozostałe pięć porównań DTW było niedostępnych. Położenia i reszty P2 zachowują jednostkę długości uda kalibracyjnego. Kalibracja fizyczna P2 pozostaje niedostępna. [Wyniki zgodności](../../../data/poc/runs/s3/compatibility/compatibility.json)
+
+## Interpretacja wyników
+
+Wyniki potwierdzają działanie techniczne, odzyskanie znanego dopasowania w zadeklarowanych próbach syntetycznych i obliczoną w modelu bliskość wzorca na danych P4. P4 służyło do opracowania metody, a P5 sprawdzono w S2. Nie przeprowadzono niezależnej oceny zasadności, jasności ani bezpieczeństwa klinicznego wskazówek. Małe pokrycie DTW i obserwowalność parametrów poza kolanami pozostają otwartymi pytaniami badawczymi.
+
+W Motion Lab wybierz PM_038-r015-c18 w P1/K1 i dopasowanie liniowe. Dwie oddzielne propozycje dla prawego kolana mają zapisane skutki. Widok DTW tej samej pary pokazuje dostępne dopasowanie bez epizodu kwalifikującego się do korekty. PM_038-r002-c17 pokazuje wstrzymaną ścieżkę DTW wraz z powodami. [Przebieg demonstracyjny](../../../data/poc/runs/s3/local-demo/summary.json)

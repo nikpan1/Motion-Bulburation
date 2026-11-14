@@ -4,7 +4,7 @@
 
 Aktualizuj obie wersje językowe przy każdej zmianie planu. Zachowuj te same identyfikatory etapów i kroków.
 
-Plan prowadzi od opracowania podstaw badania w S1 do minimalnej implementacji w S2. Punktem wyjścia jest [koncepcja funkcjonalna](../concept.md). Dokumenty badawcze i specyfikacje znajdują się w `docs/`, a implementacja i generowane wyniki w miejscach wskazanych dla danego etapu.
+Plan prowadzi od opracowania podstaw badania w S1, przez minimalną implementację w S2, do wyznaczania korekt z pomocą modelu w S3. Punktem wyjścia jest [koncepcja funkcjonalna](../concept.md). Dokumenty badawcze i specyfikacje znajdują się w `docs/`, a implementacja i generowane wyniki w miejscach wskazanych dla danego etapu.
 
 ## Tryb wykonania S2
 
@@ -36,3 +36,17 @@ Aktualny stan uruchomienia i ewentualne blokady wykonania zapisano w [notatce wy
 Status etapu to `Partial`. Sekwencyjna implementacja i lokalna ocena objęły wszystkie 26 zadań. S2.1 do S2.25 mają status `Done`; S2.26 zachowuje częściową akceptację `Partial`, ponieważ podstawowe metryczne warianty modeli P2 nie mają niezależnej kalibracji fizycznej. [Pełna macierz](../variant-matrix.md) zawiera wszystkie 670 rezultatów podstawowych i 268 osobnych rezultatów diagnostyki znormalizowanej, w tym wyniki niedostępne i błędy. [Specyfikacja implementacyjna S2](s2-poc.md) zawiera dowody dla każdego zadania.
 
 Lokalny eksperyment od nagrania do wskazówek porównuje analizę geometryczną, rekonstrukcję z gotowymi modelami OpenSim, walidację korekt i dwie metody dopasowania czasowego na pobranej próbce przysiadów. [Specyfikacja wariantów technicznych](../technical-variants.md) wskazuje komponenty i eksperymenty, a [wyniki](../poc-results.md) uzasadniają kontynuowanie prac w osobno określonym eksperymencie badawczym. Własny model ciała pozostaje późniejszą możliwością. Obecne dowody opisują zachowanie implementacji, nie poprawę jakości wskazówek.
+
+## S3. Wyrównanie czasowe i wyznaczanie korekt z pomocą modelu
+
+[Specyfikacja i dowody wykonania S3](s3-model-guided-feedback.md) dokumentują implementację analizy, kontrolowane porównanie na P4 i podgląd przestrzenny. S3 dopasowuje czas na podstawie obserwacji przed porównaniem interpretacji biomechanicznych i wyznaczeniem korekt z pomocą modelu.
+
+| Zadania | Rezultat |
+| --- | --- |
+| S3.1–S3.6 | Osobny protokół, kontrakty etapów i sprawdzone dopasowanie DTW przed dalszym porównaniem. |
+| S3.7–S3.11 | Parametry biomechaniczne mające podstawy do oceny, ich stabilność i przedziały dopasowanych odchyleń. |
+| S3.12–S3.18 | Przeszukiwanie z pomocą modelu, kontrole przedziałów, ranking i dwujęzyczne wyjaśnienia powiązane z dowodami. |
+| S3.19–S3.24 | Działający pipeline, interaktywny podgląd, kontrolowane porównania i lokalne wnioski. |
+| S3.25–S3.29 | Animowany bryłowy model ciała, inspekcja przestrzenna, tryb prezentacji i sprawdzona lokalna demonstracja. |
+
+S3 wykorzystuje istniejące komponenty P1/P2 i K1/K2. Polityka numeryczna porównania na P4 jest zamrożona w `configs/s3/evaluation.json`. Dla P2 dostępna jest diagnostyka znormalizowana, a skala fizyczna pozostaje niedostępna. P5 sprawdzono już w S2 i nie uwzględniono w kontrolowanej ocenie S3.
