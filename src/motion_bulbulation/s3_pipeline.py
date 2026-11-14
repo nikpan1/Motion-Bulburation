@@ -176,7 +176,12 @@ def analyze_case(output, baseline, case, report, alignment, protocol):
     cell = f"{report['route']}-{report['model']}-B1"
     if report["route"] == "P2":
         cell += "-normalized"
-    expected = case["cells"][cell]["person_models"]
+    expected = case["cells"][cell].get("person_models")
+    if not expected:
+        # A failed S2 comparison can still have usable original-time fits.
+        calibration = read_json(baseline / "calibration.json")
+        expected = {role: calibration[str(case[field])][report["route"]]["models"][report["model"]]["identity"]
+                    for role, field in (("query", "person_id"), ("reference", "reference_person_id"))}
     source = checkpoint_key(protocol, ANALYSIS_REVISION,
                             {"alignment": semantic_hash(alignment), "person_models": expected})
     if path.is_file():

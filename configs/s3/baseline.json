@@ -5,6 +5,7 @@
   "files": {
     "protocol.json": "93725f2debe39d21c8fff9de65915c544ef9b14a2f3652114f0ef309d0612c8c",
     "summary.json": "eb24714450de2085dfa22d879b1ebb0896eab7f3138ff0a57008f933e1a23b36",
-    "independent-partial-audit.json": "53770bba32890e8f34e70c5c8aad51e87d7472385b1959f057710297d8341a6e"
+    "independent-partial-audit.json": "53770bba32890e8f34e70c5c8aad51e87d7472385b1959f057710297d8341a6e",
+    "calibration.json": "3308391742e9421cb75b65f150d6a272b1ffdb410a9f3240d51476d45d3f44f7"
   }
 }
