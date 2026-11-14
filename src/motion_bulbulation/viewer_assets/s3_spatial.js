@@ -135,6 +135,19 @@ const S3Spatial = (() => {
     return points.slice(1).flatMap((end,i)=>[points[i],end]);
   }
 
+  function displacementArrow(before, after, joint, threshold) {
+    if (!joint?.startsWith('walker_knee_')) return [];
+    const name='ankle_'+joint.at(-1);
+    const base=jointWorld(before,name), tip=jointWorld(after,name);
+    if (!base || !tip) return [];
+    const delta=minus(tip,base), length=Math.hypot(...delta);
+    if (length<threshold) return [];
+    const direction=scale(delta,1/length);
+    const back=minus(tip,scale(direction,Math.min(length*.35,threshold*4)));
+    const wing=scale(normal([-direction[1],direction[0],0]),Math.min(length*.18,threshold*2));
+    return [base,tip,tip,add(back,wing),tip,minus(back,wing)];
+  }
+
   function hitTest(canvas,x,y) {
     const rect=canvas.getBoundingClientRect(), renderer=renderers.get(canvas);
     if (!renderer) return null;
@@ -212,6 +225,8 @@ const S3Spatial = (() => {
     if (selectedJoint) {
       gl.disable(gl.DEPTH_TEST);
       for (const {scene,frame,role} of models) drawLines(renderer,angleArc(frame,selectedJoint,scene.thigh_length*.38),palette[role]);
+      const query=models.find(model=>model.role==='query'), corrected=models.find(model=>model.role==='corrected');
+      if (query && corrected) drawLines(renderer,displacementArrow(query.frame,corrected.frame,selectedJoint,query.scene.thigh_length*.012),palette.corrected);
       gl.enable(gl.DEPTH_TEST);
     }
     return 'ok';

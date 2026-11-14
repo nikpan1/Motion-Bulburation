@@ -68,6 +68,8 @@ async function loadCase() {
   $('play').disabled=true;
   try {
     const next=await fetchJSON(item.url); if(request!==loading)return;
+    if(next.schema_version===2 && typeof S3Replay==='undefined')
+      throw Error('Brakuje plików odtwarzania S3. Uruchom ponownie serwer z bieżącej wersji projektu.');
     data=next;
     if (isS3()) S3Replay.load();
     for (const role of ['query','reference']) {
@@ -80,6 +82,10 @@ async function loadCase() {
     configure();
     await Promise.all(['query','reference'].map(role=>waitVideo($(role+'Video'))));
     if(request!==loading)return;
+    if (isS3() && !alignment()) {
+      const original = data.videos.reference;
+      $('referenceVideo').currentTime=original.first_frame/original.fps+.001;
+    }
     seekProgress(state.progress); $('play').disabled=false;
   } catch(e) {if(request===loading)error(e.message);}
 }
@@ -93,7 +99,7 @@ function waitVideo(video) {
   });
 }
 function isS3() {return data?.schema_version===2 && typeof S3Replay!=='undefined';}
-function routeData() {return isS3() ? S3Replay.variant() : data?.routes[state.route];}
+function routeData() {return isS3() ? S3Replay.variant() : data?.routes?.[state.route];}
 function fit(role) {return state.route==='P2' && state.scope==='primary' ? null : routeData()?.models?.[state.model]?.[role];}
 function key(variant) {return state.route+(variant==='B0'?'':`-${state.model}`)+`-${variant}`+(state.route==='P2'&&state.scope==='normalized'&&variant!=='B0'?'-normalized':'');}
 function cell(variant) {return data?.cells[key(variant)];}

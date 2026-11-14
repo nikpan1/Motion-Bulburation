@@ -18,14 +18,19 @@ nav{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0}.transpor
 .presentation #s3PresentationBar{margin-top:0}
 #s3PresentationVariant{font-weight:650;color:var(--muted);margin-left:auto}
 .presentation .stage-heading{margin:4px 0}
+.presentation .stage-heading h2{font-size:19px}
+.presentation .stage-heading p,.presentation .geometry-label{display:none}
+.presentation #scopeNotice{margin:4px 0;padding:4px 10px}
+.presentation .player-heading{padding:5px 12px}
 .presentation .players.single{grid-template-columns:minmax(0,1fr)}
 .presentation .players.single .player{width:min(100%,980px);margin:0 auto}
-.presentation .video-wrap{aspect-ratio:auto;height:min(58vh,520px)}
+.presentation .video-wrap{aspect-ratio:auto;height:clamp(180px,calc(100vh - 357px),520px)}
 .presentation[data-representation="spatial_pose"] .video-wrap,
 .presentation[data-representation="interpretation"] .video-wrap,
 .presentation[data-representation="deviations"] .video-wrap,
 .presentation[data-representation="proposals"] .video-wrap{display:none}
-.presentation .geometry canvas{height:min(54vh,530px)}
+.presentation .geometry canvas{height:clamp(200px,calc(100vh - 455px),570px)}
+.presentation[data-representation="proposals"] .geometry canvas{height:clamp(190px,calc(100vh - 495px),530px)}
 .presentation #s3Path{height:min(50vh,350px)}
 .presentation .transport{box-shadow:none}
 @media(max-width:1050px){.s3-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}

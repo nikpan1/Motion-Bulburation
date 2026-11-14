@@ -17,7 +17,11 @@ const S3Replay = (() => {
   const statuses = {ok:'Dostępny', unavailable:'Niedostępny', failed:'Błąd', withheld:'Wstrzymano',
     no_change:'Bez zmiany', selected:'Wybrano', alternative:'Alternatywa', rejected:'Odrzucono'};
   let variantKey, alternativeId = null, shownCase;
-  const restore = (name,fallback) => params.get(name) ?? saved[name] ?? fallback;
+  const restore = (name,fallback) => {
+    const fromUrl = new URLSearchParams(location.search).get(name);
+    try {return fromUrl ?? JSON.parse(localStorage.getItem('motion-debug-v1'))?.[name] ?? fallback;}
+    catch {return fromUrl ?? fallback;}
+  };
   const bounded = (value,low,high,fallback) => Number.isFinite(Number(value))
     ? Math.max(low,Math.min(high,Number(value))) : fallback;
   let selectedJoint = restore('joint',''), neutral = false;
@@ -361,6 +365,9 @@ const S3Replay = (() => {
       const payload=record('explanation')?.payload;
       return (payload?.text?.pl ? '<p>'+esc(payload.text.pl)+'</p>' : '')
         +(payload?.episodes||[]).map(entry=>'<article><h3>'+esc(entry.episode_id)+'</h3><p>'+esc(entry.text?.pl)+'</p>'
+          +(entry.claims||[]).map(claim=>'<div><strong>'+esc(claim.kind)+'</strong>'+links(Object.fromEntries(
+            (claim.evidence||[]).flatMap(({source,pointer})=>variant().evidence[source]
+              ? [[source+' '+pointer,variant().evidence[source]]] : [])))+'</div>').join('')
           +details('Twierdzenia i wskaźniki dowodu',entry.claims)+'</article>').join('')
         +links(variant()?.evidence);
     }
