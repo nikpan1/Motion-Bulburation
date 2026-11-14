@@ -230,6 +230,11 @@ def test_explanation_evidence_excludes_rejected_and_missing_actions():
     from motion_bulbulation.model_proposals import prioritize_proposals
 
     episode = prioritize_proposals([_synthetic_trial(3)])[0]
+    selected = _selected(episode)
+    names = {"a": "knee_angle_l", "b": "knee_angle_r"}
+    selected["amplitudes_deg"] = {names[key]: value for key, value in selected["amplitudes_deg"].items()}
+    for frame in selected["frames"]:
+        frame["delta_rad"] = {names[key]: value for key, value in frame["delta_rad"].items()}
     proposals, protocol = _proposal_envelope(episode)
     explanation = build_explanations(proposals, protocol)["payload"]["episodes"][0]
     assert [claim["kind"] for claim in explanation["claims"]] == [
@@ -264,8 +269,8 @@ def test_bilingual_feedback_preserves_direction_interval_and_disposition():
     }
     english = render_explanation(episode, "en")
     polish = render_explanation(episode, "pl")
-    assert "From 1.25 to 2.50 s." in english and "Od 1,25 do 2,50 s." in polish
-    assert "Decrease right knee flexion" in english and "Zmniejsz stopniowo zgięcie prawego kolana" in polish
+    assert "In the video, from 1.25 to 2.50 s." in english and "W nagraniu, od 1,25 do 2,50 s." in polish
+    assert "Try reducing right-knee bend" in english and "Spróbuj stopniowo zmniejszać zgięcie prawego kolana" in polish
     assert "8.0°" in english and "8,0°" in polish
     assert "27.0°" in english and "27,0°" in polish
     episode["claims"][3]["values"]["after_mean_deg"] = 26
@@ -273,7 +278,7 @@ def test_bilingual_feedback_preserves_direction_interval_and_disposition():
     episode.update(status="withheld", reason="native_evaluation_budget_exhausted")
     assert "evaluation limit" in render_explanation(episode, "en")
     assert "limit ocen" in render_explanation(episode, "pl")
-    assert "Zmniejsz" not in render_explanation(episode, "pl")
+    assert "Spróbuj" not in render_explanation(episode, "pl")
 
 
 if __name__ == "__main__":

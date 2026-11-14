@@ -7,13 +7,18 @@ from .experiment_manifest import semantic_hash
 from .s3_records import make_record, validate_record
 
 LANGUAGES = ("en", "pl")
-PARAMETER_LABELS = {
-    "left_knee_flexion": ("left knee flexion", "zgięcie lewego kolana"),
-    "right_knee_flexion": ("right knee flexion", "zgięcie prawego kolana"),
-    "left_knee_shape_angle": ("left knee bend estimated from model joint centers", "zgięcie lewego kolana oszacowane ze środków stawów modelu"),
-    "right_knee_shape_angle": ("right knee bend estimated from model joint centers", "zgięcie prawego kolana oszacowane ze środków stawów modelu"),
-    "knee_angle_l": ("left knee flexion in the model", "zgięcie lewego kolana w modelu"),
-    "knee_angle_r": ("right knee flexion in the model", "zgięcie prawego kolana w modelu"),
+RENDERING_REVISION = "video-coaching-2"
+KNEE_SIDES = {
+    "knee_angle_l": ("left", "lewego"),
+    "knee_angle_r": ("right", "prawego"),
+}
+SCOPE_NOTE = {
+    "en": "Angles and effects are model estimates. Each suggestion is evaluated separately against this reference recording.",
+    "pl": "Kąty i efekty są szacunkami z modelu. Każdą wskazówkę oceniono osobno względem tego nagrania wzorcowego.",
+}
+NO_EPISODES = {
+    "en": "No adjustment to suggest. The analyzed frames did not yield an eligible interval for correction.",
+    "pl": "Brak wskazówki do korekty. W analizowanych klatkach nie znaleziono przedziału spełniającego kryteria.",
 }
 DISPOSITIONS = {
     "no_change_or_improvement_below_margin": (
@@ -25,12 +30,12 @@ DISPOSITIONS = {
         "Nie wybrano korekty, ponieważ wyszukiwanie osiągnęło limit ocen.",
     ),
     "original_boundary_context_missing": (
-        "The episode lacks neighboring original frames needed to check both transitions.",
-        "Brakuje sąsiednich klatek źródłowych potrzebnych do sprawdzenia obu przejść.",
+        "No suggestion. There are too few usable frames to check how the change would start and end.",
+        "Brak wskazówki. Za mało klatek, by sprawdzić początek i koniec planowanej zmiany.",
     ),
     "target_support_or_boundary_context_missing": (
-        "The target parameter lacks sufficient support in the interval or its neighboring frames.",
-        "Brakuje wystarczających danych dla parametru w przedziale lub sąsiednich klatkach.",
+        "No suggestion. The angle could not be estimated reliably throughout the interval and its neighboring frames.",
+        "Brak wskazówki. Kąta nie dało się wiarygodnie oszacować w całym przedziale i w sąsiednich klatkach.",
     ),
     "unsupported_episode_replay": (
         "The saved configurations or supported measurements could not be reproduced.",
@@ -49,12 +54,12 @@ DISPOSITIONS = {
         "Nie udało się zweryfikować konfiguracji modelu bez zmian.",
     ),
     "duplicate_change": (
-        "A higher-ranked suggestion already represents this adjustment.",
-        "Tę samą korektę przedstawia propozycja sklasyfikowana wyżej.",
+        "The same adjustment is covered by a higher-ranked suggestion.",
+        "Tę samą zmianę opisuje wskazówka wyświetlona wyżej.",
     ),
     "overlapping_interval": (
-        "A higher-ranked suggestion covers the same part of the movement.",
-        "Propozycja sklasyfikowana wyżej obejmuje tę samą część ruchu.",
+        "A higher-ranked suggestion covers this part of the movement.",
+        "Ten fragment ruchu obejmuje wskazówka wyświetlona wyżej.",
     ),
     "incomplete_selected_evidence": (
         "The recorded evidence is incomplete for the proposed adjustment.",
@@ -84,10 +89,12 @@ def _observation_claim(proposals: dict, criterion: dict, path: str) -> dict | No
         return None
     return _claim("observation", {
         "case_id": identity["case_id"], "frame_indices": frames, "timestamps_s": times,
-        "observation_sha256": identity["observation_sha256"],
+        "observation_sha256": identity["observation_sha256"], "time_basis": "source_video",
+        "phase": criterion.get("phase"),
     }, _pointer("proposals", f"/identities/{role}"),
         _pointer("proposals", f"/timing/{role}"),
-        _pointer("proposals", path + "/criterion/frame_indices"))
+        _pointer("proposals", path + "/criterion/frame_indices"),
+        _pointer("proposals", path + "/criterion/timestamps_s"))
 
 
 def _interpretation_claim(criterion: dict, path: str, sources: dict) -> dict | None:
@@ -135,7 +142,8 @@ def _selected_claims(episode: dict, criterion: dict, path: str) -> list:
             or any(not row.get("constraints", {}).get("passes") for row in frames)):
         return []
     effect = [item.get("semantic_after", {}).get(parameter) for item in frames]
-    if any(type(value) not in (int, float) or not math.isfinite(value) for value in effect):
+    if (any(type(value) not in (int, float) or not math.isfinite(value) for value in effect)
+            or len(effect) != len(criterion.get("reference_deg", []))):
         return []
     if not selected.get("amplitudes_deg"):
         return []
@@ -145,13 +153,18 @@ def _selected_claims(episode: dict, criterion: dict, path: str) -> list:
         if any(type(value) not in (int, float) or not math.isfinite(value) for value in values):
             return []
         peak_changes[name] = math.degrees(max(values, key=abs))
+        if (not peak_changes[name]
+                or math.copysign(1, peak_changes[name]) != math.copysign(1, selected["amplitudes_deg"][name])):
+            return []
     claims = [
         _claim("proposed_change", {"peak_native_changes_deg": peak_changes, "parameter": parameter},
                _pointer("proposals", location + "/frames"),
                _pointer("proposals", path + "/selected_alternative_id")),
-        _claim("predicted_effect", {"parameter": parameter, "after_mean_deg": statistics.mean(effect)},
+        _claim("predicted_effect", {"parameter": parameter, "after_mean_deg": statistics.mean(effect),
+                                    "reference_mean_deg": statistics.mean(criterion["reference_deg"])},
                _pointer("proposals", location + "/frames"),
-               _pointer("proposals", location + "/continuity")),
+               _pointer("proposals", location + "/continuity"),
+               _pointer("proposals", path + "/criterion/reference_deg")),
     ]
     baselines = [(i, item) for i, item in enumerate(alternatives)
                  if item.get("status") == "evaluated" and item.get("amplitudes_deg") == {}]
@@ -159,6 +172,11 @@ def _selected_claims(episode: dict, criterion: dict, path: str) -> list:
             and type(episode.get("rank")) is int and episode.get("improvement") is not None
             and episode.get("rank_reason") and episode.get("combination_status") == "evaluated_independently"):
         baseline_index, baseline = baselines[0]
+        before, after = baseline["objective"]["total"], selected["objective"]["total"]
+        if not all(math.isfinite(value) for value in (before, after, episode["improvement"])) or (
+            not math.isclose(before - after, episode["improvement"], abs_tol=1e-9) or before <= after
+        ):
+            return []
         claims.append(_claim("selection", {
             "rank": episode["rank"], "improvement": episode["improvement"],
             "before_total": baseline["objective"]["total"], "after_total": selected["objective"]["total"],
@@ -171,12 +189,28 @@ def _selected_claims(episode: dict, criterion: dict, path: str) -> list:
 
 
 def _parameter_name(name: str, language: str) -> str:
-    return PARAMETER_LABELS.get(name, (name.replace("_", " "), name))[LANGUAGES.index(language)]
+    sides = {"left": "lewego", "right": "prawego"}
+    side = name.split("_")[0]
+    if side in sides and name.endswith(("_knee_shape_angle", "_knee_flexion")):
+        return f"{side}-knee bend" if language == "en" else f"zgięcie {sides[side]} kolana"
+    return name.replace("_", " ")
 
 
 def _number(value: float, language: str, digits: int = 1) -> str:
     result = f"{value:.{digits}f}"
     return result if language == "en" else result.replace(".", ",")
+
+
+def _action(coordinate: str, peak: float, language: str) -> str:
+    side = KNEE_SIDES.get(coordinate)
+    if side is None:
+        return ""
+    amount = _number(abs(peak), language)
+    if language == "en":
+        direction = "increasing" if peak > 0 else "reducing"
+        return f"Try {direction} {side[0]}-knee bend gradually by up to {amount}°."
+    direction = "zwiększać" if peak > 0 else "zmniejszać"
+    return f"Spróbuj stopniowo {direction} zgięcie {side[1]} kolana, maksymalnie o {amount}°."
 
 
 def render_explanation(episode: dict, language: str) -> str:
@@ -188,30 +222,33 @@ def render_explanation(episode: dict, language: str) -> str:
     if observation := claims.get("observation"):
         start, end = (observation["timestamps_s"][i] for i in (0, -1))
         start, end = _number(start, language, 2), _number(end, language, 2)
-        parts.append(f"From {start} to {end} s." if english else f"Od {start} do {end} s.")
+        phrase = {
+            "descent": ("as you lower", "podczas schodzenia w dół"),
+            "ascent": ("as you rise", "podczas wstawania"),
+        }.get(observation.get("phase"))
+        time = f"In the video, from {start} to {end} s" if english else f"W nagraniu, od {start} do {end} s"
+        parts.append(f"{time}, {phrase[LANGUAGES.index(language)]}." if phrase else f"{time}.")
     if interpretation := claims.get("interpretation"):
         parameter = _parameter_name(interpretation["parameter"], language)
         query = _number(interpretation["query_mean_deg"], language)
         reference = _number(interpretation["reference_mean_deg"], language)
-        parts.append(f"The estimated mean for {parameter} was {query}° versus {reference}° in the matched reference."
-                     if english else f"Dla parametru „{parameter}” średnia wyniosła {query}°, a w dopasowanym nagraniu wzorcowym {reference}°.")
+        parts.append(f"The model estimated an average {parameter} of {query}°, compared with {reference}° in the reference."
+                     if english else f"Średnie {parameter} według modelu to {query}°, a we wzorcu {reference}°.")
     if episode["status"] == "selected" and {"proposed_change", "predicted_effect", "selection"}.issubset(claims):
-        actions = []
-        for coordinate, peak in claims["proposed_change"]["peak_native_changes_deg"].items():
-            direction = ("Increase" if peak > 0 else "Decrease") if english else ("Zwiększ" if peak > 0 else "Zmniejsz")
-            parameter = _parameter_name(coordinate, language)
-            amount = _number(abs(peak), language)
-            actions.append(f"{direction} {parameter} gradually by up to {amount}°."
-                           if english else f"{direction} stopniowo {parameter} maksymalnie o {amount}°.")
-        parts.extend(actions)
         effect = claims["predicted_effect"]
-        after = _number(effect["after_mean_deg"], language)
-        parameter = _parameter_name(effect["parameter"], language)
-        improvement = _number(claims["selection"]["improvement"], language, 3)
-        parts.append(
-            f"For this adjustment alone, forward evaluation predicts a mean of {after}° for {parameter} and a reduction of {improvement} in the reference comparison score."
-            if english else f"Dla tej korekty ocenianej osobno model przewiduje średnio {after}° dla parametru „{parameter}” i spadek wyniku porównania ze wzorcem o {improvement}."
-        )
+        for coordinate, peak in claims["proposed_change"]["peak_native_changes_deg"].items():
+            if action := _action(coordinate, peak, language):
+                parts.append(action)
+        predicted = _number(effect["after_mean_deg"], language)
+        reference, before = effect.get("reference_mean_deg"), claims.get("interpretation", {}).get("query_mean_deg")
+        closer = (reference is not None and before is not None
+                  and abs(effect["after_mean_deg"] - reference) < abs(before - reference) - 1e-9)
+        if closer:
+            parts.append(f"With this adjustment, the model predicts an average of {predicted}°, closer to the reference."
+                         if english else f"Po tej zmianie model przewiduje średnio {predicted}°, czyli bliżej wzorca.")
+        else:
+            parts.append(f"The predicted average is {predicted}°. The model gave this change a better overall score."
+                         if english else f"Przewidywana średnia to {predicted}°. Model lepiej ocenił ten ruch w porównaniu ze wzorcem.")
     else:
         fallback = ("No adjustment was selected.", "Nie wybrano korekty.")
         parts.append(DISPOSITIONS.get(episode["reason"], fallback)[LANGUAGES.index(language)])
@@ -233,7 +270,8 @@ def build_explanations(proposals: dict, protocol: dict) -> dict:
             claims.append(target)
         if status == "selected":
             selected = _selected_claims(episode, criterion, path) if observation and interpretation else []
-            if len(selected) == 3:
+            if (len(selected) == 3
+                    and set(selected[0]["values"]["peak_native_changes_deg"]).issubset(KNEE_SIDES)):
                 claims.extend(selected)
             else:
                 status, reason = "withheld", "incomplete_selected_evidence"
@@ -252,13 +290,13 @@ def build_explanations(proposals: dict, protocol: dict) -> dict:
     if explained:
         text = {lang: "\n\n".join(episode["text"][lang] for episode in explained) for lang in LANGUAGES}
     else:
-        text = {"en": "No supported episode supplied an eligible correction target.",
-                "pl": "Brakuje epizodu z wystarczającymi danymi do określenia celu korekty."}
+        text = dict(NO_EPISODES)
     return make_record(
         "explanation", protocol, identities=proposals["identities"], timing=proposals["timing"],
         sources={**proposals["sources"], "proposals": semantic_hash(proposals)},
         units={"angles": "deg", "time": "s", "score": "dimensionless"},
-        payload={"episodes": explained, "text": text, "criterion_exclusions": proposals["payload"].get(
+        payload={"episodes": explained, "text": text, "scope_note": SCOPE_NOTE,
+                 "rendering_revision": RENDERING_REVISION, "criterion_exclusions": proposals["payload"].get(
             "criteria", {}).get("payload", {}).get("excluded", [])},
         status="ok" if explained else "withheld", reasons=[] if explained else ["no_explained_episodes"],
     )
