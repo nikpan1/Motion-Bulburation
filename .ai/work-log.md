@@ -26,3 +26,27 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-13 23:51] AI-DLC implementation guidance
 
 - Documented how to start implementation in AI-DLC and record verification results in both versions of the development plan.
+
+## [2026-11-14 11:26] Parallel documentation trees
+
+- Organized documentation into matching English and Polish trees and documented how the author and AI agents keep them synchronized.
+
+## [2026-11-14 11:34] Research problem and abstract drafts
+
+- Drafted the research problem and abstract in both languages and documented the proposed coach and exercise participant scenario.
+
+## [2026-11-14 11:45] Expert evaluation in the study design
+
+- Updated the bilingual research problem and abstract to reflect the author's decision to use expert assessment.
+
+## [2026-11-14 11:54] Research framing
+
+- Reframed the bilingual research problem and abstract around video-based human movement analysis and clarified the role of explainability in evaluating individual corrections.
+
+## [2026-11-14 12:07] Abstract wording and study scope
+
+- Updated the bilingual abstract with the agreed objective and kept exercise recordings as the scope of the study in the research problem.
+
+## [2026-11-14 12:09] Preliminary abstract and reviewer availability
+
+- Removed the commitment to expert review from both abstracts and documented reviewer availability as an open dependency in the research plan.

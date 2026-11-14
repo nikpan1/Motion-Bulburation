@@ -2,7 +2,7 @@
 
 Motion-Bulbulation analyzes human movement during exercise using computer vision. It compares a person’s movement with a reference recording of the same exercise to identify where in the movement a change may be needed. It uses a biomechanical model to check proposed adjustments against joint movement limits, then shows what to change and explains why.
 
-[Project concept](docs/concept.md)
+Project concept ([English](docs/en/concept.md), [Polski](docs/pl/concept.md))
 
 ## Concept visualizations
 

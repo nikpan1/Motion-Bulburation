@@ -4,7 +4,7 @@ Motion-Bulbulation analyzes human movement during exercise using computer vision
 
 ## Markdown Language
 
-Write Markdown files in English, including `AGENTS.md` and files intended for AI agents. Maintain the main development plan in both [English](docs/development/README.md) and [Polish](docs/development/README.pl.md), and update both versions together.
+Write Markdown files outside `docs/` in English, including `AGENTS.md` and agent instructions.
 
 ## Communication
 
@@ -18,7 +18,7 @@ The project includes a planned master's thesis in English, typeset in LaTeX.
 
 ## Project Documentation
 
-Keep project documentation in `docs/`. Update the affected documentation as part of each change it describes.
+Keep project documentation in parallel trees under `docs/en/` and `docs/pl/` with matching relative paths. AI agents work from the English tree, and the author works from the Polish tree. When either version changes, update its counterpart as part of the same change, including changes the author makes in Polish.
 
 ## AI Logs
 

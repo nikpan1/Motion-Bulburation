@@ -1,5 +1,7 @@
 # S[number]. [Stage name]
 
+[Polski](../../pl/development/stage-template.md)
+
 Copy this template into a stage document and replace the placeholders. Keep the IDs from the [development plan](README.md) for existing steps.
 
 | Field | Value |

@@ -1,5 +1,7 @@
 # Motion-Bulbulation concept
 
+[Polski](../pl/concept.md)
+
 Motion-Bulbulation analyzes how a person performs an exercise and gives them specific adjustments to try. It uses a reference recording of the same exercise to guide the comparison and a biomechanical model to check proposed adjustments against joint movement limits.
 
 ## What the user provides
@@ -24,4 +26,8 @@ For example, if a squat variation calls for a specific depth and the person star
 
 If the comparison supports no adjustment, the system reports that outcome. If a recording provides too little evidence for a reliable comparison, the system identifies what was missing and suggests how to record it again.
 
-See the development process for the proposed stages and completion criteria ([English](development/README.md), [Polski](development/README.pl.md)).
+## Coach and exercise participant scenario
+
+A coach could upload reference recordings and assign exercises to individual participants. Participants could record their own performance and get feedback between coaching sessions. If a clear issue recurs across recordings, the platform could notify the coach so they can review it.
+
+See the [research problem](problem.md) for the proposed study and the [development process](development/README.md) for the planned work.
