@@ -14,7 +14,7 @@ S2 is exploratory. Its outcome is evidence about integration feasibility, recons
 
 ## Instructions for the implementing AI
 
-The author replaced the AI-DLC requirement for this S2 implementation with direct sequential subagent execution; follow the [development plan](README.md) and commit each completed task separately. Implement the named step and its prerequisites, preserving existing work. Read the English specification and synchronize affected Polish documents. Source code belongs in `src/motion_bulbulation/`, focused regression checks in `tests/`, and generated data in `data/poc/`. These paths are proposed conventions to establish in S2.1.
+Implement each named S2 task through a sequential subagent, preserving existing work, verifying locally and committing each task separately. AI-DLC startup has been attempted but is blocked by an inconsistent plan-selection command; do not describe this run as an active AI-DLC lifecycle. Read the English specification and synchronize affected Polish documents. Source code belongs in `src/motion_bulbulation/`, focused regression checks in `tests/`, and generated data in `data/poc/`.
 
 Every step starts as `Planned`. A completed step must record its implemented path, verification command and result in its Evidence field. Mark it `Done` in both versions after its completion criterion passes. If a dependency fails, record the concrete cause and the affected comparison. Existing diagnostic components may still be developed using the reference trajectories.
 
@@ -51,11 +51,12 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.3. Audit the downloaded sample
 
-- **Status** Planned. **Depends on** S2.1.
+- **Status** Done. **Depends on** S2.1.
 - **Task** Implement a read-only inventory of the videos, annotations, and 30 FPS joint arrays. Check checksums and verify frame-index, unit, axis, and fourth-component semantics against source documentation.
 - **Output** `data/poc/audit.json` and a bilingual data-format note.
 - **Check** Account for the four videos and 40 annotations. Flag missing files, out-of-range annotations, invalid trajectory values, and unresolved semantics explicitly.
-- **Evidence** Pending.
+- **Evidence** [Sample format audit](../data-format.md): `audit-data` produced `data/poc/audit.json`; all 20 checksums, four decoded videos, six 30 FPS arrays and 40 annotations passed integrity checks. PM_038 has 2474 video frames versus 2475 trajectory frames; units, indexing and projection assumptions remain explicit warnings. All 13 tests passed.
+
 
 ### S2.4. Freeze the experiment manifest
 

@@ -14,7 +14,7 @@ S2 ma charakter rozpoznawczy. Wynikiem są informacje o wykonalności integracji
 
 ## Instrukcje dla AI wykonującego zadanie
 
-Autor zastąpił wymóg AI-DLC dla tej implementacji S2 bezpośrednim, sekwencyjnym wykonaniem przez subagentów; stosuj [plan prac](README.md) i zapisuj każde ukończone zadanie w osobnym commicie. Wykonaj wskazany krok i jego zależności, zachowując istniejącą pracę. Czytaj specyfikację angielską i synchronizuj zmieniane polskie dokumenty. Kod umieszczaj w `src/motion_bulbulation/`, ukierunkowane sprawdzenia regresji w `tests/`, a wygenerowane dane w `data/poc/`. Są to proponowane konwencje do ustanowienia w S2.1.
+Wykonuj każde zadanie S2 przez kolejnego subagenta, zachowując istniejącą pracę, sprawdzając wynik lokalnie i tworząc osobny commit. Próba uruchomienia AI-DLC napotkała niespójne polecenie wyboru planu; nie opisuj tego przebiegu jako aktywnego procesu AI-DLC. Czytaj specyfikację angielską i synchronizuj dokumentację polską. Kod umieszczaj w `src/motion_bulbulation/`, testy w `tests/`, a wyniki w `data/poc/`.
 
 Każdy krok zaczyna ze statusem `Planned`. Po wykonaniu wpisz lokalizację implementacji, polecenie weryfikacji i jego wynik w polu „Dowód wykonania”. Oznacz krok jako `Done` w obu językach po spełnieniu kryterium ukończenia. Gdy zależność nie działa, zapisz konkretną przyczynę i dotknięte nią porównanie. Dostępne komponenty diagnostyczne można dalej rozwijać na trajektoriach referencyjnych.
 
@@ -51,11 +51,12 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.3. Audyt pobranej próbki
 
-- **Status** Planned. **Zależności** S2.1.
+- **Status** Done. **Zależności** S2.1.
 - **Zadanie** Zaimplementuj inwentaryzację nagrań, adnotacji i tablic stawów 30 FPS w trybie odczytu. Sprawdź sumy kontrolne oraz znaczenie indeksów klatek, jednostek, osi i czwartej wartości na podstawie dokumentacji źródłowej.
 - **Wynik** `data/poc/audit.json` i dwujęzyczna notatka o formacie danych.
 - **Sprawdzenie** Uwzględnij cztery nagrania i 40 adnotacji. Jawnie oznacz brakujące pliki, granice poza zakresem, błędne wartości trajektorii i nierozstrzygnięte znaczenie pól.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Audyt formatu próbki](../data-format.md): `audit-data` zapisało `data/poc/audit.json`; 20 sum kontrolnych, cztery zdekodowane filmy, sześć tablic 30 FPS i 40 anotacji przeszło kontrolę integralności. PM_038 ma 2474 klatki filmu i 2475 klatek trajektorii; jednostki, numeracja i projekcja pozostają jawnymi ostrzeżeniami. Wszystkie 13 testów przeszło.
+
 
 ### S2.4. Ustalenie manifestu eksperymentu
 

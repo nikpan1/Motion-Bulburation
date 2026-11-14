@@ -4,7 +4,7 @@
 
 ## Aktualna zmiana trybu wykonania
 
-Autor następnie zezwolił na bezpośrednią kolejną implementację przez subagentów bez AI-DLC, testowanie lokalne i osobny commit dla zadania. Poniższe ustalenia gotowości AI-DLC mają charakter historyczny i nie blokują obecnego przebiegu. Nadal obowiązują zasady integralności danych, eksperymentów, weryfikacji i rzetelnego statusu.
+Autor zezwolił na samodzielną, kolejną implementację przez subagentów, lokalne testy i osobny commit dla zadania. Uruchomienie wymaganego AI-DLC nie powiodło się, ponieważ zainstalowane narzędzie odrzuca własne sugerowane polecenie wyboru planu. Należy jawnie zachować to ograniczenie podczas dalszej realizacji zlecenia. Obowiązują zasady integralności danych, weryfikacji i rzetelnego statusu.
 
 ## Wniosek i zakres
 

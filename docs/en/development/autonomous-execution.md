@@ -4,7 +4,7 @@
 
 ## Current execution override
 
-The author subsequently authorized direct sequential subagent implementation without AI-DLC, local testing and one commit per task. The AI-DLC readiness findings below are historical and do not gate the current run. All data integrity, experimental, verification and honest-status rules remain applicable.
+The author authorized autonomous sequential subagent implementation, local testing and one commit per task. The requested AI-DLC startup currently fails because the installed engine rejects its own suggested plan-selection command. Preserve this limitation explicitly while continuing the authorized implementation. Data integrity, verification and honest-status rules remain applicable.
 
 ## Conclusion and scope
 

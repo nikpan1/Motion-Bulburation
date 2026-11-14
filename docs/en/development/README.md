@@ -8,7 +8,7 @@ The plan progresses from research framing in S1 to a minimal implementation in S
 
 ## Execution mode for S2
 
-On 14 November 2026, the author replaced the AI-DLC requirement for S2 with direct sequential subagent implementation. Execute each S2 task, verify its result locally and create a separate commit for that task. Work autonomously without waiting for routine user decisions. The AI-DLC instructions below apply only if the author explicitly requests that mode again; they do not block this S2 run.
+On 14 November 2026, the author requested autonomous sequential subagent implementation of S2, with local verification and one commit per task. AI-DLC startup was attempted, but its suggested `--propose poc` command is rejected by the installed engine. Implementation continues under the direct instruction to complete the tasks; this is not a successfully initialized AI-DLC workflow.
 
 ## AI-DLC instructions for the AI agent
 

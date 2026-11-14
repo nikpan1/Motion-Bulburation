@@ -8,7 +8,7 @@ Plan prowadzi od opracowania podstaw badania w S1 do minimalnej implementacji w 
 
 ## Tryb wykonania S2
 
-14 listopada 2026 r. autor zastąpił wymóg AI-DLC dla S2 bezpośrednią, kolejną implementacją przez subagentów. Wykonuj każde zadanie S2, sprawdzaj wynik lokalnie i twórz osobny commit dla tego zadania. Działaj samodzielnie bez oczekiwania na rutynowe decyzje użytkownika. Poniższe instrukcje AI-DLC obowiązują dopiero po ponownym jawnym zleceniu tego trybu; nie blokują tego przebiegu S2.
+14 listopada 2026 r. autor zlecił samodzielną, kolejną implementację S2 przez subagentów, ze sprawdzeniem lokalnym i osobnym commitem dla zadania. Podjęto uruchomienie AI-DLC, ale zainstalowane narzędzie odrzuca własne sugerowane polecenie `--propose poc`. Implementacja jest kontynuowana zgodnie z poleceniem wykonania zadań; nie oznacza to poprawnego uruchomienia procesu AI-DLC.
 
 ## Instrukcja AI-DLC dla agenta AI
 

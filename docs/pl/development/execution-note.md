@@ -1,9 +1,11 @@
-# Notatka wykonania S2
+# Notatka z realizacji S2
 
 [English](../../en/development/execution-note.md)
 
-## Aktualny stan
+## Stan bieżący
 
-Trwa bezpośrednia kolejna implementacja przez subagentów zgodnie z poleceniem autora znoszącym wymóg AI-DLC. Poprzednia blokada wyboru procesu nie dotyczy tego przebiegu. Nie omijano ani nie oznaczano jako ukończonych stanów procesu AI-DLC.
+Trwa kolejna implementacja przez subagentów. S2.1 i S2.2 są ukończone i zapisane w commitach; S2.3 jest realizowane. Statusy zadań i dowody weryfikacji znajdują się w [S2](s2-poc.md).
 
-Każde zadanie otrzymuje własną implementację, sprawdzenie lokalne, dwujęzyczną aktualizację dowodów i commit. Obowiązujący status zadań znajduje się w [S2](s2-poc.md). Wygenerowane wyniki i zapis postępu trafiają do `data/poc/`. Autor zezwolił na lokalne testy i samodzielne rutynowe decyzje.
+Wywołano AI-DLC, ale uruchomienie nadal się nie powiodło: narzędzie sugeruje `next --propose poc --request <id>`, a następnie odrzuca `poc` jako niedozwoloną wartość. Nie pominięto stanu procesu ani nie oznaczono go jako ukończonego. Implementacja trwa zgodnie z jawnym poleceniem samodzielnej realizacji wszystkich zadań.
+
+Każde zadanie otrzymuje lokalną weryfikację, dowody w obu językach i osobny commit. Wyniki oraz maszynowy zapis postępu znajdują się w `data/poc/`.
