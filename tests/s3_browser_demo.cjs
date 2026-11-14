@@ -94,10 +94,13 @@ async function main() {
         const row=scene.timing.frame_indices.indexOf(f);
         return {frame:f,armSupport:scene.full_body_fit.segment_support.right_upper_arm[row],
           elbowSupport:scene.full_body_fit.coordinates.elbow_flex_r.support[row],
-          sameClip:document.getElementById('queryVideo').src===document.getElementById('referenceVideo').src};
+          queryRange:[data.videos.query.first_frame,data.videos.query.last_frame],
+          referenceRange:[data.videos.reference.first_frame,data.videos.reference.last_frame],
+          sameSourceFile:document.getElementById('queryVideo').src===document.getElementById('referenceVideo').src};
       })()`);
       assert.ok(['observation_constrained','partially_constrained'].includes(arm.armSupport));
       assert.equal(arm.elbowSupport,true);
+      if(arm.sameSourceFile)assert.ok(arm.queryRange[0]>arm.referenceRange[1] || arm.referenceRange[0]>arm.queryRange[1]);
       await evaluate('$("s3Joint").value="elbow_r";$("s3Joint").dispatchEvent(new Event("change"));');
       assert.match(await evaluate('$("s3JointValue").textContent'),/Prawy łokieć · próba [\d,.-]+° \(dopasowanie\)/);
       await capture('09-fitted-arm-and-elbow');
@@ -147,11 +150,12 @@ async function main() {
     await evaluate('$("s3Effects").value="after";$("s3Effects").dispatchEvent(new Event("change"));');
     assert.equal(await evaluate('S3Replay.snapshot().effect'),'after');
     await evaluate('$("s3Effects").value="both";$("s3Effects").dispatchEvent(new Event("change"));');
-    const selection=await evaluate('({frame:actualFrame("query"),snapshot:S3Replay.snapshot(),url:location.href})');
+    const selection=await evaluate('({frame:actualFrame("query"),referenceFrame:actualFrame("reference"),snapshot:S3Replay.snapshot(),url:location.href})');
     await command('Page.reload');await ready();
     await wait(180);
     assert.deepEqual(await evaluate('S3Replay.snapshot()'),selection.snapshot);
     assert.equal(await evaluate('actualFrame("query")'),selection.frame);
+    assert.equal(await evaluate('actualFrame("reference")'),selection.referenceFrame);
     write('correction-point',selection);
     await evaluate('$("next").click()');assert.equal(await evaluate('state.step'),7);
     assert.ok(await evaluate('!$("s3Explanation").hidden && $("s3FeedbackText").textContent.trim().length>20'));
