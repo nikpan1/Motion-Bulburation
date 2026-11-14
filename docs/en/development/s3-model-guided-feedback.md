@@ -159,11 +159,11 @@ Every task below starts as **Planned**, with **Evidence: Pending**. Dependencies
 
 ### S3.11. Identify supported deviation episodes
 
-- **Status** Planned. **Depends on** S3.10.
+- **Status** Implemented. **Depends on** S3.10.
 - **Task** Detect contiguous parameter differences above configured noise/tolerance limits over matched movement, retaining duration and original phase context.
 - **Output** `deviations.py` with episode bounds and evidence, including descent/ascent episodes where supported.
 - **Check** A controlled deviation outside the deepest five-frame window is found; noise, unsupported intervals and gaps do not create confident episodes.
-- **Evidence** Pending.
+- **Evidence** `deviations.py` detects signed contiguous discrepancies at original frames. The descent fixture passed and invalid or short intervals stayed withheld.
 
 ### S3.12. Define correction targets and objective terms
 

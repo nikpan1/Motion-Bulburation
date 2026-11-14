@@ -159,11 +159,11 @@ Wszystkie zadania poniżej zaczynają ze statusem **Planned** i **Dowodem wykona
 
 ### S3.11. Wykryj przedziały odchyleń mających podstawy do oceny
 
-- **Status** Planned. **Zależności** S3.10.
+- **Status** Implemented. **Zależności** S3.10.
 - **Zadanie** Wykrywaj ciągłe różnice parametrów przekraczające ustawione tolerancje lub poziom szumu w dopasowanym ruchu, zachowując czas trwania i kontekst oryginalnej fazy.
 - **Wynik** `deviations.py` z granicami przedziałów i dowodami, także podczas schodzenia lub wstawania, jeśli dane to umożliwiają.
 - **Sprawdzenie** Kontrolowane odchylenie poza pięcioma klatkami najgłębszej fazy zostaje wykryte; szum, niepewne przedziały i luki nie tworzą pewnych rozpoznań.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** `deviations.py` wykrywa ciągłe rozbieżności ze znakiem w oryginalnych klatkach. Test wykrył odchylenie podczas zejścia i wstrzymał krótkie lub niewiarygodne przedziały.
 
 ### S3.12. Określ cele korekty i składniki funkcji celu
 
