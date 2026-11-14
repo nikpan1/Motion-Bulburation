@@ -87,11 +87,11 @@ Every task below starts as **Planned**, with **Evidence: Pending**. Dependencies
 
 ### S3.2. Define serializable stage records
 
-- **Status** Planned. **Depends on** S3.1.
+- **Status** Implemented. **Depends on** S3.1.
 - **Task** Implement the contracts above with source identity, validity and failure states.
 - **Output** Record schemas/validators and tiny valid/invalid fixtures.
 - **Check** Round trips preserve meaning; mismatched people, units, sources and frame indices fail explicitly.
-- **Evidence** Pending.
+- **Evidence** Added `s3_records.py` with versioned JSON envelopes, source and unit checks, and original timing. Five tests in `tests/test_s3_records.py` passed.
 
 ### S3.3. Extract alignment features from observations
 

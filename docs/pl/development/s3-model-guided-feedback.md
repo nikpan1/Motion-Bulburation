@@ -87,11 +87,11 @@ Wszystkie zadania poniżej zaczynają ze statusem **Planned** i **Dowodem wykona
 
 ### S3.2. Zdefiniuj zapisywalne rekordy etapów
 
-- **Status** Planned. **Zależności** S3.1.
+- **Status** Implemented. **Zależności** S3.1.
 - **Zadanie** Zaimplementuj powyższe kontrakty z tożsamością źródeł, dostępnością i stanami błędów.
 - **Wynik** Schematy i walidatory rekordów oraz małe poprawne i niepoprawne dane testowe.
 - **Sprawdzenie** Zapis i odczyt zachowują znaczenie; niezgodne osoby, jednostki, źródła i numery klatek powodują jawny błąd.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Dodano wersjonowane rekordy JSON z kontrolą źródeł, jednostek i oryginalnego czasu w `s3_records.py`. Przeszło pięć testów w `tests/test_s3_records.py`.
 
 ### S3.3. Oblicz cechy dopasowania z obserwacji
 
