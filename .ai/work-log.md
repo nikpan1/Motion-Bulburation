@@ -98,3 +98,7 @@ This log tracks significant changes made to the project over time.
 
 - Implemented the installable CLI, validated TOML configuration and isolated Python environment, with five passing checks and a fresh-install verification.
 - Recorded the author preference for direct sequential subagent execution of S2.
+
+## [2026-11-14 14:31] MediaPipe feasibility
+
+- Implemented and verified real MediaPipe Full inference with native landmarks, provenance and a visual overlay on the development sample.

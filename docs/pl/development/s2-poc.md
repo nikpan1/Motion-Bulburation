@@ -43,11 +43,11 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.2. Sprawdzenie lokalnego uruchomienia gotowego estymatora
 
-- **Status** Planned. **Zależności** S2.1.
+- **Status** Done. **Zależności** S2.1.
 - **Zadanie** Zacznij od P1 MediaPipe Full ze specyfikacji wariantów technicznych, sprawdzając aktualne wymagania instalacji, dostępność wag, warunki użycia i wymagania sprzętowe. Uruchom oficjalny minimalny przykład inferencji i opisz ewentualną konieczną zmianę początkowego kandydata.
 - **Wynik** Notatka o wykonalności z dokładnym modelem, wagami, rewizją oprogramowania, stawami wyjściowymi, układem współrzędnych i informacją o dostępności użytecznego wyniku 3D.
 - **Sprawdzenie** Zapisz rzeczywisty wynik inferencji i czas wykonania. Odnotuj brakujące możliwości 3D lub mapowanie wymagające rozwiązania przed S2.8.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Wykonalność P1](../pose-feasibility.md): `pose-smoke` w `src/motion_bulbulation/pose_smoke.py` przetworzył klatki PM_038 od 130 do 139 na CPU, uzyskując 10/10 póz z 33 punktami obrazu i world, natywny JSON oraz sprawdzoną nakładkę. Inferencja trwała łącznie 0,147 s; podlinkowana notatka zawiera dokładne polecenie, hash wag, wersje, warunki użycia i ograniczenia współrzędnych. Przeszło wszystkich 8 testów.
 
 ### S2.3. Audyt pobranej próbki
 

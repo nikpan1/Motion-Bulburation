@@ -18,7 +18,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke"], default="check-config")
+    parser.add_argument("--video", type=Path, help="Input video for pose-smoke")
+    parser.add_argument("--model", type=Path, default=Path("data/poc/models/pose_landmarker_full.task"), help="Pinned MediaPipe Full model path")
+    parser.add_argument("--start-frame", type=int, default=130, help="Zero-based decoded video start frame")
+    parser.add_argument("--frame-count", type=int, default=10, help="Number of consecutive smoke-test frames")
     return parser
 
 
@@ -27,6 +31,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config, args.output_dir)
+        if args.command == "pose-smoke":
+            from .pose_smoke import run_pose_smoke
+            video = args.video or config.dataset_root / "videos/Ex6/PM_038-Camera17-30fps.mp4"
+            result = run_pose_smoke(video, args.model, config.output_root, args.start_frame, args.frame_count)
+            print(json.dumps(result))
+            return 0 if result["detected_frames"] else 1
         payload = {
             "status": "configuration_valid",
             "package_version": __version__,
@@ -39,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
         artifact.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(json.dumps({**payload, "artifact": str(artifact)}, ensure_ascii=False))
         return 0
-    except (ConfigurationError, OSError) as exc:
+    except (ConfigurationError, OSError, ValueError) as exc:
         print(f"{parser.prog}: error: {exc}", file=sys.stderr)
         return 2
 

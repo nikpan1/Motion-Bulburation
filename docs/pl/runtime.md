@@ -4,7 +4,7 @@
 
 ## Środowisko
 
-S2.1 tworzy instalowalny pakiet Pythona, walidowaną konfigurację TOML i punkt wejścia CLI. Obecne polecenie sprawdza konfigurację i zapisuje jej pochodzenie; nie wykonuje jeszcze analizy ruchu.
+S2.1 tworzy instalowalny pakiet Pythona, walidowaną konfigurację TOML i punkt wejścia CLI. `check-config` sprawdza konfigurację i zapisuje jej pochodzenie. S2.2 dodaje [sprawdzenie rzeczywistej inferencji MediaPipe](pose-feasibility.md) przez `pose-smoke`.
 
 Korzystamy z Pythona 3.11 w środowisku lokalnym projektu. Sprawdzonym interpreterem jest CPython 3.11.15 pobrany przez uv. Bieżąca [instrukcja instalacji MediaPipe dla Pythona](https://developers.google.com/edge/mediapipe/solutions/setup_python) wymienia wersje 3.9 do 3.14; wybór 3.11 to punkt startowy zgodności planowanych integracji, a nie twierdzenie o braku obsługi 3.14. Zależności konkretnych modeli sprawdzamy w odpowiadających im zadaniach S2.
 
@@ -18,7 +18,7 @@ uv sync --frozen --link-mode copy
 .venv/Scripts/motion-bulbulation.exe --help
 ```
 
-Interpreter, środowiska wirtualne i bufory są ignorowane przez Git. W obecnej ograniczonej sesji Windows utworzenie dowiązania interpretera przez uv wymagało wywołania narzędzia z podwyższonymi uprawnieniami; instalacja pozostaje wewnątrz projektu, a polecenie wyłącza globalną rejestrację programu i wpisów rejestru. Pakiet nie ma jeszcze zewnętrznych zależności uruchomieniowych; `uv.lock` przypina zależności deweloperskie.
+Interpreter, środowiska wirtualne i bufory są ignorowane przez Git. W obecnej ograniczonej sesji Windows utworzenie dowiązania interpretera przez uv wymagało wywołania narzędzia z podwyższonymi uprawnieniami; instalacja pozostaje wewnątrz projektu, a polecenie wyłącza globalną rejestrację programu i wpisów rejestru. `uv.lock` przypina zależności uruchomieniowe i deweloperskie, w tym MediaPipe i OpenCV contrib dla S2.2.
 
 ## Polecenie konfiguracji
 

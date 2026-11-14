@@ -4,7 +4,7 @@
 
 ## Environment
 
-S2.1 establishes an installable Python package, a validated TOML configuration and a command-line entry point. The current command validates configuration and writes its provenance; it does not run movement analysis yet.
+S2.1 establishes an installable Python package, a validated TOML configuration and a command-line entry point. `check-config` validates configuration and writes its provenance. S2.2 adds a [real MediaPipe inference check](pose-feasibility.md) through `pose-smoke`.
 
 Use Python 3.11 in a project-local environment. The verified interpreter is CPython 3.11.15, provisioned with uv. MediaPipe's current [Python setup guide](https://developers.google.com/edge/mediapipe/solutions/setup_python) lists Python 3.9 through 3.14; choosing 3.11 here is a compatibility starting point for the planned integrations, not a claim that 3.14 is unsupported. Model-specific dependencies are checked in their respective S2 tasks.
 
@@ -18,7 +18,7 @@ uv sync --frozen --link-mode copy
 .venv/Scripts/motion-bulbulation.exe --help
 ```
 
-The managed interpreter, virtual environments and caches are ignored by Git. On the current restricted Windows session, creating uv's interpreter link required an elevated tool invocation; the installation remains inside the project and the command disables global executable and registry registration. The package itself has no third-party runtime dependencies yet; `uv.lock` pins development dependencies.
+The managed interpreter, virtual environments and caches are ignored by Git. On the current restricted Windows session, creating uv's interpreter link required an elevated tool invocation; the installation remains inside the project and the command disables global executable and registry registration. `uv.lock` pins runtime and development dependencies, including MediaPipe and OpenCV contrib for S2.2.
 
 ## Configuration command
 

@@ -43,11 +43,11 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.2. Verify one pretrained estimator can run locally
 
-- **Status** Planned. **Depends on** S2.1.
+- **Status** Done. **Depends on** S2.1.
 - **Task** Start with P1 MediaPipe Full from the technical variants specification, checking current installation requirements, weight availability, usage terms and local hardware requirements. Run its official minimal inference example and document any necessary change of the initial candidate.
 - **Output** A feasibility note recording the exact model, weights, software revision, output joints, coordinate convention, and whether usable 3D output is available.
 - **Check** Save one real inference output and measured runtime. Record any missing 3D capability or mapping that must be resolved before S2.8.
-- **Evidence** Pending.
+- **Evidence** [P1 feasibility](../pose-feasibility.md): `pose-smoke` in `src/motion_bulbulation/pose_smoke.py` processed PM_038 frames 130 through 139 on CPU, producing 10/10 poses with 33 image and world landmarks, native JSON and an inspected overlay. Inference totaled 0.147 s; the linked note records the exact command, weights hash, versions, terms and coordinate limits. All 8 tests passed.
 
 ### S2.3. Audit the downloaded sample
 
