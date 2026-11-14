@@ -100,11 +100,11 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.9. Obliczanie geometrycznych cech ruchu
 
-- **Status** Planned. **Zależności** S2.6.
+- **Status** Done. **Zależności** S2.6.
 - **Zadanie** Zaimplementuj niewielki wspólny zestaw funkcji cech, początkowo zgięcie lewego i prawego kolana oraz pochylenie tułowia przy dostępnej osi odniesienia. Rozwijaj je na syntetycznych rekordach ruchu; rzeczywiste porównania adapterów wykonaj po udostępnieniu ich wejść.
 - **Wynik** Trajektorie cech z definicjami, jednostkami i maskami poprawności dla B0.
 - **Sprawdzenie** Znane konfiguracje syntetyczne dają oczekiwane kąty. Przesunięcie i jednolite skalowanie zachowują wartości kątowe. Zdegenerowane segmenty dają nieważną cechę z uzasadnieniem.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Wspólne cechy ruchu](../features.md): `extract-features` zapisał cechy kolan powiązane ze źródłem dla zapisanej próby 80-klatkowej i wzorca 71-klatkowego, z pełnym pokryciem kolan i jawnym wstrzymaniem niezweryfikowanego pochylenia tułowia. Przeszło wszystkich 67 testów, w tym znane kąty, niezmienność przy przesunięciu i skalowaniu, brakujące obserwacje oraz serializacja.
 
 ### S2.10. Liniowe dopasowanie czasowe
 

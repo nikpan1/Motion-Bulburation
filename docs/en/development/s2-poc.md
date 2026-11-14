@@ -100,11 +100,11 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.9. Compute geometric movement features
 
-- **Status** Planned. **Depends on** S2.6.
+- **Status** Done. **Depends on** S2.6.
 - **Task** Implement a small shared set of feature functions, initially left and right knee flexion and trunk inclination where its reference axis is available. Develop against synthetic movement records; real adapter comparisons follow when their inputs are ready.
 - **Output** Feature trajectories with definitions, units, and validity masks for B0.
 - **Check** Known synthetic configurations produce the expected angles. Translation and uniform scaling preserve angular values. Degenerate segments yield invalid features with a reason.
-- **Evidence** Pending.
+- **Evidence** [Shared movement features](../features.md): `extract-features` produced source-linked knee features for the cached 80-frame query and 71-frame reference, with complete knee coverage and explicit withholding of unverified trunk inclination. All 67 tests passed, including known angles, translation/scale invariance, missing observations and serialization.
 
 ### S2.10. Implement linear time alignment
 

@@ -126,3 +126,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 14:56] S2.8 cached video pose adapter
 
 - Connected real repetition inference to separate movement records with explicit person selection, confidence masks and validated content-addressed caching.
+
+## [2026-11-14 15:00] S2.9 shared geometric features
+
+- Implemented source-linked knee flexion and verified-axis trunk features with explicit missing-data reasons and synthetic geometry checks.

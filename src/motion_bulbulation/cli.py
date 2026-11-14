@@ -18,7 +18,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features"], default="check-config")
+    parser.add_argument("--movement", type=Path, help="Serialized 3D movement record for feature extraction")
     parser.add_argument("--manifest", type=Path, default=Path("data/poc/manifest.json"), help="Frozen experiment manifest")
     parser.add_argument("--case", help="Explicit manifest case ID")
     parser.add_argument("--allow-excluded", action="store_true", help="Decode an excluded case for diagnostics only")
@@ -36,6 +37,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config, args.output_dir)
+        if args.command == "extract-features":
+            from .features import export_features
+            if args.movement is None:
+                raise ValueError("extract-features requires --movement")
+            print(json.dumps(export_features(args.movement, config.output_root / "features.json")))
+            return 0
         if args.command == "estimate-pose":
             from .pose_adapter import export_pose
             if not args.case:
