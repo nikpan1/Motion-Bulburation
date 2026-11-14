@@ -33,6 +33,6 @@ S1.3 i S1.4 ukończono jako wstępne analizy 14 listopada 2026 r. Dokumenty zawi
 
 Aktualny stan uruchomienia i ewentualne blokady wykonania zapisano w [notatce wykonania](execution-note.md).
 
-Status etapu to `Planned`. [Specyfikacja implementacyjna S2](s2-poc.md) zawiera 26 zadań z zależnościami, wynikami, sposobem sprawdzenia i miejscem na dowód wykonania. S2.1 do S2.20 tworzą jeden kompletny pipeline; S2.21 do S2.26 dodają alternatywne komponenty i kontrolowane porównania.
+Status etapu to `In progress`. [Specyfikacja implementacyjna S2](s2-poc.md) zawiera 26 zadań z zależnościami, wynikami, sposobem sprawdzenia i miejscem na dowód wykonania. S2.1 do S2.20 tworzą jeden kompletny pipeline; S2.21 do S2.26 dodają alternatywne komponenty i kontrolowane porównania.
 
 Celem jest lokalny eksperyment od nagrania do wskazówek na pobranej próbce przysiadów. Porównuje analizę geometryczną, rekonstrukcję z gotowymi modelami OpenSim, walidację korekt i dwie metody dopasowania czasowego. [Specyfikacja wariantów technicznych](../technical-variants.md) wskazuje estymatory pozy, pliki modeli, adaptery oraz eksperymenty komponentowe i całego procesu. Końcowy raport pozwoli podjąć decyzję o kontynuowaniu lub zmianie podejścia; własny model ciała pozostaje późniejszą możliwością.

@@ -72,3 +72,7 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 16:04] Candidate validation scope
 
 - Both development candidates satisfy checked joint constraints, but isolated knee adjustments displace model landmarks by up to about 0.182 m, so ground contact and combined application remain unvalidated.
+
+## [2026-11-14 16:46] Batch reconstruction coverage
+
+- A real development case retains geometric feedback while reconstructed comparisons are unavailable because no jointly valid feature observations remain.

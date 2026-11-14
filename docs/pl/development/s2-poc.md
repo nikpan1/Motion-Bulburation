@@ -180,15 +180,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.19. Odtwarzalne uruchomienie całej próbki
 
-- **Status** In progress. **Zależności** S2.4, S2.14, S2.16, S2.18.
+- **Status** Done. **Zależności** S2.4, S2.14, S2.16, S2.18.
 - **Zadanie** Dodaj polecenie zbiorcze dla manifestu i wariantów B0/B1/B2 z jawnym filtrem części danych. Najpierw wykonaj część do opracowania metody, a porównanie na odłożonych danych pozostaw do S2.26. Oddzielnie oznaczaj wyniki diagnostyczne z trajektorii referencyjnych i wyniki z wejścia wideo.
 - **Wynik** Raporty przypadków i podsumowanie maszynowe zapisujące konfigurację, czasy, błędy i wstrzymane wskazówki.
 - **Sprawdzenie** Każdy przypadek z wybranej części ma wynik. Sprawdź przekazanie rzeczywistych rekordów B1/B2 do raportu z właściwym źródłem i statusem walidacji. Ponowne uruchomienie używa poprawnie zapisanej inferencji. Błąd jednego przypadku jest odnotowany, a pozostałe kończą się; przebieg na części do opracowania metody nie czyta odłożonych danych referencyjnych do oceny.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Runner serii rozwojowej](../batch-runner.md): `run-batch` utworzył wszystkie 40 wyników rozwojowych, w tym 33 raporty ocenianych prób (31 pełnych B0/B1/B2 i 2 jawnie częściowe) oraz 33 osobno oznaczone diagnostyki referencyjne. Pierwsza seria: 474,74 s z częściowym użyciem pamięci podręcznej; identyczne powtórzenie: 69,77 s, trafienia 66/66 pozy, 66/66 IK i 31/31 walidacji. `data/poc/runs/s2-19/` zawiera dwujęzyczne indeksy, raporty prób, zamrożoną konfigurację, zachowane pierwsze podsumowanie i weryfikację 5304 odnośników oraz niezmienionych dowodów B1/B2. Sprawdzono wizualnie raporty zaakceptowanych i wstrzymanych wskazówek oraz wynik częściowy. Wszystkie 189 testów na hoście zaliczono, w tym kontynuację po błędzie i przekroczeniu czasu oraz izolację danych odłożonych.
 
 ### S2.20. Porównanie wyników i wybór kolejnego eksperymentu
 
-- **Status** Planned. **Zależności** S2.19.
+- **Status** In progress. **Zależności** S2.19.
 - **Zadanie** Podsumuj czas, pokrycie, reszty rekonstrukcji, naruszenia ograniczeń, zmiany propozycji i zgodność tekstu z przesłankami na części do opracowania metody. Porównaj wspólne cechy stawów z trajektoriami referencyjnymi według opisanych konwencji. Wskaż zmiany integracji potrzebne przed eksperymentami z alternatywnymi komponentami.
 - **Wynik** Dwujęzyczny `poc-results.md` z przykładami i uzasadnioną propozycją kontynuowania, zmiany lub zakończenia obecnego podejścia.
 - **Sprawdzenie** Każda podana wartość wskazuje zapis uruchomienia. Pokaż poprawę, pogorszenie lub brak zmiany zgodnie z rzeczywistymi obserwacjami oraz przypadki niepowodzeń. Wskaż, co pozostaje niesprawdzone w zakresie trafności korekt.

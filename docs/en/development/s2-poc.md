@@ -180,15 +180,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.19. Run the complete sample reproducibly
 
-- **Status** In progress. **Depends on** S2.4, S2.14, S2.16, S2.18.
+- **Status** Done. **Depends on** S2.4, S2.14, S2.16, S2.18.
 - **Task** Add a batch command over the manifest and B0/B1/B2 variants, supporting an explicit partition filter. Execute the development partition first and leave the held-out comparison to S2.26. Keep reference-input diagnostic results and video-input results separately identified.
 - **Output** Per-case reports and a machine-readable run summary recording configuration, timings, failures, and withheld feedback.
 - **Check** Every case in the requested partition has an outcome. Verify real B1/B2 records reach the report with the correct source and validation status. A rerun reuses valid cached inference. One failing case is recorded and the remaining cases finish; the development run does not read held-out evaluation targets.
-- **Evidence** Pending.
+- **Evidence** [Development batch runner](../batch-runner.md): `run-batch` produced all 40 development outcomes, including 33 scored query reports (31 full B0/B1/B2 and 2 explicit partial outcomes), plus 33 separately labeled reference diagnostics. First batch: 474.74 s with mixed caches; identical warm rerun: 69.77 s with 66/66 pose, 66/66 IK and 31/31 validation cache hits. `data/poc/runs/s2-19/` contains bilingual indices, per-case reports, frozen configuration, preserved first-run summary and verification of 5,304 links and unchanged B1/B2 evidence. Accepted, withheld and partial reports were visually inspected. All 189 tests passed on the host, including failure/timeout continuation and held-out isolation.
 
 ### S2.20. Compare results and decide the next experiment
 
-- **Status** Planned. **Depends on** S2.19.
+- **Status** In progress. **Depends on** S2.19.
 - **Task** Summarize development runtime, coverage, reconstruction residuals, constraint violations, changes to candidates, and text-to-evidence consistency. Compare shared joint features with reference trajectories under documented conventions. Identify integration changes needed before the alternative-component experiments.
 - **Output** Bilingual `poc-results.md` with case examples and a reasoned proposal to continue, revise, or stop the current approach.
 - **Check** Every reported value resolves to a run artifact. Cover an improvement, degradation, or unchanged outcome as actually observed, and failures. State what remains untested about correction appropriateness.
