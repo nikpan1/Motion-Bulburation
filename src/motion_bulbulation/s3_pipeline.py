@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+import re
 from time import perf_counter
 
 from .data_audit import digest
@@ -10,7 +11,7 @@ from .movement import MovementRecord
 from .s3_alignment import align_observations, cached_observation_features
 from .s3_benchmark import checked_observation
 from .s3_protocol import (
-    CONFIG_ROOT, RUN_ROOT, checkpoint_key, load_s3_protocol, output_directory, read_json,
+    CONFIG_ROOT, REPOSITORY, RUN_ROOT, checkpoint_key, load_s3_protocol, output_directory, read_json,
     verify_baseline, write_json,
 )
 from .s3_records import load_record, save_record
@@ -33,15 +34,24 @@ def baseline_cases(baseline: Path, selected: list[str] | None) -> list[dict]:
 
 def verified_inputs(baseline, case, route):
     inputs = {}
+    anchor = case["cells"][f"{route}-B0"]
+    frozen_hashes = {Path(name).resolve(): expected for name, expected in anchor["checksums"].items()}
     for role, name in (("query", "case_id"), ("reference", "reference_case_id")):
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", case[name]):
+            raise ValueError(f"Invalid {role} case ID")
         _, outcome = checked_observation(baseline, case[name], route)
         if (outcome["case_id"] != case[name] or outcome["route"] != route
                 or outcome["protocol_sha256"] != case["protocol_sha256"]):
             raise ValueError(f"{role} pose artifact differs from the baseline selection")
         stage = outcome["stage"]
         world = Path(stage["world_record"]).resolve()
+        if (frozen_hashes.get(world) != outcome["file_sha256"]
+                or anchor["observation_hashes"][role] != outcome["observation_sha256"]):
+            raise ValueError(f"{role} pose is outside the frozen S2 observation identities")
         image = Path(stage["image_record"]).resolve() if stage.get("image_record") else None
         if image is not None:
+            if image.parent != world.parent or image.name != "image.json":
+                raise ValueError(f"{role} pose image location differs from its pose cache")
             cache = read_json(world.parent / "cache.json")
             if digest(image) != cache["checksums"][image.name]:
                 raise ValueError(f"{role} pose image checksum differs")
@@ -113,15 +123,25 @@ def fit_interpretation(output, baseline, report, role, protocol):
     outcome = read_json(baseline / "cases" / case / "outcome.json")
     fit = outcome["fits"][f"{route}-{model}-{role}"]
     person = Path(fit["person_directory"]).resolve()
+    fit_dir = Path(fit["movement_record"]).resolve().parent
+    local_data = REPOSITORY / "data" / "poc"
+    if (not person.is_relative_to(local_data / "person-models")
+            or not fit_dir.is_relative_to(local_data / ("fits-normalized" if route == "P2" else "fits"))):
+        raise ValueError(f"{role} fit or calibration is outside its verified S2 cache")
     person_identity = person_model_identity(person)
     if person_identity != report["_expected_models"][role]:
         raise ValueError(f"{role} fit uses a different person model than the baseline")
-    fit_dir = Path(fit["movement_record"]).resolve().parent
-    reconstruction, diagnostics = load_cached_fit(fit_dir, original, person)
     report["inputs"][role]["person_model"] = str(person)
     files = [person / "person.json", person / "scaled.osim",
              fit_dir / "reconstruction.json", fit_dir / "diagnostics.json", fit_dir / "cache.json"]
     checksums = {str(path): digest(path) for path in files}
+    frozen = report["_expected_fit_hashes"]
+    if frozen and any(frozen.get(str(path)) != checksums[str(path)] for path in files[:-1]):
+        raise ValueError(f"{role} native fit differs from the frozen S2 checksums")
+    reconstruction, diagnostics = load_cached_fit(fit_dir, original, person)
+    report["inputs"][role]["fit_provenance"] = (
+        "frozen_s2_cell_checksums" if frozen else "verified_fit_cache_and_frozen_calibration"
+    )
     report["checksums"].update(checksums)
     sources = {"original": semantic_hash(original.to_dict()), "fit": checksums, "route": route, "model": model}
     key = checkpoint_key(protocol, INTERPRETATION_REVISION, sources)
@@ -177,6 +197,7 @@ def analyze_case(output, baseline, case, report, alignment, protocol):
     if report["route"] == "P2":
         cell += "-normalized"
     expected = case["cells"][cell].get("person_models")
+    fit_hashes = case["cells"][cell].get("checksums", {})
     if not expected:
         # A failed S2 comparison can still have usable original-time fits.
         calibration = read_json(baseline / "calibration.json")
@@ -187,14 +208,20 @@ def analyze_case(output, baseline, case, report, alignment, protocol):
     if path.is_file():
         checkpoint = read_json(path)
         saved = checkpoint["report"]
+        matched_fit_checksums = all(fit_hashes.get(p, sha) == sha for p, sha in saved["checksums"].items())
         if (checkpoint["key"] == source and checkpoint["sha256"] == semantic_hash(saved)
+                and matched_fit_checksums
+                and all(saved["inputs"][role][key] == value for role, inputs in report["inputs"].items()
+                        for key, value in inputs.items() if key != "person_model")
                 and all(Path(p).is_file() and digest(Path(p)) == h for p, h in saved["checksums"].items())):
             return saved
     report["_expected_models"] = expected
+    report["_expected_fit_hashes"] = fit_hashes
     try:
         run_downstream(output, baseline, report, alignment, protocol)
     finally:
         report.pop("_expected_models")
+        report.pop("_expected_fit_hashes")
     write_json(path, {"key": source, "report": report, "sha256": semantic_hash(report)})
     return report
 

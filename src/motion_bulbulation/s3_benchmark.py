@@ -5,10 +5,11 @@ from pathlib import Path
 
 import numpy as np
 
+from .data_audit import digest
 from .experiment_manifest import semantic_hash
 from .movement import MovementRecord
 from .s3_alignment import align_observations, observation_features
-from .s3_protocol import CONFIG_ROOT, RUN_ROOT, load_s3_protocol, read_json, verify_baseline, write_json
+from .s3_protocol import CONFIG_ROOT, REPOSITORY, RUN_ROOT, load_s3_protocol, read_json, verify_baseline, write_json
 
 REFERENCE_PEAK_PROGRESS = .5
 
@@ -58,8 +59,10 @@ def checked_observation(baseline, case_id, route):
     value = read_json(baseline / "poses" / route / case_id / "outcome.json")
     if value["status"] != "complete":
         raise ValueError(f"{route} observation unavailable for {case_id}")
-    path = Path(value["stage"]["world_record"])
-    from .data_audit import digest
+    path = Path(value["stage"]["world_record"]).resolve()
+    root = REPOSITORY / "data" / "poc" / ("pose" if route == "P1" else "pose-p2")
+    if not path.is_relative_to(root.resolve()) or path.name != "world.json":
+        raise ValueError("Observation path is outside the expected S2 pose cache")
     if digest(path) != value["file_sha256"]:
         raise ValueError("Frozen observation file checksum mismatch")
     movement = MovementRecord.load(path)
