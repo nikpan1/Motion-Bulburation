@@ -1,4 +1,5 @@
 from pathlib import Path
+from copy import deepcopy
 
 import numpy as np
 import pytest
@@ -184,3 +185,21 @@ def test_continuity_rejects_spikes_changed_boundaries_and_gaps():
     assert check_continuity(samples[1:], {}, 180)["reason"] == "original_boundary_context_missing"
     samples[-1]["frame_index"] = 5
     assert check_continuity(samples, {}, 180)["reason"] == "original_boundary_or_episode_gap"
+
+
+def test_prioritization_separates_duplicate_and_overlapping_changes():
+    from motion_bulbulation.model_proposals import prioritize_proposals
+
+    best = _synthetic_trial(3)
+    duplicate = {**deepcopy(best), "episode_id": "duplicate", "improvement": best["improvement"] - 0.01}
+    overlap = {**_synthetic_trial(0), "episode_id": "overlap", "improvement": best["improvement"] - 0.02}
+    later = {**deepcopy(best), "episode_id": "later", "improvement": best["improvement"] - 0.03}
+    later["criterion"]["frame_indices"] = [i + 100 for i in later["criterion"]["frame_indices"]]
+    ranked = prioritize_proposals([overlap, later, duplicate, best])
+    assert [item["rank"] for item in ranked] == [1, 2, None, None]
+    assert ranked[2]["reason"] == "duplicate_change"
+    assert ranked[3]["reason"] == "overlapping_interval"
+    assert ranked[2]["alternative_to_episode_id"] == best["episode_id"]
+    assert ranked[3]["selected_alternative_id"] is None
+    assert [item["combination_status"] for item in ranked[:2]] == ["evaluated_independently"] * 2
+    assert overlap["status"] == "selected"

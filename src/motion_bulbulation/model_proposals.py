@@ -1,5 +1,6 @@
 """Bounded S3 searches over native configurations of a frozen person model."""
 
+from copy import deepcopy
 from itertools import product
 import math
 
@@ -13,13 +14,17 @@ from .validation import replay_coordinates
 SEARCH_REVISION = "bounded-native-search-1"
 
 
+def _model_id(adapter) -> str:
+    return adapter.asset.get("parent_asset", adapter.asset)["id"]
+
+
 def _semantic_evaluator(adapter, semantic):
     if semantic is not None:
         return semantic
     from .parameter_registry import semantic_values
 
     def evaluate(coordinates, positions):
-        return semantic_values(adapter.asset["id"], coordinates, positions, tuple(adapter.frames))
+        return semantic_values(_model_id(adapter), coordinates, positions, tuple(adapter.frames))
 
     return evaluate
 
@@ -234,6 +239,11 @@ def search_episode(adapter, criterion: dict, samples: list, groups: tuple, crite
         return {**result, "status": "withheld", "reason": "invalid_no_change_baseline"}
     if not groups:
         return {**result, "status": "withheld", "reason": "no_supported_coordinate_groups"}
+    if len(evaluated) == 1:
+        return {**result, "status": "withheld", "reason": "all_nonzero_changes_rejected"}
+    for rank, item in enumerate(sorted(evaluated, key=_rank_key), 1):
+        item["objective_rank"] = rank
+        item["rank_reason"] = "objective; total absolute amplitude; group size; lexical coordinates and amplitudes"
     chosen = min(evaluated, key=_rank_key)
     improvement = unchanged["objective"]["total"] - chosen["objective"]["total"]
     if not chosen["amplitudes_deg"] or improvement <= criterion_policy["improvement_margin"]:
@@ -279,7 +289,7 @@ def _prepare_episode(adapter, interpretation: dict, criterion: dict, search_poli
                     or abs(item["values"][row] - values["query_deg"]) > 1e-8):
                 raise ValueError("Monitored criterion lacks matching support in the interpretation")
     model_id = interpretation["identities"]["input"]["model"]
-    if adapter.asset["id"] != model_id or adapter.asset["sha256"] != interpretation["sources"]["scaled_model"]:
+    if _model_id(adapter) != model_id or adapter.asset["sha256"] != interpretation["sources"]["scaled_model"]:
         raise ValueError("Proposal adapter differs from the interpretation's frozen person model")
     target_coordinate = coordinate_name(model_id, criterion["parameter"])
     groups = tuple(group for group in proposal_groups(model_id, support) if target_coordinate in group)
@@ -295,6 +305,46 @@ def _prepare_episode(adapter, interpretation: dict, criterion: dict, search_poli
                         "timestamp_s": timing["timestamps_s"][row], "baseline": baseline,
                         "context": row in (first, last)})
     return samples, groups
+
+
+def _selected_alternative(episode: dict) -> dict:
+    return next(item for item in episode["alternatives"]
+                if item["alternative_id"] == episode["selected_alternative_id"])
+
+
+def prioritize_proposals(outcomes: list[dict]) -> list[dict]:
+    """Rank positive improvements and retain overlap exclusions in the same evidence."""
+    outcomes = deepcopy(outcomes)
+    choices = [item for item in outcomes if item["status"] == "selected"]
+    choices.sort(key=lambda item: (-round(item["improvement"], 12),
+                                   *_rank_key(_selected_alternative(item))[1:],
+                                   item["episode_id"]))
+    selected, excluded = [], []
+    for item in choices:
+        candidate = _selected_alternative(item)
+        affected = set(item["criterion"]["frame_indices"])
+        overlap = next((prior for prior in selected
+                        if affected.intersection(prior["criterion"]["frame_indices"])), None)
+        if overlap is not None:
+            previous = _selected_alternative(overlap)
+            duplicate = (affected == set(overlap["criterion"]["frame_indices"])
+                         and candidate["amplitudes_deg"] == previous["amplitudes_deg"])
+            item.update(
+                status="alternative", reason="duplicate_change" if duplicate else "overlapping_interval",
+                selected_alternative_id=None, proposed_alternative_id=candidate["alternative_id"],
+                alternative_to_episode_id=overlap["episode_id"],
+                rank_reason="Earlier standalone proposal ranked higher in the affected interval",
+            )
+            excluded.append(item)
+            continue
+        item.update(rank=len(selected) + 1,
+                    rank_reason="Largest objective improvement, then smaller amplitude and group, then stable IDs",
+                    combination_status="evaluated_independently")
+        selected.append(item)
+    other = [item for item in outcomes if item["status"] not in ("selected", "alternative")]
+    for item in other:
+        item["rank_reason"] = item["reason"]
+    return [*selected, *excluded, *other]
 
 
 def generate_proposals(adapter, interpretation: dict, episodes, protocol: dict) -> dict:
@@ -330,7 +380,7 @@ def generate_proposals(adapter, interpretation: dict, episodes, protocol: dict) 
                  **{key: digest for key, digest in criteria["sources"].items() if key != "interpretation"}},
         units={"angles": "deg", "native_delta": "rad", "score": "dimensionless",
                "landmarks": interpretation["units"]["landmarks"]},
-        payload={"criteria": criteria, "episodes": outcomes, "search_policy": search_policy},
+        payload={"criteria": criteria, "episodes": prioritize_proposals(outcomes), "search_policy": search_policy},
         status="ok" if outcomes else "withheld", reasons=[] if outcomes else ["no_eligible_episodes"],
     )
 
