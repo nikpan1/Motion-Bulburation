@@ -216,12 +216,12 @@ def read_cache(directory: Path, descriptor: dict) -> dict | None:
 
 def export_p2(dataset_root: Path, manifest_path: Path, case_id: str, output: Path,
               *, python: Path = Path(".venv-p2/Scripts/python.exe"), asset_root: Path = Path("data/poc"),
-              options: dict | None = None) -> dict:
-    """Export or verify a cache hit. Held-out and excluded cases remain disabled."""
+              options: dict | None = None, allow_held_out: bool = False) -> dict:
+    """Export or verify a cache hit; held-out inference requires explicit authorization."""
     options = {**DEFAULT_OPTIONS, **(options or {})}
     validate_options(options)
     manifest = load_manifest(manifest_path)
-    case = get_case(manifest, case_id)
+    case = get_case(manifest, case_id, allow_held_out=allow_held_out)
     selection_roi(case)
     root, output, python, asset_root = dataset_root.resolve(), output.resolve(), python.resolve(), asset_root.resolve()
     video = (root / case["video_path"]).resolve()

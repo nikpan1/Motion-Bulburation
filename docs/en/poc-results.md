@@ -1,10 +1,30 @@
-# Development results and next experiment
+# Proof-of-concept results
 
-**Continue with integration revisions.** The current pipeline produces traceable comparisons, reconstruction and model-checked proposals. This demonstrates an executable experiment, not improved coaching quality. Before comparing alternative components, retain explicit units, source conventions, missing-data outcomes and identical evaluation rules. Do not select a winning model from the provisional reference discrepancy below.
+**Continue with a separately specified research experiment.** Traceable computation exposes integration limits but does not establish better feedback quality. Primary S2 acceptance remains Partial because metric P2 model cells lack independent physical calibration. The separately labeled normalized diagnostic is useful evidence, not a retroactive change to that criterion. See the [final matrix](variant-matrix.md).
+
+## Component findings
+
+[E1, pose routes](pose-comparison.md), completed all 33 development query views and four reference views with both estimators. P1/P2 knee-angle agreement was 8.497 degrees under the declared common mask and performance-macro aggregation. P2 had greater observed coverage in this sample; that fact does not establish greater accuracy. Provisional reference diagnostics do not select a winner.
+
+[E2, body models](model-comparison.md), held P1 observations and all comparison rules fixed. Both models fitted 2665/2901 query frames without computed constraint failures. Their shared knee features differed by 0.163532 degrees on average. K1 produced 40 candidates and K2 38; all passed their own B2. The difference came from an invalid phase window selected by K2 in one case, not rejection by model constraints. E2 did not demonstrate a selective benefit from this validation layer.
+
+## Final combined matrix
+
+The [frozen matrix](variant-matrix.md) records all 670 primary outcomes across 33 DEV and 34 held-out views: 354 complete, 24 failed and 292 unavailable. Of these, 268 unavailable cells require missing P2 physical calibration; 24 P1-B2 cells depend on failed B1 comparisons. A separate 268-cell normalized P2 diagnostic completed, retaining its nonmetric scope. Two participants supply 38 performances, not 67 independent trials.
+
+Both P1 models reconstruct 2665/2901 DEV and 2316/3250 held-out query frames; normalized P2 reconstructs all these frames under its separately declared unit and residual cutoff. All computed reconstruction constraints pass. P1 B2 accepts 40/40 and 38/38 DEV proposals for K1/K2, and 32/32 held-out proposals for each model. Normalized P2 accepts 51/55 DEV and 54/54 held-out proposals for each model. The four DEV filters per model are numerical assembly guards, not demonstrated anatomical impossibility. No anatomical selectivity or improvement in feedback quality has been demonstrated.
+
+The next experiment can ask whether explicitly normalized biomechanical geometry suffices for angular feedback, without presuming physical anthropometry is required for that research objective. Separately assess contact/coupled effects and feedback quality. A hypothesis, not a general conclusion, is that constraining the reference with the same model family limits extra selectivity from joint-range checks alone. Future changes must use a new declared protocol; the evaluated held-out participant cannot remain an untouched test subject for retuning.
+
+All 67 case outcomes survived public CLI verification unchanged; 272 host tests and the independent artifact audit passed. Detailed coverage, unit-separated residuals, failure reasons, calibration provenance and bilingual review links are in the matrix document.
+
+## Historical S2.20 baseline
+
+The following measurements predate E1/E2 and the final matrix. They are reproducible snapshots, not the complete current experiment.
 
 ## Scope and reproduction
 
-This analysis covers **33 development view-cases from 18 physical performances of one participant, PM_038/P4**, with P1 MediaPipe Full, K1 Rajagopal2016 and the fixed input-derived R1. Views of the same performance are not independent trials or participants. Four reference view-cases are counted separately and deduplicated; three excluded cases are metadata outcomes. The held-out participant was not evaluated. The [frozen protocol](../../configs/comparison.json) uses A0 linear alignment with 101 progress samples, a 10° proposal threshold and five consecutive original frames around the deepest phase.
+This analysis covers **33 development view-cases from 18 physical performances of one participant, PM_038/P4**, with P1 MediaPipe Full, K1 Rajagopal2016 and the fixed input-derived R1. Views of the same performance are not independent trials or participants. Four reference view-cases are counted separately and deduplicated; three excluded cases are metadata outcomes. At this baseline stage the held-out participant had not yet been evaluated. The [frozen protocol](../../configs/comparison.json) uses A0 linear alignment with 101 progress samples, a 10° proposal threshold and five consecutive original frames around the deepest phase.
 
 ```powershell
 .venv/Scripts/python.exe -m motion_bulbulation summarize-results --batch-dir data/poc/runs/s2-19 --output-dir data/poc/runs/s2-20
@@ -69,14 +89,10 @@ The diagnostic assumes the same zero-based inclusive original-frame slice, resam
 
 Sources: `provisional_native_angle_comparison`, per-case `provisional_native_angles` and the separately labeled `data/poc/runs/s2-19/reference-diagnostic/` records. The smaller numbers do not establish improved accuracy or better suggestions, and were not used for calibration, threshold selection or model selection. The common validity mask also excludes the two failed reconstructions, so it cannot represent their missing outputs as successful measurements.
 
-## Required next integration decisions
+## Next research decisions
 
-1. Preserve the frozen protocol and missing-data outcomes while adding P2 and K2. Compare common geometric features, not similarly named native coordinates. Report coverage alongside every discrepancy; do not silently relax thresholds to recover missing cases.
-2. Make P2's normalized, nonmetric lifting coordinates explicit. Shared angular B0 diagnostics can remain meaningful under declared conventions, but the present native-meter IK input contract cannot accept them as meters. Keep primary B1/B2 unavailable until an input-only scale policy and its validation are declared; do not calibrate against evaluation reference trajectories. Keep P1/R1 scale uncertainty visible as well.
-3. Verify temporal indexing and anatomical joint mapping before interpreting native-reference comparisons as accuracy. The current diagnostic is not a basis for choosing a winning component or tuning the held-out run.
-4. Investigate occlusion, joint availability and the all-required-joints preparation rule on development data before attributing failures to the body model. Any changed rule needs a new recorded experiment; this step changes none.
-5. Treat model acceptance as limited structural evidence. The large ankle displacement motivates a later contact-aware feasibility investigation, but contact, balance and combined-correction implementation are not added here. Expert assessment is still needed to test whether advice improves.
+1. Declare a new experiment to assess whether explicit normalized biomechanical geometry suffices for angular feedback. Physical anthropometry is not automatically required for that objective; it remains missing for the current primary metric protocol. Keep the current primary status Partial and diagnostics separate.
+2. Use independent expert assessment to test correction relevance, clarity and justification. Candidate counts, residuals and constraint acceptance do not measure these outcomes. Preserve numerical failures, ambiguous realizations and missing evidence as separate categories.
+3. Investigate observation quality, temporal/anatomical correspondence and contact-aware feasibility with a new protocol. Do not tune thresholds using the completed held-out results or infer safe combined corrections from individual checks.
 
-The next component experiments remain warranted because the pipeline and evidence chain function, while these limitations are observable. This is a recommendation to continue a controlled investigation with integration revisions, not to deploy the advice or claim that the biomechanical layer improves feedback quality.
-
-Verification: **196 tests passed** on the host, including seven aggregation checks for cache/source integrity, reference deduplication, runtime attribution, common validity masks and failed-stage handling. Documentation links resolve.
+Historical baseline verification: 196 host tests passed at S2.20. Current verification is reported in [variant-matrix.md](variant-matrix.md).

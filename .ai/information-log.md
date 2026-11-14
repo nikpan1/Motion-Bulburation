@@ -100,3 +100,11 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 18:08] Body-model comparison outcome
 
 - The second body model produces two fewer development candidates because its selected phase intersects missing observations, while both models accept every candidate that reaches their declared validation checks.
+
+## [2026-11-14 18:27] Final experiment protocol
+
+- The full matrix protocol was frozen before held-out inference, with separate person models and explicitly nonmetric diagnostics that do not replace missing physical calibration.
+
+## [2026-11-14 19:15] Full matrix findings
+
+- Every requested case and variant has an outcome; primary P2 metric reconstruction remains unavailable, while normalized diagnostics execute and their development filters reflect numerical assembly checks rather than demonstrated correction quality.

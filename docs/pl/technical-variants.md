@@ -4,7 +4,7 @@
 
 ## Status i decyzja
 
-To specyfikacja techniczna rozwijająca [architekturę](architecture.md) i [plan implementacji S2](development/s2-poc.md). Zaczynamy od integracji dostępnych, wytrenowanych estymatorów pozy oraz istniejących modeli biomechanicznych. Porównujemy osobno komponenty, a następnie całe pipeline'y. Własny model kinematyczny pozostaje późniejszą możliwością uzasadnioną zaobserwowanymi ograniczeniami. Opisujemy planowane eksperymenty, a nie lokalnie sprawdzone integracje lub wyniki wydajności. Źródła sprawdzono 14 listopada 2026 r.; dokładne rewizje i sumy kontrolne trzeba zapisać przy pobieraniu zasobów.
+To specyfikacja techniczna rozwijająca [architekturę](architecture.md) i [plan implementacji S2](development/s2-poc.md). Określa porównanie dostępnych, wytrenowanych estymatorów pozy oraz istniejących modeli biomechanicznych, najpierw osobno, a następnie w całych pipeline'ach. Własny model kinematyczny pozostaje późniejszą możliwością uzasadnioną zaobserwowanymi ograniczeniami. Lokalna implementacja obejmuje już obie ścieżki estymacji pozy i oba modele OpenSim; dokumentacja komponentów zawiera dokładne zasoby, środowiska i sumy kontrolne. Faktyczne obserwacje opisują [wyniki PoC](poc-results.md), [porównanie estymacji pozy](pose-comparison.md) i [porównanie modeli ciała](model-comparison.md). Poniższa specyfikacja zachowuje plan eksperymentów; samo wymienienie wariantu nie oznacza, że jego kalibracja lub ocena zakończyła się powodzeniem. Źródła sprawdzono 14 listopada 2026 r.
 
 ## Odniesienie do koncepcji autora
 

@@ -2,6 +2,18 @@
 
 [Polski](../pl/runtime.md)
 
+## Running the implemented PoC
+
+The pipeline exposes separate commands for pose estimation, feature extraction, alignment, native model fitting, candidate validation and report generation. See the [development batch](batch-runner.md) for the initial P1 pipeline and the [final variant matrix](variant-matrix.md) for both pose routes and body models, including the separate nonmetric P2 diagnostic.
+
+With the documented environments, model assets and frozen sample manifest already prepared, run the complete experiment from the repository root:
+
+```powershell
+.venv/Scripts/python.exe -m motion_bulbulation --output-dir data/poc/runs/s2-26 run-matrix
+```
+
+The command verifies existing evidence on a rerun and writes bilingual local indices under the output directory. The matrix documentation explains incomplete primary cells and distinguishes completed execution from usable reconstruction. This command uses the held-out partition under its frozen protocol; changed experimental settings require a separate declared experiment.
+
 ## Environment
 
 S2.1 establishes an installable Python package, a validated TOML configuration and a command-line entry point. `check-config` validates configuration and writes its provenance. S2.2 adds a [real MediaPipe inference check](pose-feasibility.md) through `pose-smoke`.

@@ -195,11 +195,20 @@ def _verify_candidate(candidate: dict, bundle: dict, query: FeatureRecord, refer
 
 def validate_candidates(bundle: dict, observation: MovementRecord, reconstruction: MovementRecord,
                         reference: FeatureRecord, alignment: dict, protocol: dict,
-                        person_directory: Path) -> dict:
+                        person_directory: Path, *, analysis_scope: str = "primary") -> dict:
     validate_protocol(protocol)
     identity = person_model_identity(person_directory)
-    verify_reconstruction(observation, reconstruction, identity)
-    _, adapter = load_person_model(person_directory)
+    if analysis_scope == "normalized_p2_diagnostic":
+        from .normalized_ik import verify_normalized, load_normalized_person, model_positions
+        verify_normalized(observation, reconstruction, identity)
+        _, adapter = load_normalized_person(person_directory)
+        replay_positions = model_positions(reconstruction) if bundle.get("candidates") else None
+    elif analysis_scope == "primary":
+        verify_reconstruction(observation, reconstruction, identity)
+        _, adapter = load_person_model(person_directory)
+        replay_positions = reconstruction.positions
+    else:
+        raise ValueError("Unknown candidate validation analysis scope")
     query = extract_features(reconstruction); reference.validate()
     if bundle.get("rule_id") != RULE_ID or bundle.get("schema_version") != 1:
         raise ValueError("Unsupported candidate collection")
@@ -235,7 +244,7 @@ def validate_candidates(bundle: dict, observation: MovementRecord, reconstructio
                 raise ValueError("Candidate frame has no valid native reconstruction")
             replay, _ = replay_coordinates(adapter, native[row])
             baseline = adapter.evaluate(replay)
-            if not np.allclose(np.array(baseline["positions"]), reconstruction.positions[row], atol=POLICY["position_replay_tolerance_m"], rtol=0):
+            if not np.allclose(np.array(baseline["positions"]), replay_positions[row], atol=POLICY["position_replay_tolerance_m"], rtol=0):
                 raise ValueError("Native replay geometry differs from the recorded B1 reconstruction")
             validation = realize_knee_delta(adapter, native[row], candidate["side"], evidence["query_value_deg"], candidate["reference_minus_observed_deg"])
             frames.append({"original_frame": int(reconstruction.frame_indices[row]), "timestamp_s": float(reconstruction.timestamps_s[row]), **validation})
@@ -253,7 +262,7 @@ def validate_candidates(bundle: dict, observation: MovementRecord, reconstructio
         validations.append(validation)
         if passes:
             accepted.append(deepcopy(candidate))
-    return {"schema_version": 1, "variant": "B2", "revision": REVISION, "status": "validated" if candidates else bundle["status"], "source_status": bundle["status"],
+    result = {"schema_version": 1, "variant": "B2", "revision": REVISION, "status": "validated" if candidates else bundle["status"], "source_status": bundle["status"],
         "source_candidates_sha256": semantic_hash(bundle), "source_candidate_ids": [c["candidate_id"] for c in candidates],
         "candidates": accepted, "validation_results": validations, "person_model": identity,
         "query_reconstruction_sha256": semantic_hash(reconstruction.to_dict()), "source_hashes": expected,
@@ -261,6 +270,11 @@ def validate_candidates(bundle: dict, observation: MovementRecord, reconstructio
         "no_candidate_reasons": deepcopy(bundle["no_candidate_reasons"]), "policy": POLICY,
         "unsupported_checks": UNSUPPORTED,
         "interpretation": "Acceptance means only the declared model constraints and geometric target checks passed, not safety, correctness or appropriateness."}
+    if analysis_scope != "primary":
+        from .normalized_ik import normalized_labels
+        result = normalized_labels(result)
+        result.update(analysis_scope=analysis_scope, length_unit="calibration_thigh_unit_not_meter")
+    return result
 
 
 def export_validation(candidates_path: Path, observation_path: Path, reconstruction_path: Path,

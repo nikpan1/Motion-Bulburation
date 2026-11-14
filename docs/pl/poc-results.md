@@ -1,10 +1,30 @@
-# Wyniki rozwojowe i kolejny eksperyment
+# Wyniki proof of concept
 
-**Kontynuować po doprecyzowaniu integracji.** Obecny pipeline tworzy porównania, rekonstrukcję i propozycje sprawdzone przez model, z możliwością prześledzenia przesłanek. Potwierdza to wykonalność eksperymentu, a nie poprawę jakości wskazówek. Przed porównaniem kolejnych komponentów należy zachować jawne jednostki, konwencje źródeł, wyniki dla brakujących danych i identyczne reguły oceny. Poniższe prowizoryczne różnice względem danych referencyjnych nie służą wyborowi najlepszego modelu.
+**Kontynuować w osobno określonym eksperymencie badawczym.** Obliczenia powiązane z dowodami ujawniają ograniczenia integracji, ale nie potwierdzają lepszej jakości wskazówek. Podstawowa akceptacja S2 pozostaje Partial, ponieważ metryczne komórki modeli P2 nie mają niezależnej kalibracji fizycznej. Osobno oznaczona diagnostyka znormalizowana dostarcza użytecznych dowodów, ale nie zmienia wstecz tego kryterium. Zobacz [końcową macierz](variant-matrix.md).
+
+## Wyniki komponentów
+
+[E1, ścieżki pozy](pose-comparison.md), ukończyło wszystkie 33 rozwojowe widoki prób i cztery widoki wzorcowe oboma estymatorami. Zgodność kątów kolan P1/P2 wyniosła 8,497 stopnia przy zadeklarowanej wspólnej masce i makroagregacji po wykonaniach. P2 miało większe zaobserwowane pokrycie w tej próbce; nie potwierdza to większej dokładności. Prowizoryczna diagnostyka referencyjna nie wybiera najlepszego estymatora.
+
+[E2, modele ciała](model-comparison.md), zachowało stałe obserwacje P1 i wszystkie reguły porównania. Oba modele dopasowały 2665/2901 klatek prób bez błędów wykonanych kontroli ograniczeń. Ich wspólne cechy kolan różniły się średnio o 0,163532 stopnia. K1 utworzył 40 propozycji, K2 38; wszystkie przeszły własne B2. Różnica wynikała z niepoprawnego okna fazy wybranego przez K2 w jednym przypadku, nie z odrzucenia przez ograniczenia modelu. E2 nie wykazało korzyści selekcyjnej tej warstwy walidacji.
+
+## Końcowa macierz połączonych wariantów
+
+[Zamrożona macierz](variant-matrix.md) zapisuje wszystkie 670 wyników podstawowych dla 33 widoków DEV i 34 odłożonych: 354 ukończone, 24 błędy i 292 niedostępne. Wśród nich 268 niedostępnych komórek wymaga brakującej kalibracji fizycznej P2; 24 komórki P1-B2 zależą od nieudanych porównań B1. Osobna diagnostyka znormalizowanego P2 ukończyła 268 komórek, zachowując zakres niemetryczny. Dwóch uczestników dostarcza 38 wykonań, nie 67 niezależnych prób.
+
+Oba modele P1 rekonstruują 2665/2901 klatek wejścia DEV i 2316/3250 odłożonych; znormalizowane P2 rekonstruuje wszystkie te klatki według osobno zadeklarowanej jednostki i progu residuum. Wszystkie obliczone ograniczenia rekonstrukcji są spełnione. B2 w P1 przyjmuje 40/40 i 38/38 propozycji DEV dla K1/K2 oraz po 32/32 odłożone propozycje. Znormalizowane P2 przyjmuje po 51/55 propozycji DEV i 54/54 odłożone na model. Cztery filtry DEV na model to zabezpieczenia numeryczne składania, nie wykazana niemożliwość anatomiczna. Nie wykazano selektywności anatomicznej ani poprawy jakości wskazówek.
+
+Kolejny eksperyment może sprawdzić, czy jawnie znormalizowana geometria biomechaniczna wystarcza do wskazówek kątowych, bez zakładania, że ten cel badawczy wymaga fizycznej antropometrii. Osobno należy ocenić kontakt/sprzężone skutki oraz jakość wskazówek. Hipoteza, nie ogólny wniosek, mówi, że ograniczenie wzorca tą samą rodziną modeli zmniejsza dodatkową selektywność samych zakresów stawów. Dalsze zmiany wymagają nowego protokołu; oceniony odłożony uczestnik nie może pozostać nietkniętym zbiorem testowym dla dostrajania.
+
+Publiczna weryfikacja CLI zachowała niezmienione wyniki wszystkich 67 przypadków; przeszły 272 testy na hoście i niezależny audyt artefaktów. Szczegóły pokrycia, residuów w odrębnych jednostkach, przyczyn błędów, pochodzenia kalibracji i dwujęzyczne odnośniki do wyników zawiera dokument macierzy.
+
+## Historyczny punkt odniesienia S2.20
+
+Poniższe pomiary poprzedzają E1/E2 i końcową macierz. Są odtwarzalnym zapisem wcześniejszego etapu, nie pełnym obecnym eksperymentem.
 
 ## Zakres i odtworzenie
 
-Analiza obejmuje **33 rozwojowe przypadki widoków pochodzące z 18 fizycznych wykonań jednej osoby, PM_038/P4**, z P1 MediaPipe Full, K1 Rajagopal2016 i stałym R1 wyznaczonym z wejścia. Widoki tego samego wykonania nie są niezależnymi próbami ani osobami. Cztery przypadki wzorcowe są liczone osobno, bez wielokrotnego zliczania; trzy wykluczenia pozostają wpisami metadanych. Nie oceniano odłożonej osoby. [Zamrożony protokół](../../configs/comparison.json) używa dopasowania liniowego A0 z 101 próbkami postępu, progu propozycji 10° i pięciu kolejnych oryginalnych klatek wokół najgłębszej fazy.
+Analiza obejmuje **33 rozwojowe przypadki widoków pochodzące z 18 fizycznych wykonań jednej osoby, PM_038/P4**, z P1 MediaPipe Full, K1 Rajagopal2016 i stałym R1 wyznaczonym z wejścia. Widoki tego samego wykonania nie są niezależnymi próbami ani osobami. Cztery przypadki wzorcowe są liczone osobno, bez wielokrotnego zliczania; trzy wykluczenia pozostają wpisami metadanych. Na tym etapie bazowym nie oceniano jeszcze odłożonej osoby. [Zamrożony protokół](../../configs/comparison.json) używa dopasowania liniowego A0 z 101 próbkami postępu, progu propozycji 10° i pięciu kolejnych oryginalnych klatek wokół najgłębszej fazy.
 
 ```powershell
 .venv/Scripts/python.exe -m motion_bulbulation summarize-results --batch-dir data/poc/runs/s2-19 --output-dir data/poc/runs/s2-20
@@ -69,14 +89,10 @@ Diagnostyka zakłada ten sam oryginalny wycinek klatek z indeksami od zera i gra
 
 Źródła: `provisional_native_angle_comparison`, `provisional_native_angles` dla przypadków i osobno oznaczone rekordy `data/poc/runs/s2-19/reference-diagnostic/`. Mniejsze liczby nie potwierdzają poprawy dokładności ani wskazówek i nie służyły do kalibracji, doboru progów ani wyboru modelu. Wspólna maska wiarygodności wyklucza także dwie nieudane rekonstrukcje, więc nie może przedstawiać ich brakujących wyników jako udanych pomiarów.
 
-## Konieczne decyzje integracyjne
+## Następne decyzje badawcze
 
-1. Zachować zamrożony protokół i wyniki dla brakujących danych podczas dodawania P2 i K2. Porównywać wspólne cechy geometryczne, nie podobnie nazwane współrzędne natywne. Przy każdej różnicy podawać pokrycie; nie obniżać niejawnie progów w celu odzyskania brakujących przypadków.
-2. Jawnie oznaczyć znormalizowane, niemetryczne współrzędne podnoszenia P2 do 3D. Kątowa diagnostyka B0 może pozostać sensowna przy zadeklarowanych konwencjach, ale obecny kontrakt wejścia IK w natywnych metrach nie może przyjmować tych wartości jako metrów. Pozostawić podstawowe B1/B2 niedostępne do czasu określenia polityki skali wyłącznie z wejścia i jej walidacji; nie kalibrować na trajektoriach referencyjnych do oceny. Zachować też widoczną niepewność skali P1/R1.
-3. Zweryfikować indeksowanie czasowe i mapowanie stawów przed interpretacją porównań natywnych jako dokładności. Obecna diagnostyka nie jest podstawą wyboru najlepszego komponentu ani strojenia przebiegu na odłożonych danych.
-4. Zbadać zasłonięcia, dostępność stawów i regułę wymagającą kompletu stawów na danych rozwojowych przed przypisaniem niepowodzeń modelowi ciała. Zmiana reguły wymaga nowego zapisanego eksperymentu; ten krok niczego nie zmienia.
-5. Traktować akceptację modelu jako ograniczony dowód zgodności strukturalnej. Duże przemieszczenie kostki uzasadnia późniejsze zbadanie wykonalności z uwzględnieniem kontaktu, ale nie dodajemy tu implementacji kontaktu, równowagi ani łącznych korekt. Ocena ekspercka pozostaje potrzebna do zbadania poprawy wskazówek.
+1. Zadeklarować nowy eksperyment sprawdzający, czy jawna znormalizowana geometria biomechaniczna wystarcza dla wskazówek kątowych. Antropometria fizyczna nie jest automatycznie wymagana dla tego celu; pozostaje brakująca dla obecnego podstawowego protokołu metrycznego. Zachować obecny status podstawowy Partial i oddzielność diagnostyki.
+2. Zastosować niezależną ocenę ekspercką do zbadania trafności, jasności i uzasadnienia korekt. Liczby propozycji, reszty i akceptacja ograniczeń nie mierzą tych wyników. Zachować błędy numeryczne, niejednoznaczne realizacje i brak dowodów jako odrębne kategorie.
+3. Zbadać jakość obserwacji, zgodność czasową/anatomiczną i wykonalność uwzględniającą kontakt w nowym protokole. Nie dostrajać progów na podstawie ukończonych wyników odłożonych danych ani nie wnioskować o bezpiecznych połączonych korektach z osobnych kontroli.
 
-Kolejne eksperymenty komponentowe są uzasadnione działającym pipeline'em i łańcuchem dowodów oraz możliwością zaobserwowania ograniczeń. Jest to rekomendacja kontynuacji kontrolowanego badania z dopracowaniem integracji, nie wdrożenia porad ani twierdzenia, że warstwa biomechaniczna poprawia jakość wskazówek.
-
-Weryfikacja: **196 testów zaliczonych** na hoście, w tym siedem kontroli agregacji dotyczących integralności pamięci podręcznej i źródeł, niewielokrotnego liczenia wzorców, przypisania czasów, wspólnej maski wiarygodności i obsługi nieudanych etapów. Odnośniki dokumentacji działają.
+Historyczna weryfikacja bazowa: w S2.20 przeszło 196 testów na hoście. Obecną weryfikację opisuje [variant-matrix.md](variant-matrix.md).

@@ -194,3 +194,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 18:12] Body-model comparison
 
 - Implemented and verified the controlled body-model comparison using fixed visual observations, separate person calibration and traceable candidate outcomes.
+
+## [2026-11-14 19:15] Final variant matrix implementation
+
+- Implemented the frozen full variant matrix with person-specific calibration, nonmetric P2 biomechanics, partitioned evidence, cached verification and mirrored final reports.

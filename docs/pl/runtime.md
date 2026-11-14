@@ -2,6 +2,18 @@
 
 [English](../en/runtime.md)
 
+## Uruchomienie zaimplementowanego PoC
+
+Pipeline udostępnia osobne polecenia estymacji pozy, wyznaczania cech, wyrównania ruchu, dopasowania modelu, walidacji propozycji i generowania raportów. [Przebieg wsadowy](batch-runner.md) opisuje początkową ścieżkę P1, a [końcowa macierz wariantów](variant-matrix.md) obejmuje obie ścieżki estymacji i oba modele ciała, w tym osobną niemetryczną diagnostykę P2.
+
+Po przygotowaniu opisanych środowisk, zasobów modeli i zamrożonego manifestu próbki uruchom pełny eksperyment z katalogu głównego repozytorium:
+
+```powershell
+.venv/Scripts/python.exe -m motion_bulbulation --output-dir data/poc/runs/s2-26 run-matrix
+```
+
+Przy ponownym uruchomieniu polecenie weryfikuje istniejące dowody i zapisuje lokalne indeksy w obu językach w katalogu wynikowym. Dokumentacja macierzy wyjaśnia nieukończone warianty podstawowe i rozróżnia zakończenie wykonania od dostępności użytecznej rekonstrukcji. Polecenie wykorzystuje część odłożoną do oceny według zamrożonego protokołu; zmiana ustawień badania wymaga osobnego, jawnie zadeklarowanego eksperymentu.
+
 ## Środowisko
 
 S2.1 tworzy instalowalny pakiet Pythona, walidowaną konfigurację TOML i punkt wejścia CLI. `check-config` sprawdza konfigurację i zapisuje jej pochodzenie. S2.2 dodaje [sprawdzenie rzeczywistej inferencji MediaPipe](pose-feasibility.md) przez `pose-smoke`.

@@ -18,7 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "p2-smoke", "estimate-p2", "compare-pose-routes", "compare-body-models", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch", "summarize-results"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "p2-smoke", "estimate-p2", "compare-pose-routes", "compare-body-models", "run-matrix", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch", "summarize-results"], default="check-config")
     parser.add_argument("--p2-python", type=Path, default=Path(".venv-p2/Scripts/python.exe"), help="Isolated P2 interpreter")
     parser.add_argument("--batch-dir", type=Path, help="Completed development batch with preserved first-run summary")
     parser.add_argument("--partition", choices=["development", "held_out"], help="Explicit batch partition; development only until final evaluation")
@@ -70,6 +70,11 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("K2 selection supports model-smoke, model-forward and create-person-model; fitting uses the frozen --person-model")
         args.body_model = args.body_model or Path("data/poc/models") / MODEL_FILES[args.body_model_id]
         config = load_config(args.config, args.output_dir)
+        if args.command == "run-matrix":
+            from .matrix import run_matrix
+            result = run_matrix(config.dataset_root,args.manifest,args.comparison_config,config.output_root)
+            print(json.dumps({"summary":str(config.output_root / "summary.json"),"status":result["status"],"primary_cells":result["primary_cell_count"],"diagnostic_cells":result["normalized_diagnostic_cell_count"]}))
+            return 0
         if args.command == "compare-body-models":
             from .model_comparison import run_model_comparison
             if args.batch_dir is None or args.person_model is None:

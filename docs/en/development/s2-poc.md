@@ -236,11 +236,11 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.26. Evaluate the complete variant matrix
 
-- **Status** In progress. **Depends on** S2.24, S2.25, S2.20.
+- **Status** Partial. **Depends on** S2.24, S2.25, S2.20.
 - **Task** Freeze the protocol and run E5 on development and held-out cases with partitioned reporting: two pose-specific B0 configurations and eight P1/P2 × K1/K2 × B1/B2 configurations. Update both versions of `poc-results.md` with component and end-to-end findings.
 - **Output** Ten configured variants, run manifests, failure records and a reasoned next-step recommendation.
 - **Check** Every requested case/variant has an outcome and every reported value resolves to an artifact. Verify held-out targets did not determine calibration or tuning; report untested comparisons and limitations explicitly.
-- **Evidence** Pending.
+- **Evidence** [Final matrix](../variant-matrix.md): all 67 scored DEV/held-out views have 670 primary outcomes (354 complete, 24 failed, 292 unavailable) and 268 separately labeled normalized diagnostic outcomes (all complete). Missing independent P2 physical calibration leaves 268 required primary cells unavailable; normalization does not complete them. Frozen input-only per-person calibration preserves P5 query/P4 reference identity. Public CLI verification retained all case outcomes exactly. All 272 host tests passed; independent audit passed 1244 feature-recomputation checks, 976 role-model checks, 244 exact B1/B2 bundle comparisons and 62 historical candidate-evidence comparisons. Both bilingual indices were visually checked and all 691 links per language resolved. Artifacts: `data/poc/runs/s2-26/`. Implementation and executable evaluation are finished; primary acceptance remains Partial.
 
 ## Completion of S2
 

@@ -4,7 +4,7 @@
 
 ## Status and decision
 
-This is the technical specification for the [architecture](architecture.md) and [S2 implementation plan](development/s2-poc.md). Start by integrating available pretrained pose estimators and existing biomechanical models. Compare components independently, then compare complete pipelines. A custom kinematic model is a later option justified by observed limitations. These are planned experiments, not locally verified integrations or performance results. Sources were checked on 14 November 2026; exact revisions and checksums must be recorded when assets are acquired.
+This is the technical specification for the [architecture](architecture.md) and [S2 implementation plan](development/s2-poc.md). It defines the comparison of available pretrained pose estimators and existing biomechanical models, first independently and then in complete pipelines. A custom kinematic model remains a later option justified by observed limitations. The local implementation now includes both pose routes and both OpenSim models; exact assets, environments and checksums are recorded in the component documentation. Actual findings are reported in [PoC results](poc-results.md), [pose-route comparison](pose-comparison.md) and [body-model comparison](model-comparison.md). The specification below records the intended experiments; a listed variant alone does not establish that its calibration or evaluation succeeded. Sources were checked on 14 November 2026.
 
 ## Relationship to the author's concept
 

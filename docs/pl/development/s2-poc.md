@@ -236,11 +236,11 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.26. Ocena pełnej macierzy wariantów
 
-- **Status** In progress. **Zależności** S2.24, S2.25, S2.20.
+- **Status** Partial. **Zależności** S2.24, S2.25, S2.20.
 - **Zadanie** Zamroź protokół i wykonaj E5 na części do opracowania metody oraz części odłożonej, z osobnym raportowaniem: dwie konfiguracje B0 dla ścieżek pozy i osiem konfiguracji P1/P2 × K1/K2 × B1/B2. Uzupełnij obie wersje `poc-results.md` o wyniki komponentów i całego procesu.
 - **Wynik** Dziesięć skonfigurowanych wariantów, manifesty przebiegów, zapisy błędów i uzasadniona propozycja kolejnego kroku.
 - **Sprawdzenie** Każdy żądany przypadek/wariant ma wynik, a każda podana wartość wskazuje artefakt. Sprawdź, że odłożone dane referencyjne nie wyznaczały kalibracji ani strojenia; jawnie opisz niewykonane porównania i ograniczenia.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Końcowa macierz](../variant-matrix.md): wszystkie 67 ocenianych widoków DEV/odłożonych ma 670 wyników podstawowych (354 ukończone, 24 błędy, 292 niedostępne) oraz 268 osobno oznaczonych wyników diagnostyki znormalizowanej (wszystkie ukończone). Brak niezależnej kalibracji fizycznej P2 pozostawia 268 wymaganych komórek podstawowych niedostępnych; normalizacja ich nie uzupełnia. Zamrożona kalibracja osoby wyłącznie z wejścia zachowuje tożsamość wejścia P5/wzorca P4. Publiczna weryfikacja CLI zachowała dokładnie wszystkie wyniki przypadków. Przeszły 272 testy na hoście; niezależny audyt zaliczył 1244 sprawdzenia ponownego obliczenia cech, 976 sprawdzeń roli/modelu, 244 dokładne porównania zestawów propozycji B1/B2 i 62 porównania historycznych dowodów propozycji. Oba indeksy językowe sprawdzono wizualnie, a wszystkie 691 odnośników na język działa. Artefakty: `data/poc/runs/s2-26/`. Implementacja i wykonalna ocena są zakończone; akceptacja podstawowa pozostaje Partial.
 
 ## Ukończenie S2
 

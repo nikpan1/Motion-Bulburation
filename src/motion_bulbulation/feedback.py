@@ -141,19 +141,20 @@ def _verify_validation(bundle: dict, validation: dict) -> dict:
     return {v["candidate_id"]: v for v in results}
 
 
-def _effects(result: dict) -> dict:
+def _effects(result: dict, normalized: bool = False) -> dict:
     landmarks, shared = [], {}
+    suffix = "normalized_units" if normalized else "m"
     for frame in result["frames"]:
         for joint, effect in frame.get("landmark_effects", {}).items():
-            displacement = _number(effect["displacement_m"], "landmark displacement")
+            displacement = _number(effect["displacement_" + suffix], "landmark displacement")
             if displacement < 0:
                 raise ValueError("Landmark displacement cannot be negative")
-            _equal(displacement, math.dist(effect["before_m"], effect["after_m"]), "landmark displacement")
-            landmarks.append({"original_frame": frame["original_frame"], "joint": joint, "displacement_m": displacement})
+            _equal(displacement, math.dist(effect["before_" + suffix], effect["after_" + suffix]), "landmark displacement")
+            landmarks.append({"original_frame": frame["original_frame"], "joint": joint, "displacement_" + suffix: displacement})
         for name, effect in frame.get("shared_feature_effects", {}).items():
             _equal(effect["change_deg"], effect["after_deg"] - effect["before_deg"], "shared feature change")
             shared.setdefault(name, []).append(effect["change_deg"])
-    return {"maximum_landmark_displacement": max(landmarks, key=lambda item: item["displacement_m"]) if landmarks else None,
+    return {"maximum_landmark_displacement": max(landmarks, key=lambda item: item["displacement_" + suffix]) if landmarks else None,
             "shared_feature_change_ranges_deg": {name: {"minimum": min(values), "maximum": max(values)} for name, values in shared.items()},
             "source": "Recorded forward-model effects; changes are not a contact, balance or safety assessment"}
 
@@ -163,7 +164,13 @@ def _reason_text(code: str, language: str) -> str:
     return REASONS.get(code, fallback)[0 if language == "en" else 1]
 
 
-def render_feedback(bundle: dict, variant: str, validation: dict | None = None) -> dict:
+def render_feedback(bundle: dict, variant: str, validation: dict | None = None, *, analysis_scope: str = "primary") -> dict:
+    if analysis_scope not in ("primary", "normalized_p2_diagnostic", "angular_diagnostic"):
+        raise ValueError("Unknown feedback analysis scope")
+    normalized = analysis_scope == "normalized_p2_diagnostic"
+    declared = bundle["source"]["query"].get("provenance", {}).get("analysis_scope")
+    if normalized != (declared == "normalized_p2_diagnostic") or (validation is not None and normalized != (validation.get("analysis_scope") == "normalized_p2_diagnostic")):
+        raise ValueError("Feedback scope disagrees with normalized evidence")
     if variant not in ("B0", "B1", "B2"):
         raise ValueError("Feedback variant must be B0, B1 or B2")
     _verify_bundle(bundle)
@@ -185,7 +192,7 @@ def render_feedback(bundle: dict, variant: str, validation: dict | None = None) 
             codes = list(dict.fromkeys(frame["reason"] for frame in check["frames"] if frame["status"] != "accepted"))
             if check["status"] == "accepted":
                 status = "accepted_by_model"
-                effects = _effects(check)
+                effects = _effects(check, normalized)
             elif any(frame["status"] == "unsupported" or frame["reason"] in ("ambiguous_native_realization", "target_coordinate_locked") for frame in check["frames"]):
                 status = "withheld"
             else:
@@ -211,8 +218,10 @@ def render_feedback(bundle: dict, variant: str, validation: dict | None = None) 
                 text += " Declared model checks passed." if language == "en" else " Zadeklarowane kontrole modelu zakończyły się powodzeniem."
                 maximum = effects["maximum_landmark_displacement"]
                 if maximum is not None:
-                    displacement = _format(maximum["displacement_m"], language, 3)
-                    text += f" Largest modeled landmark shift: {displacement} m." if language == "en" else f" Największe przemieszczenie punktu w modelu: {displacement} m."
+                    suffix = "normalized_units" if normalized else "m"
+                    displacement = _format(maximum["displacement_" + suffix], language, 3)
+                    unit = ("calibration-thigh units" if language == "en" else "jednostek uda kalibracyjnego") if normalized else "m"
+                    text += f" Largest modeled landmark shift: {displacement} {unit}." if language == "en" else f" Największe przemieszczenie punktu w modelu: {displacement} {unit}."
             texts[language] = text
         records.append({"status": status, "display_as_suggestion": suggest, "candidate_id": candidate["candidate_id"],
             "rule_id": candidate["rule_id"], "rank": candidate["rank"], "side": candidate["side"],
@@ -253,6 +262,9 @@ def render_feedback(bundle: dict, variant: str, validation: dict | None = None) 
     if validation is not None:
         scope["en"] += " Model acceptance covers only the recorded checks. Not checked: " + "; ".join(unsupported) + "."
         scope["pl"] += " Akceptacja modelu dotyczy wyłącznie zapisanych kontroli. Nie sprawdzono: " + "; ".join(UNSUPPORTED_PL.get(item, item) for item in unsupported) + "."
+    if analysis_scope != "primary":
+        scope["en"] += " Nonmetric angular diagnostic only; no physical calibration. Model distances, if present, use fixed calibration-thigh units, not meters."
+        scope["pl"] += " Wyłącznie niemetryczna diagnostyka kątowa; brak kalibracji fizycznej. Odległości modelu, jeśli występują, używają stałych jednostek uda kalibracyjnego, nie metrów."
     phase_note = None
     phase = bundle.get("phase") or {}
     if phase.get("single_side_fallback"):
@@ -261,7 +273,7 @@ def render_feedback(bundle: dict, variant: str, validation: dict | None = None) 
             raise ValueError("Invalid single-side phase declaration")
         phase_note = {"en": f"Phase selection uses only the {selected[0]} knee.",
                       "pl": "Wybór fazy opiera się wyłącznie na " + ("lewym" if selected[0] == "left" else "prawym") + " kolanie."}
-    return {"schema_version": 1, "revision": REVISION, "variant": variant,
+    result = {"schema_version": 1, "revision": REVISION, "variant": variant,
             "source": deepcopy(bundle["source"]),
             "source_candidates_sha256": bundle_hash, "source_validation_sha256": validation_hash,
             "source_hashes": {key: bundle[key] for key in ("query_feature_sha256", "reference_feature_sha256", "alignment_sha256", "protocol_sha256")},
@@ -269,6 +281,9 @@ def render_feedback(bundle: dict, variant: str, validation: dict | None = None) 
             "source_status": bundle["status"], "scope_note": scope, "phase_note": phase_note,
             "person_model": deepcopy(validation.get("person_model")) if validation is not None else None,
             "unsupported_checks": deepcopy(unsupported)}
+    if analysis_scope != "primary":
+        result["analysis_scope"] = analysis_scope
+    return result
 
 
 def export_feedback(candidates_path: Path, output: Path, variant: str,
