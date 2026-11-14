@@ -16,7 +16,7 @@ const S3Replay = (() => {
     left_hip_flexion:'Zgięcie lewego biodra', right_hip_flexion:'Zgięcie prawego biodra'};
   const statuses = {ok:'Dostępny', unavailable:'Niedostępny', failed:'Błąd', withheld:'Wstrzymano',
     no_change:'Bez zmiany', selected:'Wybrano', alternative:'Alternatywa', rejected:'Odrzucono'};
-  let variantKey, alternativeId = null, shownCase;
+  let variantKey, alternativeId = null, shownCase, previousStage;
   const restore = (name,fallback) => {
     const fromUrl = new URLSearchParams(location.search).get(name);
     try {return fromUrl ?? JSON.parse(localStorage.getItem('motion-debug-v1'))?.[name] ?? fallback;}
@@ -119,7 +119,15 @@ const S3Replay = (() => {
     $('corrections').hidden = stage() !== 'proposals';
     if (stage() === 'proposals') renderProposals();
     $('s3Explanation').hidden=stage()!=='explanation';
-    if(stage()==='explanation')renderExplanation();
+    if(stage()==='explanation'){
+      if(previousStage==='proposals'){
+        const entries=record('explanation')?.payload.episodes || [];
+        const selected=entries.findIndex(entry=>entry.episode_id===proposal()?.episode_id);
+        if(selected>=0)explanationIndex=selected;
+      }
+      renderExplanation();
+    }
+    previousStage=stage();
     configurePresentation();
   }
 

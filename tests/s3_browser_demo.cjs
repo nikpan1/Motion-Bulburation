@@ -138,6 +138,10 @@ async function main() {
     write('correction-point',selection);
     await evaluate('$("next").click()');assert.equal(await evaluate('state.step'),7);
     assert.ok(await evaluate('!$("s3Explanation").hidden && $("s3FeedbackText").textContent.trim().length>20'));
+    assert.ok(await evaluate(`(() => {
+      const explained=S3Replay.record('explanation').payload.episodes[S3Replay.snapshot().explanation];
+      return explained.episode_id===S3Replay.record('proposals').payload.episodes[state.candidate].episode_id;
+    })()`));
     assert.ok(await evaluate('$("s3FeedbackText").getBoundingClientRect().bottom<document.querySelector(".transport").getBoundingClientRect().top'));
     await capture('08-movement-feedback');
     if(await evaluate('$("s3FeedbackEpisode").options.length>1')){
