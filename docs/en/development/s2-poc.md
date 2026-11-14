@@ -188,15 +188,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.20. Compare results and decide the next experiment
 
-- **Status** In progress. **Depends on** S2.19.
+- **Status** Done. **Depends on** S2.19.
 - **Task** Summarize development runtime, coverage, reconstruction residuals, constraint violations, changes to candidates, and text-to-evidence consistency. Compare shared joint features with reference trajectories under documented conventions. Identify integration changes needed before the alternative-component experiments.
 - **Output** Bilingual `poc-results.md` with case examples and a reasoned proposal to continue, revise, or stop the current approach.
 - **Check** Every reported value resolves to a run artifact. Cover an improvement, degradation, or unchanged outcome as actually observed, and failures. State what remains untested about correction appropriateness.
-- **Evidence** Pending.
+- **Evidence** [Development results](../poc-results.md) and `summarize-results` reproduce `data/poc/runs/s2-20/results.json` from 765 hashed artifacts: 33 view-cases / 18 physical performances, mixed-cache and warm runtime, 2,665/2,901 reconstructed query frames, declared constraint checks, matched candidate changes and 350 exactly regenerated PL/EN texts. The provisional common-mask native-angle diagnostic is explicitly not validated accuracy; primary ground-truth metrics remain null. Complete, withheld and failed cases support a recommendation to continue with unit/scale, coverage and validation-scope revisions. All 196 host tests passed, including failed-stage aggregation and evidence-integrity checks.
 
 ### S2.21. Run the second pose route
 
-- **Status** Planned. **Depends on** S2.1.
+- **Status** In progress. **Depends on** S2.1.
 - **Task** Acquire and smoke-test P2, YOLO26s Pose and the specified MotionBERT checkpoint, in an appropriate environment. Record exact assets, revisions, input format and output conventions.
 - **Output** A feasibility record and native inference artifacts, with the official MotionBERT example used to check its lifting stage independently.
 - **Check** Both stages produce real outputs on documented inputs. Record installation or checkpoint failures as blockers without substituting a different model silently.

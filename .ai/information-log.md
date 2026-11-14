@@ -76,3 +76,11 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 16:46] Batch reconstruction coverage
 
 - A real development case retains geometric feedback while reconstructed comparisons are unavailable because no jointly valid feature observations remain.
+
+## [2026-11-14 17:02] Alternative component availability
+
+- Required alternative pose and body-model assets are available locally with checksums, and the isolated PyTorch environment successfully executes GPU operations.
+
+## [2026-11-14 17:05] Development-wide correction side effects
+
+- Full development aggregation found a model-accepted correction moving the left ankle by about 0.315 native meters, reinforcing the need to evaluate ground contact before claiming practical correction quality.

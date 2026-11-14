@@ -18,7 +18,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch", "summarize-results"], default="check-config")
+    parser.add_argument("--batch-dir", type=Path, help="Completed development batch with preserved first-run summary")
     parser.add_argument("--partition", choices=["development", "held_out"], help="Explicit batch partition; development only until final evaluation")
     parser.add_argument("--pose-cache", type=Path, default=Path("data/poc/pose"))
     parser.add_argument("--fit-cache", type=Path, default=Path("data/poc/fits"))
@@ -63,6 +64,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config, args.output_dir)
+        if args.command == "summarize-results":
+            from .results import summarize_batch
+            if args.batch_dir is None:
+                raise ValueError("summarize-results requires --batch-dir")
+            result = summarize_batch(args.batch_dir, config.output_root)
+            print(json.dumps({"artifact": str(config.output_root / "results.json"), "queries": result["scored_queries"]}))
+            return 0
         if args.command == "run-batch":
             from .batch import run_batch
             if args.partition is None or args.person_model is None:

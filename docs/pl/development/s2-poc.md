@@ -188,15 +188,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.20. Porównanie wyników i wybór kolejnego eksperymentu
 
-- **Status** In progress. **Zależności** S2.19.
+- **Status** Done. **Zależności** S2.19.
 - **Zadanie** Podsumuj czas, pokrycie, reszty rekonstrukcji, naruszenia ograniczeń, zmiany propozycji i zgodność tekstu z przesłankami na części do opracowania metody. Porównaj wspólne cechy stawów z trajektoriami referencyjnymi według opisanych konwencji. Wskaż zmiany integracji potrzebne przed eksperymentami z alternatywnymi komponentami.
 - **Wynik** Dwujęzyczny `poc-results.md` z przykładami i uzasadnioną propozycją kontynuowania, zmiany lub zakończenia obecnego podejścia.
 - **Sprawdzenie** Każda podana wartość wskazuje zapis uruchomienia. Pokaż poprawę, pogorszenie lub brak zmiany zgodnie z rzeczywistymi obserwacjami oraz przypadki niepowodzeń. Wskaż, co pozostaje niesprawdzone w zakresie trafności korekt.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Wyniki rozwojowe](../poc-results.md) i `summarize-results` odtwarzają `data/poc/runs/s2-20/results.json` z 765 artefaktów ze skrótami: 33 przypadki widoków / 18 fizycznych wykonań, czasy pierwszej serii i powtórzenia, 2665/2901 zrekonstruowanych klatek prób, zadeklarowane kontrole ograniczeń, zmiany dopasowanych propozycji i 350 dokładnie odtworzonych tekstów PL/EN. Prowizoryczna diagnostyka kątów natywnych na wspólnej masce nie jest zweryfikowaną dokładnością; podstawowe miary względem prawdy referencyjnej pozostają null. Przypadki kompletne, wstrzymane i nieudane uzasadniają kontynuację z dopracowaniem jednostek/skali, pokrycia i zakresu walidacji. Wszystkie 196 testów na hoście zaliczono, w tym agregację nieudanych etapów i integralność dowodów.
 
 ### S2.21. Uruchomienie drugiej ścieżki estymacji pozy
 
-- **Status** Planned. **Zależności** S2.1.
+- **Status** In progress. **Zależności** S2.1.
 - **Zadanie** Pobierz i wstępnie uruchom P2, YOLO26s Pose oraz wskazane wagi MotionBERT, w odpowiednim środowisku. Zapisz dokładne zasoby, rewizje, format wejścia i konwencje wyjścia.
 - **Wynik** Notatka wykonalności i oryginalne wyniki inferencji; oficjalny przykład MotionBERT służy do osobnego sprawdzenia etapu odtwarzania 3D.
 - **Sprawdzenie** Oba etapy zwracają rzeczywiste wyniki dla opisanych wejść. Zapisz problemy instalacji lub wag jako blokady bez niejawnego zastępowania modelu innym.
