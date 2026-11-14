@@ -203,3 +203,40 @@ def test_prioritization_separates_duplicate_and_overlapping_changes():
     assert ranked[3]["selected_alternative_id"] is None
     assert [item["combination_status"] for item in ranked[:2]] == ["evaluated_independently"] * 2
     assert overlap["status"] == "selected"
+
+
+def _proposal_envelope(episode):
+    from motion_bulbulation.s3_records import identity, make_record
+
+    protocol = {"criterion": POLICY, "search": SEARCH}
+    return make_record(
+        "proposals", protocol,
+        identities={"query": identity("squat", 4, "synthetic", "a" * 64)},
+        timing={"query": {key: episode["criterion"][key] for key in ("frame_indices", "timestamps_s")}},
+        sources={"criteria": "b" * 64, "interpretation": "c" * 64}, units={"angles": "deg"},
+        payload={"episodes": [episode]},
+    ), protocol
+
+
+def test_explanation_evidence_excludes_rejected_and_missing_actions():
+    from motion_bulbulation.explanation import build_explanations
+    from motion_bulbulation.model_proposals import prioritize_proposals
+
+    episode = prioritize_proposals([_synthetic_trial(3)])[0]
+    proposals, protocol = _proposal_envelope(episode)
+    explanation = build_explanations(proposals, protocol)["payload"]["episodes"][0]
+    assert [claim["kind"] for claim in explanation["claims"]] == [
+        "observation", "interpretation", "proposed_change", "predicted_effect", "selection",
+    ]
+    for claim in explanation["claims"]:
+        assert claim["evidence"]
+        for pointer in claim["evidence"]:
+            if pointer["source"] == "proposals":
+                target = proposals
+                for token in pointer["pointer"].split("/")[1:]:
+                    target = target[int(token)] if isinstance(target, list) else target[token]
+                assert target is not None
+    _selected(episode)["status"] = "rejected"
+    explanation = build_explanations(proposals, protocol)["payload"]["episodes"][0]
+    assert explanation["reason"] == "incomplete_selected_evidence"
+    assert [claim["kind"] for claim in explanation["claims"]] == ["observation", "interpretation"]
