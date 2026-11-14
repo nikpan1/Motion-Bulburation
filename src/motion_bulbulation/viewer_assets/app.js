@@ -375,6 +375,8 @@ for(const role of ['query','reference']){
   video.addEventListener('seeked',()=>{decoded[role]=null;paint();renderInspector();});
   video.addEventListener('error',()=>error('Nie można odczytać nagrania '+role+'. Sprawdź dostęp do lokalnego serwera.'));
   const canvas=$(role+'3d');let drag=null;
+  const solid=document.getElementById(role+'Solid');
+  if (solid && typeof S3Replay!=='undefined') S3Replay.bindSolid(solid);
   canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener('pointermove',e=>{if(!drag)return;state.yaw+=(e.clientX-drag[0])*.008;state.pitch=Math.max(-1,Math.min(1,state.pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];paint();});
   canvas.addEventListener('pointerup',()=>{drag=null;remember();});canvas.addEventListener('pointercancel',()=>drag=null);
@@ -390,7 +392,7 @@ $('timeline').addEventListener('input',()=>{pause();seekProgress(Number($('timel
 function stepFrame(delta){if(!data)return;pause();seekProgress((actualFrame('query')+delta-data.videos.query.first_frame)/(data.videos.query.last_frame-data.videos.query.first_frame));}
 $('backFrame').addEventListener('click',()=>stepFrame(-1));$('forwardFrame').addEventListener('click',()=>stepFrame(1));
 $('feature').addEventListener('change',()=>{state.feature=$('feature').value;paint();remember();});$('representation').addEventListener('change',()=>{state.representation=$('representation').value;configure();seekProgress(state.progress);});
-$('overlay').addEventListener('change',paint);$('ghost').addEventListener('change',paint);$('resetView').addEventListener('click',()=>{state.yaw=-.3;state.pitch=.06;paint();remember();});
+$('overlay').addEventListener('change',paint);$('ghost').addEventListener('change',paint);$('resetView').addEventListener('click',()=>{state.yaw=-.3;state.pitch=.06;if(isS3())S3Replay.resetCamera();paint();remember();});
 $('jumpPhase').addEventListener('click',jumpPhase);$('reload').addEventListener('click',loadCatalog);
 $('chart').addEventListener('click',e=>{pause();const rect=$('chart').getBoundingClientRect();seekProgress((e.clientX-rect.left-42)/(rect.width-60));});
 $('inspectorTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;state.tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));renderInspector();});

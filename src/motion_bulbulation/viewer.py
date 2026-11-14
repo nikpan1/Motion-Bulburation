@@ -17,7 +17,7 @@ from .video_reader import load_manifest
 
 SCHEMA = 1
 S3_SCHEMA = 2
-ASSETS = ('index.html', 'app.js', 's3_replay.js', 'style.css')
+ASSETS = ('index.html', 'app.js', 's3_replay.js', 's3_spatial.js', 'style.css')
 S3_STAGES = ('video', 'image_pose', 'spatial_pose', 'alignment', 'interpretation',
              'deviations', 'proposals', 'explanation')
 S3_RECORDS = {'observations-query': 'observations', 'observations-reference': 'observations',
@@ -374,8 +374,12 @@ def export_s3_viewer(dataset_root, manifest_path, run_directory, output, *, case
     names = {c['case_id'] for c in outcomes}
     if not outcomes or (case_ids and names != set(case_ids)):
         raise ValueError('No S3 outcomes for one or more requested cases')
+    stable_outcomes = [{key: outcome[key] for key in (
+        'case_id', 'reference_case_id', 'route', 'model', 'method', 'status',
+        'reasons', 'artifacts', 'checksums', 'inputs')} for outcome in outcomes]
     run_id = semantic_hash({'schema': S3_SCHEMA, 'source': str(run_directory),
-                            'manifest': manifest['semantic_sha256'], 'summary': summary,
+                            'manifest': manifest['semantic_sha256'], 'protocol': protocol_hash,
+                            'outcomes': stable_outcomes, 'status': summary.get('status'),
                             'scene_revision': SCENE_REVISION, 'geometry': geometry_manifest()['asset_sha256'],
                             'cases': sorted(names)})[:20]
     evidence = Evidence(roots, output)

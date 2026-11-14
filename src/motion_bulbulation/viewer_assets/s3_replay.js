@@ -17,6 +17,8 @@ const S3Replay = (() => {
   const statuses = {ok:'Dostępny', unavailable:'Niedostępny', failed:'Błąd', withheld:'Wstrzymano',
     no_change:'Bez zmiany', selected:'Wybrano', alternative:'Alternatywa', rejected:'Odrzucono'};
   let variantKey, alternativeId = null, shownCase;
+  let selectedJoint = '', neutral = false;
+  const camera = {zoom:1,panX:0,panY:.11};
   const variant = () => data?.variants?.[variantKey];
   const record = key => variant()?.records[key];
   const stage = () => data.stages[state.step];
@@ -44,7 +46,14 @@ const S3Replay = (() => {
     $('s3VariantLabel').hidden = !enabled;
     $('steps').classList.toggle('s3-steps',enabled);
     for (const id of ['route','model','scope']) $(id).parentElement.hidden = enabled;
-    if (!enabled) $('s3PathPanel').hidden = true;
+    if (!enabled) {
+      $('s3PathPanel').hidden = true;
+      $('s3Camera').hidden = true;
+      for (const role of ['query','reference']) {
+        $(role+'Solid').hidden = true;
+        $(role+'3d').hidden = false;
+      }
+    }
   }
 
   function configure() {
@@ -72,6 +81,11 @@ const S3Replay = (() => {
     $('stageFailure').hidden = !failures.length;
     $('stageFailure').textContent = failures.map(entry => entry ? status(entry.status)+' · '+entry.reasons.join(', ') : 'Ten etap nie ma zapisu.').join(' ');
     document.querySelectorAll('.geometry').forEach(el => el.hidden = !['spatial_pose','interpretation','deviations','proposals'].includes(stage()));
+    $('s3Camera').hidden = !['interpretation','deviations','proposals'].includes(stage());
+    for (const role of ['query','reference']) {
+      $(role+'Solid').hidden = true;
+      $(role+'3d').hidden = false;
+    }
     $('s3PathPanel').hidden = stage() !== 'alignment';
     $('analysis').hidden = true;
     $('corrections').hidden = stage() !== 'proposals';
@@ -89,6 +103,7 @@ const S3Replay = (() => {
     const target = referenceTime($('queryVideo').currentTime);
     $('syncNote').textContent = target === null ? 'Brak zatwierdzonej mapy czasu dla tego wariantu.'
       : variant().method.toUpperCase()+' · wzorzec w zapisanej mapie: '+fmt(target,3)+' s.';
+    if (!$('s3Camera').hidden) renderJointValue();
     if ($('s3PathPanel').hidden) return;
     const canvas = setupCanvas('s3Path');
     if (!canvas) return;
@@ -136,11 +151,13 @@ const S3Replay = (() => {
 
   function geometry(role) {
     if ($(role+'3d').parentElement.hidden) return;
+    if (drawSolidScene(role)) return;
     const canvas = setupCanvas(role+'3d'), current = record('interpretation-'+role);
     if (!canvas) return;
     const {ctx,w,h} = canvas, i = current?.timing.input?.frame_indices.indexOf(actualFrame(role)) ?? -1;
     const points = current?.payload.positions?.[i], names = current?.payload.joint_names || [];
-    $(role+'GeometryNote').textContent = 'Natywne pozycje modelu w oryginalnej klatce.';
+    $(role+'GeometryNote').textContent = (variant()?.scenes?.[role]?.status === 'ok'
+      ? 'Renderer brył niedostępny. ' : '')+'Natywne pozycje modelu w oryginalnej klatce.';
     if (!points?.some(finitePoint)) {
       ctx.fillStyle = '#61717b';ctx.font = '13px system-ui';ctx.textAlign = 'center';
       ctx.fillText('Brak dostępnej rekonstrukcji w tej klatce',w/2,h/2);
@@ -158,6 +175,76 @@ const S3Replay = (() => {
       && alternative()?.frames?.find(f => f.frame_index===actualFrame('query'));
     if (Array.isArray(effect?.landmarks_after))
       skeleton(ctx,effect.landmarks_after,names,effect.landmarks_after.map(finitePoint),project,colors.corrected);
+  }
+
+  function drawSolidScene(role) {
+    const canvas=$(role+'Solid'), skeletonCanvas=$(role+'3d'), scene=variant()?.scenes?.[role];
+    if (scene?.status !== 'ok' || typeof S3Spatial==='undefined') {
+      canvas.hidden=true;skeletonCanvas.hidden=false;
+      return false;
+    }
+    const frame=neutral ? {...scene.neutral,frame_index:-1,joint_frames:{}} : scene.frames[actualFrame(role)];
+    canvas.hidden=false;skeletonCanvas.hidden=true;
+    const models=frame ? [{scene,frame,role}] : [];
+    const corrected=role==='query' && !neutral && stage()==='proposals' && $('ghost').checked
+      && scene.corrections[proposal()?.episode_id]?.[alternativeId]?.[actualFrame('query')];
+    if (corrected) models.push({scene,frame:corrected,role:'corrected'});
+    const result=S3Spatial.draw(canvas,models,{...camera,yaw:state.yaw,pitch:state.pitch},selectedJoint);
+    if (result === 'webgl_unavailable') {
+      canvas.hidden=true;skeletonCanvas.hidden=false;
+      return false;
+    }
+    $(role+'GeometryNote').textContent = frame
+      ? (neutral ? 'Pozycja neutralna modelu · podgląd geometrii.' : 'Siatka pomocnicza · szare segmenty oznaczają przyjęte założenia.')
+      : 'Brak dostępnej konfiguracji modelu dla tej klatki.';
+    return true;
+  }
+
+  function renderJointValue() {
+    if (typeof S3Spatial==='undefined') return;
+    const joint=S3Spatial.jointNames[selectedJoint], output=$('s3JointValue');
+    if (!joint) {output.textContent='';return;}
+    const selectedSide=selectedJoint.endsWith('_l') ? 'left' : 'right';
+    const values=['query','reference'].map(role => {
+      const saved=frameValues(role).parameters;
+      const p=saved.find(item=>item.name===joint[1]) || (selectedJoint.startsWith('walker_knee_')
+        ? saved.find(item=>item.name===selectedSide+'_knee_shape_angle') : null);
+      return p?.supported ? fmt(p.value,1)+'°' : (p?.reason || 'brak wsparcia');
+    });
+    output.textContent=neutral ? joint[0]+' · pozycja neutralna' : joint[0]+' · próba '+values[0]+' · wzorzec '+values[1];
+  }
+
+  function resetCamera() {
+    Object.assign(camera,{zoom:1,panX:0,panY:.11});
+  }
+
+  function bindSolid(canvas) {
+    let drag;
+    canvas.addEventListener('pointerdown',e=>{
+      drag={x:e.clientX,y:e.clientY,shift:e.shiftKey || e.button===1,moved:false};
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove',e=>{
+      if(!drag) return;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      drag.moved=drag.moved || (Math.abs(dx)+Math.abs(dy)>1);
+      if(drag.shift){camera.panX+=dx*.002;camera.panY-=dy*.002;}
+      else{state.yaw+=dx*.009;state.pitch=Math.max(-1.25,Math.min(1.25,state.pitch+dy*.008));}
+      drag.x=e.clientX;drag.y=e.clientY;paint();
+    });
+    canvas.addEventListener('pointerup',e=>{
+      if(drag && !drag.moved && typeof S3Spatial!=='undefined') {
+        selectedJoint=S3Spatial.hitTest(canvas,e.clientX,e.clientY) || selectedJoint;
+        $('s3Joint').value=selectedJoint;paint();
+      }
+      drag=null;remember();
+    });
+    canvas.addEventListener('pointercancel',()=>{drag=null;});
+    canvas.addEventListener('wheel',e=>{
+      e.preventDefault();camera.zoom=Math.max(.5,Math.min(2.8,camera.zoom*Math.exp(-e.deltaY*.001)));paint();remember();
+    },{passive:false});
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();paint();});
+    canvas.addEventListener('webglcontextrestored',()=>{S3Spatial.reset(canvas);paint();});
   }
 
   function renderProposals() {
@@ -207,7 +294,13 @@ const S3Replay = (() => {
         + details('Granice interpolacji',matches)
         + details('Kontrola ścieżki',record('alignment')?.payload.diagnostics);
     }
-    if (stage() === 'explanation') return details('Twierdzenia i dowody',record('explanation')?.payload)+links(variant()?.evidence);
+    if (stage() === 'explanation') {
+      const payload=record('explanation')?.payload;
+      return (payload?.text?.pl ? '<p>'+esc(payload.text.pl)+'</p>' : '')
+        +(payload?.episodes||[]).map(entry=>'<article><h3>'+esc(entry.episode_id)+'</h3><p>'+esc(entry.text?.pl)+'</p>'
+          +details('Roszczenia i wskaźniki dowodu',entry.claims)+'</article>').join('')
+        +links(variant()?.evidence);
+    }
     const views = ['query','reference'].map(role => {
       const values = frameValues(role);
       return '<div><h3>'+ (role==='query'?'Próba':'Wzorzec') +'</h3>' +
@@ -228,7 +321,14 @@ const S3Replay = (() => {
       const rect=$('s3Path').getBoundingClientRect();
       pause();seekProgress((e.clientX-rect.left-42)/Math.max(1,rect.width-64));
     });
+    if(typeof S3Spatial!=='undefined') {
+      Object.entries(S3Spatial.jointNames).forEach(([name,[label]])=>option($('s3Joint'),name,label));
+      $('s3Joint').addEventListener('change',()=>{selectedJoint=$('s3Joint').value;paint();remember();});
+    }
+    $('s3Front').addEventListener('click',()=>{state.yaw=Math.PI/2;state.pitch=.06;resetCamera();paint();remember();});
+    $('s3Side').addEventListener('click',()=>{state.yaw=0;state.pitch=.06;resetCamera();paint();remember();});
+    $('s3Neutral').addEventListener('click',()=>{neutral=!neutral;$('s3Neutral').setAttribute('aria-pressed',String(neutral));paint();});
   }
-  return {load,toggle,configure,paint,geometry,frameValues,inspector,jump,init,variant,record,
+  return {load,toggle,configure,paint,geometry,frameValues,inspector,jump,init,variant,record,bindSolid,resetCamera,
     snapshot: () => ({variant:variantKey,alternative:alternativeId || ''})};
 })();

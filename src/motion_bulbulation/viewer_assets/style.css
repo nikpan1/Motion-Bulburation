@@ -8,5 +8,10 @@ nav{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0}.transpor
 .s3-steps{grid-template-columns:repeat(8,minmax(0,1fr))}
 #s3Path{display:block;width:100%;height:210px;cursor:crosshair}
 #s3PathReadout{margin:5px 0;color:var(--muted);font-size:12px}
+.spatial-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0}
+.spatial-controls p{margin:0;color:var(--muted);font-size:12px}
+.spatial-controls label{font-size:12px}
+.spatial-controls button[aria-pressed="true"]{background:#e8f2fa;border-color:#337da6}
+.geometry .solid-canvas{height:340px;background:#f3f7fa}
 @media(max-width:1050px){.s3-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:480px){.s3-steps{grid-template-columns:repeat(3,minmax(0,1fr));font-size:11px}}
