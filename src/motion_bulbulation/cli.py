@@ -18,7 +18,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates"], default="check-config")
+    parser.add_argument("--alignment", type=Path, help="Stored alignment with verified feature-source hashes")
+    parser.add_argument("--tolerance", type=float, help="Candidate tolerance from the frozen sensitivity choices")
     parser.add_argument("--comparison-config", type=Path, default=Path("configs/comparison.json"), help="Frozen controlled-comparison protocol")
     parser.add_argument("--query-movement", type=Path, help="Query B0 movement record")
     parser.add_argument("--reference-movement", type=Path, help="Reference B0 movement record")
@@ -54,6 +56,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config, args.output_dir)
+        if args.command == "generate-candidates":
+            from .corrections import export_candidates
+            if args.query_features is None or args.reference_features is None or args.alignment is None:
+                raise ValueError("generate-candidates requires --query-features, --reference-features and --alignment")
+            result = export_candidates(args.query_features, args.reference_features, args.alignment,
+                args.comparison_config, config.output_root / "candidates.json", tolerance_deg=args.tolerance)
+            print(json.dumps(result))
+            return 0
         if args.command == "compare-variants":
             from .comparison import export_comparison
             if args.query_movement is None or args.reference_movement is None:

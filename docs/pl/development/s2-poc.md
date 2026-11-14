@@ -148,15 +148,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.15. Generowanie jednego rodzaju propozycji korekty
 
-- **Status** In progress. **Zależności** S2.10.
+- **Status** Done. **Zależności** S2.10.
 - **Zadanie** Zaimplementuj regułę odchylenia zgięcia kolana w okolicy najgłębszej fazy przysiadu. Użyj konfigurowalnej tolerancji i wskaż stronę, fazę, wartość obserwowaną, wzorcową i sugerowany kierunek.
 - **Wynik** Ustrukturyzowany rekord propozycji z podstawą i identyfikatorem reguły.
 - **Sprawdzenie** Kontrolowane różnice cech wywołują oczekiwany kierunek. Wartości w tolerancji lub niewiarygodne fazy dają brak propozycji z zapisanym powodem.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Kandydaci korekt względem wzorca](../corrections.md): ta sama reguła wygenerowała kandydatów B0/B1 z oryginalnych klatek 240-244, z odtwarzalnymi granicami/wagami wzorca oraz osobnymi średnimi okna i wartościami środka. Sześć rzeczywistych przebiegów obejmuje tolerancje 5/10/15 w `data/poc/runs/s2-15/`. Na hoście przeszło 138 testów, w tym kierunek, granica tolerancji, niewiarygodne fazy, luki, wariant jednostronny, mapowanie DTW i odrzucanie niezgodnego pochodzenia.
 
 ### S2.16. Walidacja propozycji korekt
 
-- **Status** Planned. **Zależności** S2.13, S2.15.
+- **Status** In progress. **Zależności** S2.13, S2.15.
 - **Zadanie** Odwzoruj proponowaną zmianę cechy na zmianę współrzędnej modelu, używając ponownie R1 danej osoby. Przelicz cechy i sprawdź uzyskaną konfigurację względem zadeklarowanych ograniczeń. Dodaj B2 przez przyjęcie lub odrzucenie propozycji B1, z tą samą regułą szeregowania. Zapisz efekty sprzężone i nieobsługiwane sprawdzenia.
 - **Wynik** Rezultat walidacji z proponowaną konfiguracją, wynikiem sprawdzenia ograniczeń i uzasadnieniem.
 - **Sprawdzenie** Syntetyczna propozycja przekraczająca ograniczenie jest odrzucana, a dopuszczalna przechodzi. B1 i B2 mają wspólne generowanie propozycji. Raportuj wielkość proponowanej zmiany.

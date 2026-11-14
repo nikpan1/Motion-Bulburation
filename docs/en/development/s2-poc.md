@@ -148,15 +148,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.15. Generate one type of correction candidate
 
-- **Status** In progress. **Depends on** S2.10.
+- **Status** Done. **Depends on** S2.10.
 - **Task** Implement a rule for a knee-flexion deviation around the deepest squat phase. Use a configurable tolerance and specify the affected side, phase, observed value, reference value, and suggested direction.
 - **Output** A structured candidate record with evidence and the rule identifier.
 - **Check** Controlled feature differences trigger the expected direction. Values within tolerance or unreliable phases produce no candidate and a recorded reason.
-- **Evidence** Pending.
+- **Evidence** [Reference-deviation candidates](../corrections.md): the same rule generated B0/B1 candidates from original frames 240-244, with traceable reference brackets/weights and separate window means versus center values. Six real runs cover tolerances 5/10/15 in `data/poc/runs/s2-15/`. All 138 tests passed on the host, including direction, threshold boundary, unreliable phases, gaps, fallback, DTW mapping and provenance rejection.
 
 ### S2.16. Validate candidate corrections
 
-- **Status** Planned. **Depends on** S2.13, S2.15.
+- **Status** In progress. **Depends on** S2.13, S2.15.
 - **Task** Map the proposed feature change to a model-coordinate adjustment, reusing the person's R1 model. Recalculate features and check the realized configuration against declared constraints. Add B2 by retaining or rejecting B1's candidates, with the same ranking rule. Record coupled effects and any unsupported checks.
 - **Output** A validation result with the candidate configuration, constraint outcomes, and reason.
 - **Check** A synthetic candidate exceeding a limit is rejected and an admissible one passes. B1 and B2 share candidate generation. Report the proposed change's magnitude.

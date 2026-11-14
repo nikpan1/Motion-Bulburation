@@ -150,3 +150,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 15:45] S2.14 controlled comparison protocol
 
 - Froze linear alignment and controlled B0/B1 comparisons with exact observation, timing and person-model provenance checks.
+
+## [2026-11-14 15:54] S2.15 traceable correction candidates
+
+- Implemented deepest-phase knee discrepancy candidates with original-frame evidence, explicit abstention and threshold sensitivity outputs.
