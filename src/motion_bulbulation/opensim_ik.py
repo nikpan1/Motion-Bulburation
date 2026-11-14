@@ -167,8 +167,15 @@ def orient_observations(record: MovementRecord, points: np.ndarray, valid: np.nd
 
 
 def solve_native(adapter: OpenSimModel, points: np.ndarray, timestamps: np.ndarray,
-                 valid: np.ndarray, *, maximum_rms: float = .10) -> dict:
+                 valid: np.ndarray, *, maximum_rms: float = .10,
+                 initial_coordinates: dict[str, float] | None = None) -> dict:
     o = adapter.osim
+    for name, value in (initial_coordinates or {}).items():
+        if name not in adapter.coordinates or name in adapter.dependent:
+            raise ValueError(f"IK initialization needs a known independent coordinate: {name}")
+        coordinate = adapter.coordinates[name]
+        if coordinate.getDefaultLocked() or not coordinate.getRangeMin() <= value <= coordinate.getRangeMax():
+            raise ValueError(f"IK initialization is locked or outside the coordinate range: {name}")
     n, joints, _ = points.shape
     fitted = np.full_like(points, np.nan)
     accepted = np.zeros(n, dtype=bool)
@@ -199,6 +206,8 @@ def solve_native(adapter: OpenSimModel, points: np.ndarray, timestamps: np.ndarr
         for index in rows:
             state = o.State(adapter.initial_state); state.setTime(float(timestamps[index]))
             try:
+                for name, value in (initial_coordinates or {}).items():
+                    adapter.coordinates[name].setValue(state, value, False)
                 solver.assemble(state)
                 proposed = adapter.landmarks(state)
                 coordinates[index] = adapter.coordinate_values(state)

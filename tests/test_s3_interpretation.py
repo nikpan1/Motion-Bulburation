@@ -1,13 +1,21 @@
+from copy import deepcopy
 from math import degrees
 from pathlib import Path
-from copy import deepcopy
 
+import numpy as np
 import pytest
 
+import motion_bulbulation.interpretation as interpretation
 from motion_bulbulation.interpretation import interpret, load_cached_fit
 from motion_bulbulation.opensim_ik import create_person_model, export_fit
 from motion_bulbulation.opensim_model import MODEL_FILES, OpenSimModel, ensure_model
 from motion_bulbulation.parameter_registry import PARAMETERS, proposal_groups, semantic_values
+
+QUALITY = {
+    "replay_tolerance": {"m": 1e-5, "model_normalized": 1e-5},
+    "routes": {"P1/K1": {"maximum_marker_rms": 0.10, "perturbation": 0.003,
+                        "initialization_deg": 10.0, "maximum_parameter_delta_deg": 5.0}},
+}
 
 
 @pytest.fixture(params=["K1", "K2"])
@@ -64,7 +72,7 @@ def fitted(tmp_path_factory):
 
 def test_interpretation_replays_original_frames_and_withholds_unobserved_parameters(fitted):
     observation, reconstruction, diagnostics, person_dir, _ = fitted
-    value = interpret(observation, reconstruction, diagnostics, person_dir, {})
+    value = interpret(observation, reconstruction, diagnostics, person_dir, {"quality": QUALITY})
     assert value["timing"]["input"]["frame_indices"] == list(range(93, 110))
     assert value["timing"]["input"]["timestamps_s"] == observation.timestamps_s.tolist()
     assert value["units"]["landmarks"] == "m"
@@ -77,6 +85,10 @@ def test_interpretation_replays_original_frames_and_withholds_unobserved_paramet
     assert not any(payload["parameters"]["left_hip_flexion"]["valid"])
     assert not any(payload["parameters"]["left_ankle_dorsiflexion"]["valid"])
     assert not any(payload["parameters"]["trunk_inclination"]["valid"])
+    assert set(payload["stability"]["trial_statuses"]) == {
+        "positive_observation_offset", "negative_observation_offset", "alternate_initialization",
+    }
+    assert payload["stability"]["initial_coordinates_rad"]["knee_angle_l"] == pytest.approx(np.radians(10))
 
 
 def test_interpretation_checks_fit_provenance_and_landmark_replay(fitted):
@@ -89,3 +101,30 @@ def test_interpretation_checks_fit_provenance_and_landmark_replay(fitted):
     changed.positions[0, 0] += 0.01
     with pytest.raises(ValueError, match="replay landmark error"):
         interpret(observation, changed, diagnostics, person_dir, {})
+
+
+def test_low_fit_residual_cannot_rescue_an_unstable_parameter(fitted, monkeypatch):
+    observation, reconstruction, diagnostics, person_dir, _ = fitted
+    solve_native = interpretation.solve_native
+
+    def unstable_trial(*args, **kwargs):
+        result = solve_native(*args, **kwargs)
+        if kwargs["initial_coordinates"]:
+            first = result["coordinates"][0]
+            assert first is not None
+            first["knee_angle_l"] += np.radians(20)
+        return result
+
+    monkeypatch.setattr(interpretation, "solve_native", unstable_trial)
+    payload = interpret(observation, reconstruction, diagnostics, person_dir, {"quality": QUALITY})["payload"]
+    assert payload["fit_diagnostics"]["residual_rms"][0] < QUALITY["routes"]["P1/K1"]["maximum_marker_rms"]
+    assert payload["parameters"]["left_knee_flexion"]["values"][0] is None
+    assert payload["parameters"]["left_knee_flexion"]["reasons"][0] == "parameter_unstable_under_declared_trials"
+    assert payload["parameters"]["right_knee_flexion"]["valid"][0]
+
+
+def test_missing_stability_policy_keeps_replay_without_supported_parameters(fitted):
+    observation, reconstruction, diagnostics, person_dir, _ = fitted
+    payload = interpret(observation, reconstruction, diagnostics, person_dir, {})["payload"]
+    assert payload["positions"][0] is not None
+    assert payload["parameters"]["left_knee_flexion"]["reasons"][0] == "parameter_stability_policy_missing"

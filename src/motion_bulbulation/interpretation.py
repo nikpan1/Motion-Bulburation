@@ -10,8 +10,8 @@ from .data_audit import digest
 from .experiment_manifest import semantic_hash
 from .movement import MovementRecord
 from .normalized_ik import RULES as NORMALIZED_RULES, SCOPE, load_normalized_person
-from .normalized_ik import model_positions, verify_normalized
-from .opensim_ik import REVISION as FIT_REVISION, SOLVER_OPTIONS, load_person_model
+from .normalized_ik import model_positions, points as normalized_points, verify_normalized
+from .opensim_ik import REVISION as FIT_REVISION, SOLVER_OPTIONS, _points, load_person_model, solve_native
 from .parameter_registry import PARAMETERS, REVISION, coordinate_name, semantic_values
 from .s3_alignment import observation_identity
 from .s3_protocol import read_json
@@ -82,6 +82,124 @@ def _validate_diagnostics(diagnostics: dict, reconstruction: MovementRecord, per
     return residuals
 
 
+def _quality_policy(protocol, route, model):
+    policy = (protocol.get("quality") or {}).get("routes", {}).get(f"{route}/{model}")
+    if policy is None:
+        return None
+    for field in ("maximum_marker_rms", "perturbation", "initialization_deg", "maximum_parameter_delta_deg"):
+        value = policy.get(field)
+        if type(value) not in (int, float) or not np.isfinite(value) or value <= 0:
+            raise ValueError(f"Invalid S3 parameter quality limit: {field}")
+    return policy
+
+
+def _stability_inputs(observation, reconstruction, valid, route):
+    transform = reconstruction.metadata["transform"]
+    if route == "P2":
+        points, fully_observed = normalized_points(observation)
+        points = points / reconstruction.metadata["input_calibration_thigh_length"]
+        center = transform["model_hip_center_normalized_units"]
+    else:
+        points, fully_observed = _points(observation)
+        center = transform["model_hip_center_m"]
+    rotation = np.asarray(transform["input_to_model_rotation"], dtype=float)
+    origins = np.asarray(transform["input_hip_centers"], dtype=float)
+    transformed = (points - origins[:, None, :]) @ rotation + np.asarray(center, dtype=float)
+    if (not np.allclose(rotation.T @ rotation, np.eye(3), rtol=0, atol=1e-8)
+            or np.linalg.det(rotation) <= 0 or not np.isfinite(transformed[valid]).all()
+            or not fully_observed[valid].all()):
+        raise ValueError("Saved fit transform or observation visibility is inconsistent with accepted frames")
+    return transformed
+
+
+def _alternate_initialization(adapter, degrees):
+    result = {}
+    for name in ("knee_angle_l", "knee_angle_r", "hip_flexion_l", "hip_flexion_r"):
+        if name not in adapter.coordinates or name in adapter.dependent:
+            continue
+        coordinate = adapter.coordinates[name]
+        if coordinate.getDefaultLocked():
+            continue
+        base = coordinate.getDefaultValue()
+        for shift in (np.radians(degrees), -np.radians(degrees)):
+            target = base + shift
+            if coordinate.getRangeMin() <= target <= coordinate.getRangeMax():
+                result[name] = float(target)
+                break
+    return result
+
+
+def _stability_trials(observation, reconstruction, adapter, route, model_id, valid, policy, joint_names):
+    if not valid.any() or policy is None:
+        return {}, {}, {}
+    transformed = _stability_inputs(observation, reconstruction, valid, route)
+    # Each landmark receives a deterministic offset of exactly the declared length.
+    marker = np.arange(len(joint_names))[:, None]
+    axis = np.arange(3)
+    pattern = np.where((marker + axis) % 2 == 0, 1.0, -1.0) * np.where(axis == 1, 2.0, 1.0)
+    perturbation = policy["perturbation"] * pattern / np.linalg.norm(pattern, axis=1, keepdims=True)
+    alternate = _alternate_initialization(adapter, policy["initialization_deg"])
+    trials = {}
+    specs = [("positive_observation_offset", transformed + perturbation, None),
+             ("negative_observation_offset", transformed - perturbation, None)]
+    if alternate:
+        specs.append(("alternate_initialization", transformed, alternate))
+    trial_status = {}
+    for label, points, initial in specs:
+        result = solve_native(adapter, points, observation.timestamps_s, valid,
+                              maximum_rms=policy["maximum_marker_rms"], initial_coordinates=initial)
+        trials[label] = [
+            semantic_values(model_id, coords, pos, joint_names) if accepted else {}
+            for coords, pos, accepted in zip(result["coordinates"], result["positions"], result["accepted"])
+        ]
+        trial_status[label] = result["statuses"]
+    return trials, alternate, trial_status
+
+
+def _stable_value(parameter_id, base, trial_values, maximum_delta):
+    if any(parameter_id not in trial for trial in trial_values) or len(trial_values) != 3:
+        return None, "stability_trial_unavailable"
+    delta = max(abs(values[parameter_id] - base) for values in trial_values)
+    return delta, "parameter_unstable_under_declared_trials" if delta > maximum_delta else ""
+
+
+def _parameters(model_id, person, adapter, values, frame_reasons, residual_rms, trials, policy):
+    parameters = {}
+    max_deltas = {}
+    for parameter_id, definition in PARAMETERS.items():
+        coordinate = coordinate_name(model_id, parameter_id)
+        unavailable = definition.unavailable_reason
+        if not unavailable and (coordinate not in adapter.coordinates or person["locks"][coordinate]
+                                or coordinate in adapter.dependent):
+            unavailable = "native_coordinate_missing_locked_or_dependent"
+        reasons, deltas, supported_values = [], [], []
+        for row, (value, fit_reason, rms) in enumerate(zip(values, frame_reasons, residual_rms)):
+            delta = None
+            reason = unavailable or fit_reason
+            base = value.get(parameter_id)
+            if not reason:
+                if base is None:
+                    reason = "undefined_model_parameter"
+                elif policy is None:
+                    reason = "parameter_stability_policy_missing"
+                elif rms is None or rms > policy["maximum_marker_rms"]:
+                    reason = "fit_residual_threshold_exceeded"
+                else:
+                    delta, reason = _stable_value(
+                        parameter_id, base, [trial[row] for trial in trials.values()],
+                        policy["maximum_parameter_delta_deg"],
+                    )
+            reasons.append(reason)
+            deltas.append(delta)
+            supported_values.append(None if reason else base)
+        parameters[parameter_id] = {
+            "unit": definition.unit, "valid": [not reason for reason in reasons], "reasons": reasons,
+            "values": supported_values, "classification": definition.status, "native_coordinate": coordinate,
+        }
+        max_deltas[parameter_id] = deltas
+    return parameters, max_deltas
+
+
 def interpret(observation: MovementRecord, reconstruction: MovementRecord, diagnostics: dict,
               person_dir: Path, protocol: dict) -> dict:
     source = observation_identity(observation)
@@ -128,20 +246,13 @@ def interpret(observation: MovementRecord, reconstruction: MovementRecord, diagn
         values[row] = semantic_values(model_id, replay["realized_coordinates"], positions[row], joint_names)
         frame_reasons[row] = ""
 
-    parameters = {}
-    for parameter_id, definition in PARAMETERS.items():
-        coordinate = coordinate_name(model_id, parameter_id)
-        unavailable_reason = definition.unavailable_reason
-        if not unavailable_reason and (coordinate not in adapter.coordinates or person["locks"][coordinate]
-                                       or coordinate in adapter.dependent):
-            unavailable_reason = "native_coordinate_missing_locked_or_dependent"
-        reasons = [unavailable_reason or reason or ("" if parameter_id in value else "undefined_model_parameter")
-                   for value, reason in zip(values, frame_reasons)]
-        parameters[parameter_id] = {
-            "unit": definition.unit, "valid": [not reason for reason in reasons], "reasons": reasons,
-            "values": [value[parameter_id] if not reason else None for value, reason in zip(values, reasons)],
-            "classification": definition.status, "native_coordinate": coordinate,
-        }
+    quality = _quality_policy(protocol, route, model_id)
+    residual_rms = [float(np.sqrt(np.mean(row ** 2))) if np.isfinite(row).all() else None for row in residuals]
+    eligible = reconstruction.valid.all(axis=1)
+    trials, initialization, trial_status = _stability_trials(
+        observation, reconstruction, adapter, route, model_id, eligible, quality, joint_names,
+    )
+    parameters, max_deltas = _parameters(model_id, person, adapter, values, frame_reasons, residual_rms, trials, quality)
     timing = {"frame_indices": observation.frame_indices.tolist(), "timestamps_s": observation.timestamps_s.tolist()}
     source = identity(source["case_id"], source["person_id"], route, source["observation_sha256"],
                       model=model_id, model_sha256=person["semantic_sha256"])
@@ -163,9 +274,14 @@ def interpret(observation: MovementRecord, reconstruction: MovementRecord, diagn
                              "scope": SCOPE if normalized else "native_fit_unvalidated_metric_scale",
                              "locks": person["locks"], "dependent_coordinates": sorted(adapter.dependent)},
             "fit_diagnostics": {"frame_reasons": frame_reasons, "residual_unit": units,
-                                "residuals": diagnostics[residual_key], "replay_error": replay_errors,
+                                "residuals": diagnostics[residual_key], "residual_rms": residual_rms,
+                                "replay_error": replay_errors,
                                 "replay_tolerance": tolerance,
                                 "constraints": diagnostics["constraint_reports"]},
+            "stability": {"policy": quality, "parameter_max_delta_deg": max_deltas,
+                          "initial_coordinates_rad": initialization, "trial_statuses": trial_status,
+                          "perturbation_frame": "fixed model fit axes",
+                          "perturbation_rule": "Equal-length signed offset per landmark, deterministic by landmark index"},
             "axes": "OpenSim model X forward, Y up and Z right; physical gravity unverified",
         },
     )
