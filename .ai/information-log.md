@@ -88,3 +88,11 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 17:36] Alternative body model structure
 
 - The second native OpenSim model loads with the same body, coordinate and coupling counts but changes several movement ranges and knee observation offsets.
+
+## [2026-11-14 17:47] Nonmetric biomechanical feasibility
+
+- A separate input-only normalized P2 probe fitted all frames of one development pair with both body models, while primary metric calibration remains unavailable and some exploratory corrections fail the unchanged numerical realization tolerance.
+
+## [2026-11-14 17:52] Pose-route agreement
+
+- Both pose routes produced development outputs, with approximately 8.5 degrees of performance-macro knee-angle disagreement on their common valid observations; this measures agreement rather than accuracy.

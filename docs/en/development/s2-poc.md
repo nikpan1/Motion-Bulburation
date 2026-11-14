@@ -220,15 +220,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.24. Compare pose routes
 
-- **Status** In progress. **Depends on** S2.7, S2.8, S2.9, S2.22.
+- **Status** Done. **Depends on** S2.7, S2.8, S2.9, S2.22.
 - **Task** Run E1 on development cases, comparing P1/P2 image points and complete 3D routes against shared reference observations without changing downstream fitting settings.
 - **Output** Per-case errors, coverage and timings with documented evaluation transformations.
 - **Check** Use identical case IDs and feature definitions, report exclusions and separate similarity-aligned metrics. Identify the comparison as one of complete pose routes rather than isolated 2D detectors.
-- **Evidence** Pending.
+- **Evidence** [E1 pose-route comparison](../pose-comparison.md): `compare-pose-routes` in `pose_comparison.py` froze evaluation rules and completed both routes for all 33 scored development views and four reference views, retaining three exclusions. Per-case values, common masks, source hashes, separate proper-similarity diagnostics and cache/current timings are in `data/poc/runs/s2-24/`; both-camera overlays were inspected. Primary GT accuracy remains unavailable. Performance-macro knee agreement is 8.497 degrees over 5,696/5,802 common knee observations from 18 performances of one person. `.venv/Scripts/python.exe -m pytest -q` passed 258 host tests.
 
 ### S2.25. Compare existing body models
 
-- **Status** Planned. **Depends on** S2.23, S2.19.
+- **Status** In progress. **Depends on** S2.23, S2.19.
 - **Task** Scale and fit K2 using the same input-only policy as K1. Run E2 with fixed cached P1 observations and K1/K2, then B1/B2 for each model. Keep common observation definitions, criteria, alignment and ranking fixed.
 - **Output** Reconstruction, constraint and candidate differences linked to model-specific artifacts.
 - **Check** Verify unchanged observation hashes and record unavoidable adapter differences. Compare shared geometric features rather than assuming equal meanings for native model coordinates.

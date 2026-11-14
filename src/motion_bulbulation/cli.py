@@ -18,7 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "p2-smoke", "estimate-p2", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch", "summarize-results"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "p2-smoke", "estimate-p2", "compare-pose-routes", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch", "summarize-results"], default="check-config")
     parser.add_argument("--p2-python", type=Path, default=Path(".venv-p2/Scripts/python.exe"), help="Isolated P2 interpreter")
     parser.add_argument("--batch-dir", type=Path, help="Completed development batch with preserved first-run summary")
     parser.add_argument("--partition", choices=["development", "held_out"], help="Explicit batch partition; development only until final evaluation")
@@ -70,6 +70,12 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("K2 selection currently supports only model-smoke and model-forward")
         args.body_model = args.body_model or Path("data/poc/models") / MODEL_FILES[args.body_model_id]
         config = load_config(args.config, args.output_dir)
+        if args.command == "compare-pose-routes":
+            from .pose_comparison import run_pose_comparison
+            result = run_pose_comparison(config.dataset_root,args.manifest,args.audit,config.output_root,
+                                        p1_cache=args.pose_cache,p2_python=args.p2_python)
+            print(json.dumps({"summary":str(config.output_root / "summary.json"),"role_counts":result["role_counts"],"runtime":result["runtime"]}))
+            return 0
         if args.command == "estimate-p2":
             from .p2_adapter import export_p2
             if not args.case:

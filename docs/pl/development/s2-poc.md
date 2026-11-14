@@ -220,15 +220,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.24. Porównanie ścieżek estymacji pozy
 
-- **Status** In progress. **Zależności** S2.7, S2.8, S2.9, S2.22.
+- **Status** Done. **Zależności** S2.7, S2.8, S2.9, S2.22.
 - **Zadanie** Wykonaj E1 na części do opracowania metody, porównując punkty obrazu P1/P2 i kompletne ścieżki 3D ze wspólnymi obserwacjami referencyjnymi bez zmiany ustawień dalszego dopasowania.
 - **Wynik** Błędy, pokrycie i czasy dla przypadków z opisanymi przekształceniami do oceny.
 - **Sprawdzenie** Użyj tych samych ID przypadków i definicji cech, raportuj wykluczenia i oddziel miary po dopasowaniu podobieństwa. Oznacz porównanie jako dotyczące kompletnych ścieżek pozy, a nie samych detektorów 2D.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Porównanie ścieżek E1](../pose-comparison.md): `compare-pose-routes` w `pose_comparison.py` zamroził reguły ewaluacji i ukończył obie ścieżki dla wszystkich 33 ocenianych widoków rozwojowych i czterech referencyjnych, zachowując trzy wykluczenia. Wartości przypadków, wspólne maski, skróty źródeł, osobna diagnostyka podobieństwa i czasy bieżące/pamięci podręcznej są w `data/poc/runs/s2-24/`; sprawdzono nakładki obu kamer. Podstawowa dokładność GT pozostaje niedostępna. Zgodność kolan agregowana po wykonaniach wynosi 8,497 stopnia na 5 696/5 802 wspólnych obserwacjach z 18 wykonań jednej osoby. `.venv/Scripts/python.exe -m pytest -q` przeszedł 258 testów na hoście.
 
 ### S2.25. Porównanie gotowych modeli ciała
 
-- **Status** Planned. **Zależności** S2.23, S2.19.
+- **Status** In progress. **Zależności** S2.23, S2.19.
 - **Zadanie** Przeskaluj i dopasuj K2 według tej samej reguły wyłącznie z wejścia co K1. Wykonaj E2 przy stałych buforowanych obserwacjach P1 i K1/K2, a następnie B1/B2 dla każdego modelu. Zachowaj wspólne definicje obserwacji, kryteria, dopasowanie i szeregowanie.
 - **Wynik** Różnice rekonstrukcji, ograniczeń i propozycji powiązane z wynikami dla modeli.
 - **Sprawdzenie** Potwierdź niezmienione sumy kontrolne obserwacji i zapisz nieuniknione różnice adapterów. Porównaj wspólne cechy geometryczne bez zakładania identycznego znaczenia oryginalnych współrzędnych modeli.
