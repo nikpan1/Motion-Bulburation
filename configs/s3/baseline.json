@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "status": "Partial",
+  "protocol_semantic_sha256": "fefba99ae2b080251cd604c0012b2e3884d35cde684667f9c07b294fc9236d26",
+  "files": {
+    "protocol.json": "93725f2debe39d21c8fff9de65915c544ef9b14a2f3652114f0ef309d0612c8c",
+    "summary.json": "eb24714450de2085dfa22d879b1ebb0896eab7f3138ff0a57008f933e1a23b36",
+    "independent-partial-audit.json": "53770bba32890e8f34e70c5c8aad51e87d7472385b1959f057710297d8341a6e"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {
+      "task": "S3.1",
+      "decision": "Keep S2.26 read-only; namespace S3 checkpoints by protocol, stage revision and input content."
+    },
+    {
+      "task": "S3.5",
+      "decision": null
+    },
+    {
+      "task": "S3.9",
+      "decision": null
+    },
+    {
+      "task": "S3.12",
+      "decision": null
+    },
+    {
+      "task": "S3.22",
+      "decision": null
+    }
+  ]
+}
