@@ -103,11 +103,11 @@ Wszystkie zadania poniżej zaczynają ze statusem **Planned** i **Dowodem wykona
 
 ### S3.4. Dodaj diagnostykę jakości ścieżki DTW
 
-- **Status** Planned. **Zależności** S3.3, S2.11.
+- **Status** Implemented. **Zależności** S3.3, S2.11.
 - **Zadanie** Rozszerz adapter ograniczonego DTW o wykorzystanie granicy pasma, ciągi powtarzanych dopasowań, lokalne rozciągnięcia i jawne wyniki kontroli jakości.
 - **Wynik** Rekordy dopasowania S3 z pełną ścieżką, wartościami diagnostycznymi, aktywnymi limitami i powodami decyzji.
 - **Sprawdzenie** Końce i monotoniczność pozostają zachowane; nadmierne rozciągnięcie, braki obserwacji i brak dopuszczalnej ścieżki są rozróżniane; niepoprawna ścieżka nie trafia do porównania.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Zapisano ścieżki w czasie źródłowym, diagnostykę pasma i rozciągnięcia, progi i kategorie błędów w `s3_alignment.py`. Testy S3 i bazowego DTW przeszły.
 
 ### S3.5. Niezależnie sprawdź dopasowanie czasu
 

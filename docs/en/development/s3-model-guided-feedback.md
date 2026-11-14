@@ -103,11 +103,11 @@ Every task below starts as **Planned**, with **Evidence: Pending**. Dependencies
 
 ### S3.4. Add DTW path-quality diagnostics
 
-- **Status** Planned. **Depends on** S3.3, S2.11.
+- **Status** Implemented. **Depends on** S3.3, S2.11.
 - **Task** Extend the bounded DTW adapter with band-boundary use, repeated-match runs, local stretching and explicit quality-gate outcomes.
 - **Output** S3 alignment records with the full path, diagnostic values, active limits and reasons.
 - **Check** Endpoints and monotonicity are preserved; excessive stretching, missing observations and no admissible path are distinguishable; invalid paths cannot reach comparison.
-- **Evidence** Pending.
+- **Evidence** Persisted native-time paths, band and stretch diagnostics, limits and explicit failure categories in `s3_alignment.py`. S3 and baseline DTW tests passed.
 
 ### S3.5. Verify temporal correspondence independently
 
