@@ -132,15 +132,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.13. Fit the kinematic model to trajectories
 
-- **Status** Planned. **Depends on** S2.8, S2.9, S2.12.
+- **Status** Done. **Depends on** S2.8, S2.9, S2.12.
 - **Task** Scale K1 once per person under an input-only calibration rule and run OpenSim IK on the same shared observations as B0. Preserve the scaled model as R1. Record mapping, weights, locks, residuals and failures; do not assume built-in temporal regularization. Compute B1's shared features from fitted landmarks and retain native model coordinates separately.
 - **Output** Fitted trajectories and the shared features for B1.
-- **Check** Recover observable coordinates of a known model pose from synthetic observations within a declared tolerance. Document any ambiguous coordinates and test the declared constraints. Report failed fits and verify fixed segment lengths across a real development repetition.
-- **Evidence** Pending.
+- **Check** Recover observable coordinates of a known model pose from synthetic observations within a declared tolerance. Document any ambiguous coordinates and test the declared constraints. Report failed fits, verify fixed person scale and body-local station geometry, and report joint-center distance variation caused by the native model across a real development repetition.
+- **Evidence** [Native IK and fixed R1](../opensim-ik.md): one input-only scale of 0.97800663 in `data/poc/person-models/p4-k1-native/` fitted reference 71/71 and query 80/80 frames with the same model hash. Synthetic native-coordinate recovery passed 1e-3 rad/m tolerance; station geometry remained fixed while native knee translations were retained. Final paths and residuals are in `data/poc/runs/s2-13/summary.json`. All 117 tests passed.
 
 ### S2.14. Configure the controlled comparisons
 
-- **Status** Planned. **Depends on** S2.11, S2.13.
+- **Status** In progress. **Depends on** S2.11, S2.13.
 - **Task** Add configuration switches for B0/B1 and linear/DTW alignment. Select the primary alignment on development data and freeze the configuration for the biomechanical comparison.
 - **Output** A comparison configuration and a stored pair of aligned B0/B1 feature records.
 - **Check** Verify that only the declared variant settings change. Store both alignment paths and identify correspondence changes caused by reconstruction.

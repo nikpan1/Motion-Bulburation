@@ -18,7 +18,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery"], default="check-config")
+    parser.add_argument("--person-id", type=int, help="Participant identifier for input-only calibration")
+    parser.add_argument("--person-model", type=Path, help="Frozen R1 directory for native IK")
     parser.add_argument("--body-model", type=Path, default=Path("data/poc/models/Rajagopal2016.osim"), help="Pinned OpenSim K1 model")
     parser.add_argument("--coordinates", type=Path, help="JSON list of native OpenSim coordinate configurations")
     parser.add_argument("--radius", type=int, default=10, help="DTW Sakoe-Chiba radius in progress-grid samples")
@@ -43,6 +45,28 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config, args.output_dir)
+        if args.command == "create-person-model":
+            from .opensim_ik import create_person_model
+            from .movement import MovementRecord
+            if args.movement is None or args.person_id is None:
+                raise ValueError("create-person-model requires --movement and --person-id")
+            result = create_person_model(MovementRecord.load(args.movement), args.body_model,
+                                         config.output_root, args.person_id)
+            print(json.dumps({"person_model": str(config.output_root), "uniform_scale": result["descriptor"]["uniform_scale"],
+                              "model_sha256": result["model_sha256"], "semantic_sha256": result["semantic_sha256"]}))
+            return 0
+        if args.command == "fit-ik":
+            from .opensim_ik import export_fit
+            if args.movement is None or args.person_model is None:
+                raise ValueError("fit-ik requires --movement and --person-model")
+            result = export_fit(args.movement, args.person_model, config.output_root)
+            print(json.dumps(result))
+            return 0 if result["accepted_frames"] else 1
+        if args.command == "ik-recovery":
+            from .opensim_ik import synthetic_recovery
+            result = synthetic_recovery(args.body_model, config.output_root / "synthetic-recovery.json")
+            print(json.dumps(result))
+            return 0 if result["passes"] else 1
         if args.command == "model-smoke":
             from .opensim_model import export_model_smoke
             print(json.dumps(export_model_smoke(args.body_model, config.output_root)))

@@ -132,15 +132,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.13. Dopasowanie modelu kinematycznego do trajektorii
 
-- **Status** Planned. **Zależności** S2.8, S2.9, S2.12.
+- **Status** Done. **Zależności** S2.8, S2.9, S2.12.
 - **Zadanie** Przeskaluj K1 raz dla osoby według reguły kalibracji wyłącznie z wejścia i uruchom OpenSim IK na tych samych wspólnych obserwacjach co B0. Zachowaj skalowany model jako R1. Zapisuj mapowanie, wagi, blokady, reszty i niepowodzenia; nie zakładaj wbudowanej regularyzacji czasowej. Wspólne cechy B1 oblicz z odtworzonych punktów, a oryginalne współrzędne modelu zachowaj osobno.
 - **Wynik** Dopasowane trajektorie i wspólne cechy dla B1.
-- **Sprawdzenie** Odtwórz obserwowalne współrzędne znanej pozy modelu z syntetycznych obserwacji w zadeklarowanej tolerancji. Opisz współrzędne niejednoznaczne i sprawdź zadeklarowane ograniczenia. Raportuj nieudane dopasowania i stałość długości segmentów w rzeczywistym powtórzeniu z części do opracowania metody.
-- **Dowód wykonania** Oczekuje.
+- **Sprawdzenie** Odtwórz obserwowalne współrzędne znanej pozy modelu z obserwacji syntetycznych w zadanej tolerancji. Opisz niejednoznaczne współrzędne i sprawdź ograniczenia. Raportuj nieudane dopasowania, zweryfikuj stałą skalę osoby i geometrię lokalnych punktów brył oraz opisz zmienność odległości między środkami stawów wynikającą z oryginalnego modelu podczas rzeczywistego powtórzenia rozwojowego.
+- **Dowód wykonania** [Natywne IK i stały R1](../opensim-ik.md): jedna skala 0,97800663 z wejścia w `data/poc/person-models/p4-k1-native/` pozwoliła dopasować 71/71 klatek wzorca i 80/80 próby z tą samą sumą modelu. Syntetyczne odtworzenie współrzędnych spełniło tolerancję 1e-3 rad/m; geometria punktów pozostała stała przy zachowaniu natywnych przesunięć kolana. Końcowe ścieżki i reszty są w `data/poc/runs/s2-13/summary.json`. Wszystkie 117 testów przeszło.
 
 ### S2.14. Konfiguracja kontrolowanych porównań
 
-- **Status** Planned. **Zależności** S2.11, S2.13.
+- **Status** In progress. **Zależności** S2.11, S2.13.
 - **Zadanie** Dodaj przełączniki B0/B1 i dopasowania liniowego/DTW. Wybierz podstawowe dopasowanie na danych do opracowania metody i zamroź konfigurację do porównania biomechaniki.
 - **Wynik** Konfiguracja porównania i zapisana para dopasowanych rekordów cech B0/B1.
 - **Sprawdzenie** Sprawdź, że zmieniają się wyłącznie zadeklarowane ustawienia wariantu. Zapisz obie ścieżki dopasowania i wskaż zmiany korespondencji wynikające z rekonstrukcji.

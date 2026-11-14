@@ -142,3 +142,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 15:19] S2.12 native biomechanical model import
 
 - Integrated the pinned Rajagopal OpenSim model, inventoried coordinates and stations, and verified forward kinematics, clamping, locks and patellar coupling.
+
+## [2026-11-14 15:36] S2.13 native inverse kinematics
+
+- Added fixed input-only person scaling and native OpenSim fitting with recovered synthetic coordinates, real video reconstructions, residuals and explicit invalid frames.
