@@ -154,3 +154,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 15:54] S2.15 traceable correction candidates
 
 - Implemented deepest-phase knee discrepancy candidates with original-frame evidence, explicit abstention and threshold sensitivity outputs.
+
+## [2026-11-14 16:12] S2.16 biomechanical candidate validation
+
+- Added exact R1 replay and bounded realization of five-frame corrections, preserving B1 identities and recording constraints, ambiguity and coupled effects.

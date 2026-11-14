@@ -18,7 +18,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates"], default="check-config")
+    parser.add_argument("--candidates", type=Path, help="Unchanged B1 candidate collection for model validation")
     parser.add_argument("--alignment", type=Path, help="Stored alignment with verified feature-source hashes")
     parser.add_argument("--tolerance", type=float, help="Candidate tolerance from the frozen sensitivity choices")
     parser.add_argument("--comparison-config", type=Path, default=Path("configs/comparison.json"), help="Frozen controlled-comparison protocol")
@@ -56,6 +57,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config, args.output_dir)
+        if args.command == "validate-candidates":
+            from .validation import export_validation
+            if any(value is None for value in (args.candidates, args.query_movement, args.query_reconstruction, args.reference_features, args.alignment, args.person_model)):
+                raise ValueError("validate-candidates requires --candidates, --query-movement, --query-reconstruction, --reference-features, --alignment and --person-model")
+            print(json.dumps(export_validation(args.candidates, args.query_movement, args.query_reconstruction,
+                args.reference_features, args.alignment, args.comparison_config, args.person_model,
+                config.output_root / "validation.json")))
+            return 0
         if args.command == "generate-candidates":
             from .corrections import export_candidates
             if args.query_features is None or args.reference_features is None or args.alignment is None:

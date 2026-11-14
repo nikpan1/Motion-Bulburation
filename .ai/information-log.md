@@ -68,3 +68,7 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 15:39] MotionBERT coordinate-scale preflight
 
 - Official wild-inference code exports normalized or image-scaled coordinates, so the later P2 adapter must preserve native scale and cannot label those outputs as meters without a justified conversion.
+
+## [2026-11-14 16:04] Candidate validation scope
+
+- Both development candidates satisfy checked joint constraints, but isolated knee adjustments displace model landmarks by up to about 0.182 m, so ground contact and combined application remain unvalidated.

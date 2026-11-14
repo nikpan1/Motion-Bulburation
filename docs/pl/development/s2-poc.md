@@ -156,15 +156,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.16. Walidacja propozycji korekt
 
-- **Status** In progress. **Zależności** S2.13, S2.15.
+- **Status** Done. **Zależności** S2.13, S2.15.
 - **Zadanie** Odwzoruj proponowaną zmianę cechy na zmianę współrzędnej modelu, używając ponownie R1 danej osoby. Przelicz cechy i sprawdź uzyskaną konfigurację względem zadeklarowanych ograniczeń. Dodaj B2 przez przyjęcie lub odrzucenie propozycji B1, z tą samą regułą szeregowania. Zapisz efekty sprzężone i nieobsługiwane sprawdzenia.
 - **Wynik** Rezultat walidacji z proponowaną konfiguracją, wynikiem sprawdzenia ograniczeń i uzasadnieniem.
 - **Sprawdzenie** Syntetyczna propozycja przekraczająca ograniczenie jest odrzucana, a dopuszczalna przechodzi. B1 i B2 mają wspólne generowanie propozycji. Raportuj wielkość proponowanej zmiany.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Walidacja propozycji przez model natywny](../correction-validation.md) filtruje niezmienione propozycje B1 z zamrożonym R1 i niezależnie sprawdza pięcioklatkową realizację geometryczną, zakresy, blokady i sprzężenia. Obie rzeczywiste propozycje przeszły (-27,514 i -23,360 stopnia); kontrolowane realizacje poza zakresem i niejednoznaczne odfiltrowano. Artefakty: `data/poc/runs/s2-16/`. Przeszło 148 testów na hoście; brak obsługi kontaktu i połączonych korekt pozostaje jawny.
 
 ### S2.17. Tworzenie komunikatów z zapisanych przesłanek
 
-- **Status** Planned. **Zależności** S2.15.
+- **Status** In progress. **Zależności** S2.15.
 - **Zadanie** Utwórz krótkie deterministyczne szablony tekstowe dla sugestii B0/B1, wyników walidacji B2 i przypadków z niewystarczającymi przesłankami. Sprawdź formatowanie na jawnie syntetycznych rekordach propozycji przed udostępnieniem rzeczywistej walidacji.
 - **Wynik** Komunikat powiązany z propozycją, regułą, pomiarami i wynikiem walidacji.
 - **Sprawdzenie** Wszystkie wartości i powody w tekście odpowiadają rekordom źródłowym. Odrzucona propozycja nie może pojawić się jako przyjęta wskazówka.

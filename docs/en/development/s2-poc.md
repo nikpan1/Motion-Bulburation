@@ -156,15 +156,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.16. Validate candidate corrections
 
-- **Status** In progress. **Depends on** S2.13, S2.15.
+- **Status** Done. **Depends on** S2.13, S2.15.
 - **Task** Map the proposed feature change to a model-coordinate adjustment, reusing the person's R1 model. Recalculate features and check the realized configuration against declared constraints. Add B2 by retaining or rejecting B1's candidates, with the same ranking rule. Record coupled effects and any unsupported checks.
 - **Output** A validation result with the candidate configuration, constraint outcomes, and reason.
 - **Check** A synthetic candidate exceeding a limit is rejected and an admissible one passes. B1 and B2 share candidate generation. Report the proposed change's magnitude.
-- **Evidence** Pending.
+- **Evidence** [Native-model candidate validation](../correction-validation.md) filters unchanged B1 candidates using the frozen R1 and independently checks five-frame geometric realization, ranges, locks and coupling. Both real candidates passed (-27.514 and -23.360 degrees); controlled out-of-range and ambiguous realizations were filtered. Artifacts: `data/poc/runs/s2-16/`. All 148 host tests passed; unsupported contact and combined corrections remain explicit.
 
 ### S2.17. Render feedback from recorded evidence
 
-- **Status** Planned. **Depends on** S2.15.
+- **Status** In progress. **Depends on** S2.15.
 - **Task** Create short deterministic text templates for B0/B1 suggestions, B2 validation outcomes and cases with insufficient evidence. Verify the formatting against explicitly synthetic candidate records before real validation is available.
 - **Output** Feedback text linked to the candidate, rule, measurements, and validation result.
 - **Check** All values and reasons in the text match their source records. A rejected candidate cannot appear as an accepted suggestion.
