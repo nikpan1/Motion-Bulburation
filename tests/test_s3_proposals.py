@@ -259,7 +259,7 @@ def test_bilingual_feedback_preserves_direction_interval_and_disposition():
 
     episode = {
         "status": "selected", "reason": "lowest_objective_with_sufficient_improvement", "claims": [
-            {"kind": "observation", "values": {"timestamps_s": [1.25, 2.5]}},
+            {"kind": "observation", "values": {"elapsed_s": [1.25, 2.5]}},
             {"kind": "interpretation", "values": {
                 "parameter": "right_knee_flexion", "query_mean_deg": 35, "reference_mean_deg": 24}},
             {"kind": "proposed_change", "values": {"peak_native_changes_deg": {"knee_angle_r": -8}}},
@@ -269,7 +269,8 @@ def test_bilingual_feedback_preserves_direction_interval_and_disposition():
     }
     english = render_explanation(episode, "en")
     polish = render_explanation(episode, "pl")
-    assert "In the video, from 1.25 to 2.50 s." in english and "W nagraniu, od 1,25 do 2,50 s." in polish
+    assert "From 1.25 to 2.50 s into the repetition." in english
+    assert "Od 1,25 do 2,50 s od początku powtórzenia." in polish
     assert "Try reducing right-knee bend" in english and "Spróbuj stopniowo zmniejszać zgięcie prawego kolana" in polish
     assert "8.0°" in english and "8,0°" in polish
     assert "27.0°" in english and "27,0°" in polish

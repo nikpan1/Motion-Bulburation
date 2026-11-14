@@ -89,7 +89,8 @@ def _observation_claim(proposals: dict, criterion: dict, path: str) -> dict | No
         return None
     return _claim("observation", {
         "case_id": identity["case_id"], "frame_indices": frames, "timestamps_s": times,
-        "observation_sha256": identity["observation_sha256"], "time_basis": "source_video",
+        "observation_sha256": identity["observation_sha256"], "time_basis": "repetition_elapsed",
+        "elapsed_s": [time - timing["timestamps_s"][0] for time in times],
         "phase": criterion.get("phase"),
     }, _pointer("proposals", f"/identities/{role}"),
         _pointer("proposals", f"/timing/{role}"),
@@ -220,13 +221,14 @@ def render_explanation(episode: dict, language: str) -> str:
     english = language == "en"
     parts = []
     if observation := claims.get("observation"):
-        start, end = (observation["timestamps_s"][i] for i in (0, -1))
+        start, end = (observation["elapsed_s"][i] for i in (0, -1))
         start, end = _number(start, language, 2), _number(end, language, 2)
         phrase = {
             "descent": ("as you lower", "podczas schodzenia w dół"),
             "ascent": ("as you rise", "podczas wstawania"),
         }.get(observation.get("phase"))
-        time = f"In the video, from {start} to {end} s" if english else f"W nagraniu, od {start} do {end} s"
+        time = (f"From {start} to {end} s into the repetition" if english
+                else f"Od {start} do {end} s od początku powtórzenia")
         parts.append(f"{time}, {phrase[LANGUAGES.index(language)]}." if phrase else f"{time}.")
     if interpretation := claims.get("interpretation"):
         parameter = _parameter_name(interpretation["parameter"], language)
