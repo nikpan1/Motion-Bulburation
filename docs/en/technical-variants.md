@@ -2,6 +2,8 @@
 
 [Polski](../pl/technical-variants.md)
 
+The [S3 implementation](development/s3-results.md) uses observation-derived DTW before comparative interpretation, explicit biomechanical parameters, and model-guided generation with traceable predicted effects. P1/P2 and K1/K2 remain reusable components. The diagram and B0/B1/B2 comparison below retain the S2 experimental design; S3 introduces separate contracts and a controlled alignment/generator comparison without rewriting S2 results.
+
 ## Status and decision
 
 This is the technical specification for the [architecture](architecture.md) and [S2 implementation plan](development/s2-poc.md). It defines the comparison of available pretrained pose estimators and existing biomechanical models, first independently and then in complete pipelines. A custom kinematic model remains a later option justified by observed limitations. The local implementation now includes both pose routes and both OpenSim models; exact assets, environments and checksums are recorded in the component documentation. Actual findings are reported in [PoC results](poc-results.md), [pose-route comparison](pose-comparison.md) and [body-model comparison](model-comparison.md). The specification below records the intended experiments; a listed variant alone does not establish that its calibration or evaluation succeeded. Sources were checked on 14 November 2026.

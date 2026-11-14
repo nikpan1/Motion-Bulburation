@@ -14,7 +14,7 @@ The commands use the original video sample and verified S2.26 pose, calibration 
 .venv/Scripts/python.exe -m motion_bulbulation.s3_evaluation compare --workers 6
 .venv/Scripts/python.exe -m motion_bulbulation.s3_evaluation compatibility --case PM_038-r002-c17 --case PM_038-r015-c18 --workers 3
 .venv/Scripts/python.exe -m motion_bulbulation export-viewer --run-dir data/poc/runs/s3/local-demo --output-dir data/poc/viewer
-.venv/Scripts/python.exe -m motion_bulbulation serve-viewer --output-dir data/poc/viewer
+.venv/Scripts/python.exe -m motion_bulbulation serve-viewer --output-dir data/poc/viewer --port 8769
 ```
 
 The [frozen evaluation configuration](../../../configs/s3/evaluation.json) governs the P4 comparison. Protocol, source hashes, original frames, failure states and outputs are recorded in the respective run directories. The cached replay of the two demo cases verified 55 unchanged source and evidence digests. Generated data remain local.
@@ -55,3 +55,18 @@ The two-case compatibility run requested both alignments for P1/K2, P2/K1 and P2
 The results establish technical operation, known-warp recovery for the declared synthetic cases, and model-computed reference proximity on P4. P4 was used for development and P5 was inspected in S2. No independent assessment of feedback appropriateness, clarity or clinical safety was conducted. The low DTW availability and the observability of parameters beyond the knees remain open research questions.
 
 For a real example in Motion Lab, select PM_038-r015-c18 under P1/K1 and linear alignment. Two separate right-knee proposals have evaluated effects. The DTW view of the same pair shows an available alignment with no eligible deviation episode. PM_038-r002-c17 shows a withheld DTW path with the gate reasons retained. [Demo run](../../../data/poc/runs/s3/local-demo/summary.json)
+
+## Spatial demonstration
+
+The browser walkthrough exercises all eight S3 stages, orbit and zoom, joint selection, the saved DTW mapping, before/after, fullscreen, and restoration of a saved return URL. An explicit context loss verifies diagnostic fallback. The run made no external page requests. [Walkthrough script](../../../tests/s3_browser_demo.cjs)
+
+At 1280 × 720 on Windows with Chrome, Ryzen 7 7800X3D and RTX 4070 Ti SUPER, the 10-second run recorded about 144 animation callbacks/s. Callback intervals had a median of 6.9 ms and p95 of 7.0 ms. WebGL submission took 0.2 ms median and 0.3 ms p95 with adaptive detail active. Changes of displayed source frames averaged 27/s for the query and 24/s for the DTW reference. Callback rate exceeded the 30 FPS target. Unique source-frame updates averaged below 30/s, and no separate GPU presentation metric was captured. [Playback measurements](../../../data/poc/s3-demonstration/playback-measurements.json)
+
+Use the [video and 2D overlay](../../../data/poc/s3-demonstration/01-video-and-2d.png), [spatial skeleton](../../../data/poc/s3-demonstration/02-spatial-estimate.png), [saved correspondence](../../../data/poc/s3-demonstration/03-saved-correspondence.png), [solid models](../../../data/poc/s3-demonstration/04-solid-models-and-joint.png) and [neutral geometry](../../../data/poc/s3-demonstration/05-neutral-body.png) to walk through the intermediate representations. The [evaluated correction](../../../data/poc/s3-demonstration/06-evaluated-correction.png), [short recording](../../../data/poc/s3-demonstration/recorded-model-effect.webm) and [saved correction point](../../../data/poc/s3-demonstration/correction-point.json) show one selected change. The [withheld case](../../../data/poc/s3-demonstration/07-withheld-alignment.png) and [saved withheld point](../../../data/poc/s3-demonstration/withheld-point.json) show an unavailable DTW comparison. Saved points carry the local server address used by the walkthrough.
+
+The Python suite passed with OpenSim loaded before pytest to avoid an intermittent Windows DLL load failure. The JavaScript unit tests and the browser walkthrough passed independently.
+
+```powershell
+.venv/Scripts/python.exe -c 'import opensim, pytest; raise SystemExit(pytest.main(["--basetemp", "data/poc/s3-final-preload"]))'
+node --test tests/viewer.test.cjs
+```

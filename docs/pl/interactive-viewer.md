@@ -2,7 +2,7 @@
 
 [English](../en/interactive-viewer.md)
 
-Motion Lab to lokalny interfejs diagnostyczny do przeglądania zapisanych przebiegów [macierzy wariantów](variant-matrix.md). Odtwarza próbę i wzorzec obok siebie oraz pokazuje dane pośrednie na kolejnych etapach przetwarzania. Nie uruchamia ponownie modeli ani nie zmienia wyników eksperymentu.
+Motion Lab to lokalny interfejs diagnostyczny do przeglądania zapisanych przebiegów [macierzy S2](variant-matrix.md) i [S3](development/s3-results.md). Odtwarza próbę i wzorzec obok siebie oraz pokazuje dane pośrednie na kolejnych etapach przetwarzania. Nie uruchamia ponownie modeli ani nie zmienia wyników eksperymentu.
 
 ## Otwieranie istniejącego przebiegu
 
@@ -40,7 +40,7 @@ Przykłady: `PM_038-r002-c17` zawiera zaakceptowane korekty P1 oraz parę zaakce
 .venv/Scripts/python.exe -m motion_bulbulation run-matrix --output-dir data/poc/runs/next-run --viewer-dir data/poc/viewer
 ```
 
-Opcjonalna flaga eksportuje ukończoną macierz do tego samego interfejsu. Można również osobno wyeksportować już ukończony przebieg. **Odśwież przebiegi** wczytuje katalog ponownie. Eksport niezmienionego przebiegu jest powtarzalny; zmiana podsumowania tworzy osobny zapis i zachowuje poprzednie wpisy. Obecny eksporter przyjmuje kontrakt artefaktów macierzy, a nie dowolne filmy ani starsze deskryptory raportów wsadowych. Przyszły pipeline musi dostarczyć równoważne rekordy lub osobny adapter eksportu.
+Opcjonalna flaga eksportuje ukończoną macierz do tego samego interfejsu. Można również osobno wyeksportować już ukończony przebieg. **Odśwież przebiegi** wczytuje katalog ponownie. Eksport niezmienionego przebiegu jest powtarzalny; zmiana podsumowania tworzy osobny zapis i zachowuje poprzednie wpisy. Eksporter rozpoznaje kontrakt macierzy S2 oraz wersjonowany kontrakt przebiegu S3.
 
 ## Zapis i interpretacja
 
@@ -53,3 +53,16 @@ Zegarem odtwarzania jest film próby; wzorzec podąża za zapisanym dopasowaniem
 Widoki 3D pokazują szkielety diagnostyczne, nie skalibrowane projekcje kamery. Natywna skala metrowa P1 pozostaje niezweryfikowana. Znormalizowana biomechanika P2 wykorzystuje jednostki uda kalibracyjnego i jest oddzielona od niedostępnej podstawowej rekonstrukcji metrycznej. Braki danych pozostają brakami. Fioletowa korekta pojawia się tylko dla jednej zaakceptowanej propozycji w jej zapisanych klatkach oceny; interfejs nie tworzy całego poprawionego wykonania. Akceptacja przez model nie potwierdza jakości ruchu ani wskazówki.
 
 Weryfikacja obejmuje testy Pythona dotyczące eksportu, pochodzenia, ścieżek i zakresów HTTP, testy JavaScript dotyczące dopasowania, klatek, zakresów i korekt (`node --test tests/viewer.test.cjs`) oraz sprawdzenie w przeglądarce odtwarzania, przewijania, obu estymatorów, obu modeli i wyników niedostępnych lub odrzuconych. W Windows używaj krótkiej ścieżki tymczasowej pytest, np. `--basetemp data/poc/test-viewer`, aby uniknąć błędów długości ścieżek.
+
+## Diagnostyka i prezentacja S3
+
+Migawka S3 może korzystać ze wspólnego katalogu z S2. [Lokalne wyniki i polecenia odtworzenia](development/s3-results.md)
+
+```powershell
+.venv/Scripts/python.exe -m motion_bulbulation export-viewer --run-dir data/poc/runs/s3/local-demo --output-dir data/poc/viewer
+.venv/Scripts/python.exe -m motion_bulbulation serve-viewer --output-dir data/poc/viewer --port 8769
+```
+
+S3 pokazuje oryginalne nagrania, punkty na obrazie, szkielet przestrzenny i zapisane dopasowanie czasowe przed biomechaniką natywną, odchyleniami, propozycjami i wyjaśnieniami. Dla PM_038-r015-c18 wybierz P1/K1 i dopasowanie liniowe, aby obejrzeć wybraną propozycję. DTW pokazuje dostępną ścieżkę bez epizodu kwalifikującego się do korekty. PM_038-r002-c17 pokazuje wstrzymane porównanie DTW.
+
+Podgląd brył wykorzystuje autorskie bryły segmentów przypisane do zapisanych transformacji OpenSim. Można obracać, przesuwać i przybliżać kamerę oraz wybrać staw, aby odczytać parametr i jego dostępność. Sterowanie prezentacją obejmuje widok obok siebie, nakładanie, pełny ekran i zapisany efekt przed i po jednej wybranej propozycji. Zapisane punkty diagnostyczne zachowują czas i ustawienia widoku. Siatka jest odniesieniem wizualnym. Przy braku klatek modelu lub WebGL można nadal korzystać z podglądu diagnostycznego. Zasoby odtwarzania są dostępne lokalnie.

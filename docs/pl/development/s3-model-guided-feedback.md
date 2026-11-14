@@ -4,7 +4,7 @@
 
 | Pole | Wartość |
 | --- | --- |
-| Status | Implementacja w toku |
+| Status | Implementacja i weryfikacja lokalna ukończone |
 | Cel | Wyrównywać wykonania przez DTW, interpretować ruch za pomocą istniejącego modelu biomechanicznego oraz wykorzystywać tę interpretację do wyznaczania i wyjaśniania korekt. |
 | Punkt wyjścia | [S2](s2-poc.md), [wyniki macierzy](../variant-matrix.md), [interaktywny podgląd](../interactive-viewer.md) i doprecyzowanie przez autora roli modelu. |
 | Pierwszy zakres | Istniejące nagrania przysiadów, wybrane powtórzenia i wzorce; najpierw P1/K1, następnie zgodność P2 i K2. |
@@ -328,26 +328,26 @@ Jeśli pasująca geometria nie jest dostępna na odpowiednich warunkach, domyśl
 
 ### S3.27. Zbuduj przestrzenny renderer biomechaniki
 
-- **Status** Planned. **Zależności** S3.26.
+- **Status** Implemented. **Zależności** S3.26.
 - **Zadanie** Dodaj lokalny renderer 3D w przeglądarce z animacją segmentów, oświetleniem, obrotem, przesuwaniem i przybliżaniem kamery, widokami przód/bok oraz wyborem stawu lub segmentu. Wersję biblioteki renderującej przypnij przy implementacji.
 - **Wynik** Scena bryłowego modelu dla próby i wzorca, zsynchronizowana z filmami i DTW; wybór stawu pokazuje nazwę, wartość parametru i podstawę jego oceny. Pomocnicza siatka opisuje układ prezentacji, nie pomiar kontaktu z podłożem.
 - **Sprawdzenie** Dwa modele dają się płynnie odtwarzać i obracać na środowisku lokalnym; cel to co najmniej 30 FPS przez 10 sekund przy widoku 1280×720, z zapisem urządzenia, ustawień, mediany i 95. percentyla czasu klatki. Przy przeciążeniu redukuj szczegółowość geometrii. Przewijanie do klatki pokazuje zapisany stan, a brak WebGL lub geometrii pozostawia działający podgląd diagnostyczny z komunikatem.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Lokalny renderer WebGL ma wersję `articulated-solids-1` w `s3_spatial.js` i działa bez biblioteki zewnętrznej. Rysuje oba modele oraz umożliwia obrót, przesunięcie, zoom, wybór stawu, zmianę widoku, regulację szczegółowości i powrót do diagnostyki.
 
 ### S3.28. Dodaj tryb prezentacji i czytelne efekty korekt
 
-- **Status** Planned. **Zależności** S3.27.
+- **Status** Implemented. **Zależności** S3.27.
 - **Zadanie** Dodaj tryb pełnoekranowej prezentacji z przechodzeniem po etapach, dużymi zsynchronizowanymi widokami, przełączaniem próba/wzorzec/nałożenie i przed/po oraz wyróżnianiem wybranego parametru. Zachowaj dostęp do trybu diagnostycznego.
 - **Wynik** Wyraźnie odmienne widoki filmu z punktami 2D, szkieletu 3D i bryłowego modelu biomechanicznego; łuki kątów, podświetlone segmenty i zapisane efekty wybranej korekty. Punkt diagnostyczny zachowuje również tryb, kamerę, warstwy i wybrany parametr.
 - **Sprawdzenie** Przejście między reprezentacjami zachowuje wybraną chwilę i synchronizację. Model po zmianie pojawia się tylko w objętym oceną przedziale i dla wybranej zaakceptowanej propozycji; odrzucone alternatywy są dostępne jako jawna diagnostyka. Pełna sylwetka odróżnia parametry odtworzone od przyjętych; nie sugeruje pomiaru sił ani aktywacji mięśni. Tryb prezentacji nie uruchamia ponownie inferencji ani nie wymaga zewnętrznych usług.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Demonstracja w przeglądarce objęła zmianę etapów, pełny ekran, nałożenie modeli, widoki przed i po oraz przywrócenie klatki, wybranej alternatywy, stawu, warstw i kamery. Zmiany pojawiają się tylko w zapisanych klatkach oceny.
 
 ### S3.29. Sprawdź i przygotuj powtarzalną demonstrację
 
-- **Status** Planned. **Zależności** S3.28.
+- **Status** Implemented. **Zależności** S3.28.
 - **Zadanie** Przygotuj lokalny zestaw pokazowy z istniejących zapisanych wyników oraz sprawdź wygląd, sterowanie, zgodność danych i ponowne otwarcie sesji. Zaktualizuj dokumentację i końcowy zapis akceptacji S3.
 - **Wynik** Scenariusz pokazu od filmu do korekty, zapisane punkty demonstracyjne, obrazy porównawcze reprezentacji, krótki zapis animacji oraz wyniki pomiarów płynności. Uwzględnij rzeczywiste dostępne przykłady korekty i braków lub odrzucenia; przypadki syntetyczne oznacz osobno.
 - **Sprawdzenie** W przeglądarce sprawdź pełną sekwencję, obrót i wybór stawu, pauzę/przewijanie, dopasowanie czasu, przed/po, pełny ekran oraz przywrócenie zapisanej sesji. Na obrazach tego samego momentu punkty 2D, szkielet 3D i bryłowy model różnią się strukturą wizualną, nie tylko kolorem. Czytelność sprawdź na ekranie laptopa i pełnym ekranie prezentacji; błędy WebGL, brak danych i niedostępne zasoby mają obsłużone stany. Pakiet działa lokalnie bez sieci po przygotowaniu zasobów i zachowuje zgodność odtwarzania S2/S3.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** [Pomiar w przeglądarce](../../../data/poc/s3-demonstration/playback-measurements.json) obejmuje 10 s w Chrome, 144 wywołania animacji/s w 1280 × 720 oraz 27 aktualizacji klatek próby i 24 wzorca/s. Sprawdzono przewijanie, obrót, wybraną korektę, pełny ekran, przywrócenie stanu i tryb zastępczy WebGL. Zobacz [demonstrację](s3-results.md#demonstracja-przestrzenna).
 
 To rozszerzenie pokazuje zapisany ruch i skutki obliczone przez model. Nie wymaga trenowania avatara ani diffusion, a atrakcyjność prezentacji nie zastępuje oceny poprawności analizy.

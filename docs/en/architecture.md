@@ -1,6 +1,16 @@
-# Preliminary pipeline and architecture
+# Architecture and its development
 
 [Polski](../pl/architecture.md)
+
+## Implemented S3 architecture
+
+The author's clarified direction is **pose observations → alignment features → DTW → biomechanical interpretation → aligned parameter differences → model-guided correction generation → checks and explanations**. The biomechanical model should help determine the change through interpretable joint/segment parameters and predicted effects, not merely check a proposal made by a separate angle rule.
+
+DTW stores correspondence while IK retains each recording's original timestamps. Unsupported parameters remain unavailable. The [S3 results](development/s3-results.md) document the evaluated numerical policy, and the [interactive viewer](interactive-viewer.md) shows native body animation and selected correction effects.
+
+## Historical S1/S2 outline
+
+The remainder preserves the earlier design and its then-open choices. Its reconstruction-first diagram and statements about integrations not yet being verified describe that historical stage, not the current implementation or the new S3 target.
 
 This S1.3 outline develops the [research problem](problem.md) into a proposed flow from exercise recordings to corrective feedback. It uses the author's initial concept in `papers/concept/main.tex` as a starting point. Component boundaries and the comparison below are working proposals informed by the [preliminary literature review](literature-review.md).
 

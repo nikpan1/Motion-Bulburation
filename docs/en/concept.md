@@ -2,7 +2,7 @@
 
 [Polski](../pl/concept.md)
 
-Motion-Bulbulation analyzes how a person performs an exercise and gives them specific adjustments to try. It uses a reference recording of the same exercise to guide the comparison and a biomechanical model to check proposed adjustments against joint movement limits.
+Motion-Bulbulation analyzes how a person performs an exercise and gives them specific adjustments to try. It compares the movement with a reference recording and uses a biomechanical model to interpret point trajectories as joint and segment motion. In S3, that interpretation supports generating corrections, explaining their modeled effects and checking joint constraints. [S3 results](development/s3-results.md)
 
 ## What the user provides
 
@@ -15,8 +15,9 @@ Both recordings should show the body parts involved throughout the repetition. T
 
 1. Checks whether both recordings show enough of the movement to compare them.
 2. Estimates how the body moves in each recording and compares corresponding phases of the exercise, such as the descent and ascent of a squat.
-3. Identifies differences that may warrant an adjustment, accounting for differences in pace and body proportions. A difference warrants a suggestion when it matters to the intended execution of the exercise.
-4. Checks proposed adjustments against the joint movement limits in the biomechanical model and prioritizes those the available evidence best supports.
+3. Interprets the motion through supported biomechanical parameters and compares them at temporally matched moments, accounting for differences in body proportions.
+4. Uses the model's parameters and relationships to propose changes relative to the intended execution and evaluate their predicted effects.
+5. Checks proposed adjustments against model constraints and prioritizes those the available evidence best supports; reference differences alone do not establish exercise errors.
 
 ## What the user receives
 

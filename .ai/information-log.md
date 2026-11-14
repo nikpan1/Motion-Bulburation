@@ -112,3 +112,26 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 19:42] Replayable debugging interface
 
 - The interactive viewer exposes all 67 saved comparisons and their intermediate representations, while keeping missing metric calibration and corrections limited to recorded evaluation frames explicit.
+
+## [2026-11-14 20:21] Alignment and feedback architecture
+
+- The displayed matrix uses linear normalized-time alignment, five-frame knee-deviation rules, bounded native-model correction validation and deterministic bilingual feedback templates.
+
+## [2026-11-14 20:41] Intended role of biomechanics
+
+- The author clarified that the biomechanical model should primarily turn point trajectories into interpretable movement parameters and relationships that support correction generation and explanations, rather than only validate previously generated corrections.
+
+## [2026-11-14 21:00] S3 planning boundaries
+
+- The proposed S3 plan preserves original motion timing and S2 evidence, separates temporal alignment from model-guided generation in controlled comparisons, and treats parameter observability and previously inspected evaluation data explicitly.
+
+## [2026-11-14 21:09] Body geometry for presentation
+
+- Local OpenSim models reference bone meshes that may support solid body replay, with simplified display geometry driven by the same model transforms as the planned fallback.
+
+## [2026-11-14 21:45] S3 development findings
+
+- The frozen S3 DTW policy reduced synthetic varying-tempo error from 7.59 to 0.45 grid samples at p95 and admitted one of 33 P4 video pairs.
+- With linear alignment, the model-guided generator selected changes in 29 P4 cases and the five-frame rule selected changes in two cases under the frozen checks.
+- The compatibility run retained normalized P2 units, and the S3 evaluation verified 3,764 links from explanation claims to evidence.
+- Both the controlled comparison and the spatial demonstration describe modeled effects, while independent feedback quality remains unevaluated.

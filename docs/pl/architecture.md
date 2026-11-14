@@ -1,6 +1,16 @@
-# Wstępny pipeline i architektura
+# Architektura i jej rozwój
 
 [English](../en/architecture.md)
+
+## Zaimplementowana architektura S3
+
+Doprecyzowany przez autora kierunek to **obserwacje pozy → cechy do dopasowania → DTW → interpretacja biomechaniczna → różnice dopasowanych parametrów → wyznaczanie korekt z pomocą modelu → kontrole i wyjaśnienia**. Model biomechaniczny ma pomagać określać zmianę przez interpretowalne parametry stawów i segmentów oraz przewidywane efekty, a nie jedynie sprawdzać propozycję utworzoną osobną regułą kąta.
+
+DTW zapisuje powiązania, a IK zachowuje oryginalny czas każdego nagrania. Parametry bez podstaw do oceny pozostają niedostępne. [Wyniki S3](development/s3-results.md) dokumentują sprawdzoną politykę numeryczną, a [interaktywny podgląd](interactive-viewer.md) pokazuje animację modelu i skutki wybranej korekty.
+
+## Historyczny szkic S1/S2
+
+Dalsza część zachowuje wcześniejszy projekt i ówczesne otwarte wybory. Diagram z rekonstrukcją przed dopasowaniem oraz stwierdzenia o jeszcze niesprawdzonych integracjach dotyczą tamtego etapu, a nie obecnej implementacji ani nowego celu S3.
 
 Ten szkic S1.3 rozwija [problem badawczy](problem.md) w proponowany przebieg analizy od nagrań ćwiczeń do wskazówek. Punktem wyjścia jest wstępna koncepcja autora w `papers/concept/main.tex`. Podział na komponenty i opisane porównanie są roboczymi propozycjami uwzględniającymi [wstępny przegląd literatury](literature-review.md).
 

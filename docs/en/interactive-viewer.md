@@ -2,7 +2,7 @@
 
 [Polski](../pl/interactive-viewer.md)
 
-Motion Lab is a local, read-only debugger for saved [variant-matrix](variant-matrix.md) runs. It plays the query and reference repetitions side by side and exposes the intermediate evidence at each processing stage. It does not rerun inference or change experiment results.
+Motion Lab is a local, read-only debugger for saved [S2 matrix](variant-matrix.md) and [S3](development/s3-results.md) runs. It plays the query and reference repetitions side by side and exposes the intermediate evidence at each processing stage. It does not rerun inference or change experiment results.
 
 ## Open an existing run
 
@@ -40,7 +40,7 @@ Examples: `PM_038-r002-c17` has accepted P1 corrections and an accepted/rejected
 .venv/Scripts/python.exe -m motion_bulbulation run-matrix --output-dir data/poc/runs/next-run --viewer-dir data/poc/viewer
 ```
 
-After a matrix finishes, the optional flag exports its snapshot to the same viewer. Alternatively, export an already completed matrix separately. **Refresh runs** reloads the catalog. Exporting an unchanged run is repeatable; changed summaries produce a separate snapshot and preserve previous entries. The current exporter consumes the matrix artifact contract, not arbitrary videos or older batch-report descriptors. A future processing pipeline must provide equivalent records or a dedicated export adapter.
+After a matrix finishes, the optional flag exports its snapshot to the same viewer. Alternatively, export an already completed matrix separately. **Refresh runs** reloads the catalog. Exporting an unchanged run is repeatable; changed summaries produce a separate snapshot and preserve previous entries. The exporter recognizes the S2 matrix and the versioned S3 run contracts.
 
 ## Storage and interpretation
 
@@ -53,3 +53,16 @@ The query video is the playback clock; the reference follows the stored alignmen
 The 3D views are diagnostic skeletons, not calibrated camera projections. P1's native metric scale remains unverified. P2's normalized biomechanics use calibration-thigh units and are explicitly separate from unavailable primary metric reconstruction. Missing data stay missing. Purple corrections appear only for one accepted candidate in its recorded evaluation frames; the interface does not synthesize a full corrected performance. Model acceptance does not establish movement or feedback quality.
 
 Verification includes Python export/provenance/path/range tests, JavaScript alignment/frame/scope/correction tests (`node --test tests/viewer.test.cjs`), and browser checks of playback, seeking, both pose routes, both models and unavailable/rejected outcomes. Use a short pytest temporary path on Windows, for example `--basetemp data/poc/test-viewer`, to avoid long-path failures.
+
+## S3 diagnostics and presentation
+
+An S3 snapshot can share the catalog with S2. [Local results and reproducible commands](development/s3-results.md)
+
+```powershell
+.venv/Scripts/python.exe -m motion_bulbulation export-viewer --run-dir data/poc/runs/s3/local-demo --output-dir data/poc/viewer
+.venv/Scripts/python.exe -m motion_bulbulation serve-viewer --output-dir data/poc/viewer --port 8769
+```
+
+S3 shows original videos, image points, a spatial skeleton and the saved temporal correspondence before native biomechanics, deviations, proposals and explanations. In the case PM_038-r015-c18, use P1/K1 and select linear alignment to inspect a selected correction, or DTW to inspect an available path with no eligible episode. The case PM_038-r002-c17 shows a withheld DTW comparison.
+
+The solid view uses original segment primitives attached to saved OpenSim transforms. Orbit, pan, zoom and select a joint to read its parameter and availability. The presentation controls offer side-by-side and overlay modes, fullscreen and the recorded before/after of a single selected proposal. The application keeps timing and view settings in saved diagnostic points. The grid is a display reference. Missing model frames or WebGL leave diagnostic playback available. All replay assets are served locally.

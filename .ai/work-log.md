@@ -202,3 +202,20 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 19:42] Interactive experiment replay
 
 - Added reusable verified run exports, a loopback video server, synchronized stage-by-stage playback, model and scope selection, correction inspection and persistent diagnostic points with bilingual documentation.
+
+## [2026-11-14 21:00] Model-guided architecture specification
+
+- Added mirrored S3 specifications with 24 implementation tasks and synchronized the development plan, concept, architecture, technical variants and research decisions around DTW correspondence and model-guided correction generation.
+
+## [2026-11-14 21:09] Spatial presentation specification
+
+- Extended the mirrored S3 plan with five tasks covering body geometry, native segment animation, spatial rendering, presentation controls and demonstration verification.
+
+## [2026-11-14 21:45] S3 analysis and evaluation
+
+- Implemented and verified separate S3 alignment, interpretation, model-guided correction, explanation and replay contracts while preserving the frozen S2.26 evidence.
+- Evaluated both alignment methods and generators on all 33 development cases and recorded mirrored findings, compatibility checks and reproducible commands.
+
+## [2026-11-14 21:47] S3 spatial demonstration
+
+- Added native segment replay, a local WebGL presentation mode and a verified demonstration with saved scenes, correction effects and playback measurements.

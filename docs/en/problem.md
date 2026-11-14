@@ -26,6 +26,8 @@ Expert review is a candidate method for assessing the appropriateness of the cor
 
 ## Open decisions
 
+The intended role of biomechanics is now specified in [S3](development/s3-model-guided-feedback.md): interpret movement through supported joint/segment parameters and use those relationships to help generate and explain corrections after temporal correspondence is established. The numerical method was tested on development cases. Independent assessment of the guidance remains open. [S3 results](development/s3-results.md)
+
 - Identify expert reviewers and define a rubric for appropriateness and clarity.
 - Select exercises and recordings for which an expert can distinguish a deviation that warrants correction from acceptable variation.
-- Decide how the biomechanical layer will inform the feedback and what the two variants will share.
+- Select supported biomechanical parameters and correction-search criteria, and freeze the shared conditions for comparing generators.

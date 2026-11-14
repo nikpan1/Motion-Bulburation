@@ -14,7 +14,7 @@ Polecenia korzystają z oryginalnych nagrań i sprawdzonych artefaktów pozy, ka
 .venv/Scripts/python.exe -m motion_bulbulation.s3_evaluation compare --workers 6
 .venv/Scripts/python.exe -m motion_bulbulation.s3_evaluation compatibility --case PM_038-r002-c17 --case PM_038-r015-c18 --workers 3
 .venv/Scripts/python.exe -m motion_bulbulation export-viewer --run-dir data/poc/runs/s3/local-demo --output-dir data/poc/viewer
-.venv/Scripts/python.exe -m motion_bulbulation serve-viewer --output-dir data/poc/viewer
+.venv/Scripts/python.exe -m motion_bulbulation serve-viewer --output-dir data/poc/viewer --port 8769
 ```
 
 [Zamrożona konfiguracja](../../../configs/s3/evaluation.json) określa zasady porównania P4. W katalogach przebiegów zapisano protokół, sumy kontrolne źródeł, oryginalne klatki, stany niedostępności i wyniki. Ponowne uruchomienie dwóch przypadków demonstracyjnych potwierdziło zgodność 55 sum kontrolnych źródeł i dowodów. Wygenerowane dane pozostają lokalne.
@@ -55,3 +55,18 @@ Dla dwóch przypadków sprawdzono oba dopasowania w P1/K2, P2/K1 i P2/K2. Wszyst
 Wyniki potwierdzają działanie techniczne, odzyskanie znanego dopasowania w zadeklarowanych próbach syntetycznych i obliczoną w modelu bliskość wzorca na danych P4. P4 służyło do opracowania metody, a P5 sprawdzono w S2. Nie przeprowadzono niezależnej oceny zasadności, jasności ani bezpieczeństwa klinicznego wskazówek. Małe pokrycie DTW i obserwowalność parametrów poza kolanami pozostają otwartymi pytaniami badawczymi.
 
 W Motion Lab wybierz PM_038-r015-c18 w P1/K1 i dopasowanie liniowe. Dwie oddzielne propozycje dla prawego kolana mają zapisane skutki. Widok DTW tej samej pary pokazuje dostępne dopasowanie bez epizodu kwalifikującego się do korekty. PM_038-r002-c17 pokazuje wstrzymaną ścieżkę DTW wraz z powodami. [Przebieg demonstracyjny](../../../data/poc/runs/s3/local-demo/summary.json)
+
+## Demonstracja przestrzenna
+
+W przeglądarce sprawdzono osiem etapów S3, obrót i zoom, wybór stawu, zapisane odwzorowanie DTW, widoki przed i po korekcie, pełny ekran i przywrócenie stanu z adresu powrotu. Wymuszona utrata kontekstu sprawdziła tryb zastępczy. Strona nie wysłała żądań do usług zewnętrznych. [Skrypt demonstracji](../../../tests/s3_browser_demo.cjs)
+
+Przez 10 sekund na Windows, w Chrome, przy 1280 × 720, Ryzen 7 7800X3D i RTX 4070 Ti SUPER zmierzono około 144 wywołania animacji/s. Mediana odstępu wynosiła 6,9 ms, a p95 7,0 ms. Zlecanie rysowania WebGL przy adaptacyjnej szczegółowości zajmowało 0,2 ms według mediany i 0,3 ms według p95. Zmiany wyświetlanych klatek źródłowych wyniosły średnio 27/s dla próby i 24/s dla wzorca DTW. Częstotliwość wywołań przekroczyła cel 30 FPS. Częstotliwość różnych aktualizacji klatek źródłowych była poniżej 30/s. Nie mierzono osobno prezentacji klatek przez GPU. [Pomiary odtwarzania](../../../data/poc/s3-demonstration/playback-measurements.json)
+
+Zapis sekwencji zawiera [film i punkty 2D](../../../data/poc/s3-demonstration/01-video-and-2d.png), [szkielet przestrzenny](../../../data/poc/s3-demonstration/02-spatial-estimate.png), [zapisane dopasowanie](../../../data/poc/s3-demonstration/03-saved-correspondence.png), [modele bryłowe](../../../data/poc/s3-demonstration/04-solid-models-and-joint.png) i [geometrię neutralną](../../../data/poc/s3-demonstration/05-neutral-body.png). [Oceniona korekta](../../../data/poc/s3-demonstration/06-evaluated-correction.png), [krótkie nagranie](../../../data/poc/s3-demonstration/recorded-model-effect.webm) i [zapisany punkt korekty](../../../data/poc/s3-demonstration/correction-point.json) pokazują jedną wybraną zmianę. [Przypadek wstrzymany](../../../data/poc/s3-demonstration/07-withheld-alignment.png) i [jego zapisany punkt](../../../data/poc/s3-demonstration/withheld-point.json) pokazują niedostępne porównanie DTW. Zapisane punkty zawierają adres lokalnego serwera użytego w demonstracji.
+
+Testy Pythona przeszły po wczytaniu OpenSim przed pytest, co pozwoliło ominąć występujący sporadycznie błąd ładowania DLL w Windows. Niezależnie przeszły testy JavaScript i demonstracja w przeglądarce.
+
+```powershell
+.venv/Scripts/python.exe -c 'import opensim, pytest; raise SystemExit(pytest.main(["--basetemp", "data/poc/s3-final-preload"]))'
+node --test tests/viewer.test.cjs
+```

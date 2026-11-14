@@ -2,7 +2,7 @@
 
 [English](../en/concept.md)
 
-Motion-Bulbulation analizuje sposób wykonania ćwiczenia i podpowiada ćwiczącemu, jakie zmiany może wypróbować. Porównuje ruch z nagraniem wzorcowym tego samego ćwiczenia i korzysta z modelu biomechanicznego, aby sprawdzić, czy proponowane korekty mieszczą się w zakresach ruchu stawów.
+Motion-Bulbulation analizuje sposób wykonania ćwiczenia i podpowiada ćwiczącemu, jakie zmiany może wypróbować. Porównuje ruch z nagraniem wzorcowym i wykorzystuje model biomechaniczny do interpretowania trajektorii punktów jako ruchu stawów i segmentów ciała. W S3 interpretacja wspiera wyznaczanie korekt, wyjaśnianie ich skutków w modelu i sprawdzanie ograniczeń stawów. [Wyniki S3](development/s3-results.md)
 
 ## Co dostarcza użytkownik
 
@@ -15,8 +15,9 @@ Na obu nagraniach przez całe powtórzenie powinny być widoczne części ciała
 
 1. Sprawdza, czy oba nagrania pokazują wystarczająco dużo ruchu, by je porównać.
 2. Szacuje ruch ciała na każdym nagraniu i porównuje odpowiadające sobie fazy ćwiczenia, na przykład schodzenie w dół i wstawanie w przysiadzie.
-3. Wskazuje różnice, które mogą uzasadniać korektę, uwzględniając tempo i proporcje ciała. Różnica uzasadnia sugestię, gdy ma znaczenie dla zamierzonego sposobu wykonania ćwiczenia.
-4. Sprawdza proponowane korekty względem zakresów ruchu stawów w modelu biomechanicznym i nadaje najwyższy priorytet tym, które najlepiej uzasadniają dostępne obserwacje.
+3. Interpretuje ruch przez parametry biomechaniczne mające podstawy do oceny i porównuje je w dopasowanych czasowo momentach, uwzględniając różnice proporcji ciała.
+4. Wykorzystuje parametry i zależności modelu do proponowania zmian względem zamierzonego wykonania oraz oceny ich przewidywanych skutków.
+5. Sprawdza propozycje względem ograniczeń modelu i nadaje priorytet tym, które najlepiej uzasadniają dostępne obserwacje; sama różnica względem wzorca nie dowodzi błędu ćwiczenia.
 
 ## Co otrzymuje użytkownik
 

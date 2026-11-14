@@ -2,6 +2,8 @@
 
 [English](../en/technical-variants.md)
 
+[Implementacja S3](development/s3-results.md) wykorzystuje DTW z obserwacji przed interpretacją porównawczą, jawne parametry biomechaniczne i wyznaczanie korekt z pomocą modelu oraz identyfikowalnymi przewidywanymi efektami. P1/P2 i K1/K2 pozostają komponentami do ponownego użycia. Poniższy diagram i porównanie B0/B1/B2 zachowują projekt eksperymentu S2; S3 wprowadza osobne kontrakty i kontrolowane porównanie dopasowania oraz generatorów bez przepisywania wyników S2.
+
 ## Status i decyzja
 
 To specyfikacja techniczna rozwijająca [architekturę](architecture.md) i [plan implementacji S2](development/s2-poc.md). Określa porównanie dostępnych, wytrenowanych estymatorów pozy oraz istniejących modeli biomechanicznych, najpierw osobno, a następnie w całych pipeline'ach. Własny model kinematyczny pozostaje późniejszą możliwością uzasadnioną zaobserwowanymi ograniczeniami. Lokalna implementacja obejmuje już obie ścieżki estymacji pozy i oba modele OpenSim; dokumentacja komponentów zawiera dokładne zasoby, środowiska i sumy kontrolne. Faktyczne obserwacje opisują [wyniki PoC](poc-results.md), [porównanie estymacji pozy](pose-comparison.md) i [porównanie modeli ciała](model-comparison.md). Poniższa specyfikacja zachowuje plan eksperymentów; samo wymienienie wariantu nie oznacza, że jego kalibracja lub ocena zakończyła się powodzeniem. Źródła sprawdzono 14 listopada 2026 r.

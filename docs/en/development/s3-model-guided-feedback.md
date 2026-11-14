@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Implementation in progress |
+| Status | Implementation and local verification complete |
 | Objective | Align executions with DTW, interpret movement using an existing biomechanical model, and use that interpretation to generate and explain corrections. |
 | Starting point | [S2](s2-poc.md), [matrix outcomes](../variant-matrix.md), [interactive viewer](../interactive-viewer.md) and the author's clarification of the model's role. |
 | First scope | Existing squat recordings, selected repetitions and references; P1/K1 first, followed by P2 and K2 compatibility. |
@@ -328,26 +328,26 @@ If compatible geometry is unavailable under suitable terms, the default fallback
 
 ### S3.27. Build the spatial biomechanics renderer
 
-- **Status** Planned. **Depends on** S3.26.
+- **Status** Implemented. **Depends on** S3.26.
 - **Task** Add a local browser 3D renderer with segment animation, lighting, camera orbit/pan/zoom, front/side presets and joint or segment selection. Pin the rendering library version during implementation.
 - **Output** Solid query/reference models synchronized with video and DTW; selecting a joint shows its name, parameter value and support status. The auxiliary grid denotes display coordinates, not measured ground contact.
 - **Check** Two models play and orbit smoothly on the local environment; target at least 30 FPS over 10 seconds at a 1280×720 viewport, recording device, settings, median and 95th-percentile frame time. Reduce geometry detail under load. Seeking displays the saved frame state; missing WebGL or geometry leaves functional diagnostic replay with an explanatory state.
-- **Evidence** Pending.
+- **Evidence** The local WebGL renderer ships as `articulated-solids-1` in `s3_spatial.js` without a third-party library. It renders both fitted models and supports orbit, pan, zoom, joint selection, camera presets, adaptive detail and diagnostic fallback.
 
 ### S3.28. Add presentation mode and clear correction effects
 
-- **Status** Planned. **Depends on** S3.27.
+- **Status** Implemented. **Depends on** S3.27.
 - **Task** Add fullscreen presentation mode with stage navigation, large synchronized views, query/reference/overlay and before/after switching, and selected-parameter emphasis. Retain access to diagnostic mode.
 - **Output** Visually distinct video/2D-point, 3D-skeleton and solid biomechanical model views; angle arcs, highlighted segments and recorded effects of the selected correction. Diagnostic points additionally preserve mode, camera, layers and selected parameter.
 - **Check** Representation switches preserve the selected time and synchronization. Changed bodies appear only in the evaluated interval for the selected accepted proposal; rejected alternatives remain available as explicit diagnostics. The full body distinguishes inferred parameters from assumptions and does not imply measured forces or muscle activation. Presentation mode neither reruns inference nor requires external services.
-- **Evidence** Pending.
+- **Evidence** The browser demonstration exercised stage switching, fullscreen, overlay, before/after and restoring the frame, selected alternative, joint, layers and camera. Changes appear only on saved evaluated frames.
 
 ### S3.29. Verify and prepare a repeatable demonstration
 
-- **Status** Planned. **Depends on** S3.28.
+- **Status** Implemented. **Depends on** S3.28.
 - **Task** Prepare a local demonstration set from existing saved results and verify appearance, controls, data fidelity and session restoration; update documentation and the final S3 acceptance record.
 - **Output** Video-to-correction walkthrough, saved demonstration points, representation comparison images, a short animation recording and playback measurements. Include actual available correction and missing/rejected examples; label synthetic cases separately.
 - **Check** In the browser, exercise the full sequence, orbit and joint selection, pause/seeking, temporal correspondence, before/after, fullscreen and saved-session restoration. Same-moment images distinguish 2D points, the 3D skeleton and solid body through visual structure, not only color. Check legibility at laptop and fullscreen presentation sizes; WebGL failures, missing data and unavailable assets have handled states. After asset preparation, the package works locally without network access and preserves S2/S3 replay compatibility.
-- **Evidence** Pending.
+- **Evidence** The [browser measurement](../../../data/poc/s3-demonstration/playback-measurements.json) records a 10 s Chrome run with 144 animation callbacks/s at 1280 × 720, and 27 query/24 reference source-frame updates/s. The walkthrough verified seeking, orbit, selected corrections, fullscreen, state restoration and the WebGL fallback. See the [demonstration](s3-results.md#spatial-demonstration).
 
 This extension displays recorded movement and model-computed effects. It requires neither avatar training nor diffusion, and presentation appeal does not substitute for evaluation of analytical correctness.

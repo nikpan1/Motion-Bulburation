@@ -26,6 +26,8 @@ Ocena ekspercka jest rozważaną metodą sprawdzenia trafności korekt i jasnoś
 
 ## Otwarte decyzje
 
+Zamierzoną rolę biomechaniki określa teraz [S3](development/s3-model-guided-feedback.md): interpretować ruch przez parametry stawów i segmentów mające podstawy do oceny oraz wykorzystywać te zależności do wyznaczania i wyjaśniania korekt po ustaleniu dopasowania czasowego. Metodę numeryczną sprawdzono na przypadkach rozwojowych. Niezależna ocena wskazówek pozostaje otwarta. [Wyniki S3](development/s3-results.md)
+
 - Wskazać ekspertów i opracować kryteria punktacji trafności korekt oraz jasności wskazówek.
 - Wybrać ćwiczenia i nagrania, dla których ekspert może odróżnić różnicę uzasadniającą korektę od dopuszczalnej zmienności wykonania.
-- Ustalić, jakie informacje warstwa biomechaniczna wniesie do procesu generowania wskazówek i co pozostanie wspólne dla obu wariantów.
+- Wybrać parametry biomechaniczne mające podstawy do oceny i kryteria przeszukiwania korekt oraz zamrozić wspólne warunki porównania generatorów.
