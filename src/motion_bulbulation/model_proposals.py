@@ -1,10 +1,16 @@
 """Bounded S3 searches over native configurations of a frozen person model."""
 
+from itertools import product
 import math
 
 import numpy as np
 
+from .criterion import build_criteria, episode_criterion, objective, validate_criterion
+from .experiment_manifest import semantic_hash
+from .s3_records import make_record, validate_record
 from .validation import replay_coordinates
+
+SEARCH_REVISION = "bounded-native-search-1"
 
 
 def _semantic_evaluator(adapter, semantic):
@@ -97,3 +103,180 @@ def evaluate_change(adapter, native: dict, delta_rad: dict, *, semantic=None,
         return {**evidence, "status": "rejected", "reason": "requested_coordinate_not_realized",
                 "coordinates": altered}
     return {**evidence, "status": "evaluated", "reason": "native_checks_passed"}
+
+
+def validate_search(policy: dict) -> None:
+    if not isinstance(policy, dict) or policy.get("revision") != SEARCH_REVISION:
+        raise ValueError("Unsupported S3 search policy")
+    for key in ("max_native_evaluations", "ramp_frames"):
+        if type(policy.get(key)) is not int or policy[key] < 1:
+            raise ValueError(f"S3 search requires a positive integer {key}")
+    for key in ("max_change_rate_deg_s", "coordinate_tolerance"):
+        if type(policy.get(key)) not in (int, float) or not math.isfinite(policy[key]) or policy[key] <= 0:
+            raise ValueError(f"S3 search requires a finite positive {key}")
+    values = policy.get("amplitudes_deg")
+    if not isinstance(values, list) or not values or any(
+        type(value) not in (int, float) or not math.isfinite(value) or value == 0 for value in values
+    ) or sorted(set(values)) != values:
+        raise ValueError("S3 search amplitudes must be unique sorted nonzero angular changes")
+    if values[0] > 0 or values[-1] < 0:
+        raise ValueError("S3 search requires changes in both directions")
+
+
+def _alternatives(groups: tuple, amplitudes: list) -> list[dict]:
+    alternatives = [{}]
+    for group in groups:
+        if len(group) not in (1, 2) or len(set(group)) != len(group):
+            raise ValueError("S3 search groups require one or two distinct native coordinates")
+        alternatives.extend(dict(zip(group, values)) for values in product(amplitudes, repeat=len(group)))
+    return alternatives
+
+
+def _rank_key(alternative: dict) -> tuple:
+    amplitudes = alternative["amplitudes_deg"]
+    return (round(alternative["objective"]["total"], 12), sum(abs(v) for v in amplitudes.values()),
+            len(amplitudes), tuple(sorted(amplitudes.items())))
+
+
+def _evaluate_profile(adapter, samples, deltas, criterion, criterion_policy, search_policy, semantic) -> dict:
+    frames = []
+    for index, sample in enumerate(samples):
+        changes = {name: values[index] for name, values in deltas.items() if values[index]}
+        result = evaluate_change(adapter, sample["baseline"]["native"], changes,
+                                 semantic=semantic, baseline=sample["baseline"],
+                                 tolerance=search_policy["coordinate_tolerance"])
+        frames.append({"frame_index": sample["frame_index"], "timestamp_s": sample["timestamp_s"], **result})
+    failed = [frame for frame in frames if frame["status"] != "evaluated"]
+    if failed:
+        return {"status": "rejected", "reason": failed[0]["reason"], "frames": frames, "objective": None}
+    achieved = [frame["semantic_after"] for frame in frames]
+    try:
+        score = objective(criterion, [values[criterion["parameter"]] for values in achieved],
+                          deltas, [sample["timestamp_s"] for sample in samples],
+                          {name: [values.get(name, math.nan) for values in achieved]
+                           for name in criterion["monitored"]}, criterion_policy)
+    except (KeyError, ValueError) as exc:
+        return {"status": "rejected", "reason": "missing_modeled_effect", "detail": str(exc),
+                "frames": frames, "objective": None}
+    return {"status": "evaluated", "reason": "native_checks_passed", "frames": frames, "objective": score}
+
+
+def search_episode(adapter, criterion: dict, samples: list, groups: tuple, criterion_policy: dict,
+                   search_policy: dict, *, semantic=None) -> dict:
+    """Enumerate a finite declared grid of no-change, single and paired motions."""
+    validate_criterion(criterion_policy)
+    validate_search(search_policy)
+    episode_id = criterion["episode_id"]
+    result = {
+        "episode_id": episode_id, "criterion": criterion, "alternatives": [], "evaluations": 0,
+        "selected_alternative_id": None, "rank": None, "improvement": None,
+    }
+    for amplitude in _alternatives(groups, search_policy["amplitudes_deg"]):
+        deltas = {name: [math.radians(value)] * len(samples) for name, value in amplitude.items()}
+        cost = len(samples) if amplitude else 0  # Reuse the replayed no-change baseline.
+        if result["evaluations"] + cost > search_policy["max_native_evaluations"]:
+            return {**result, "status": "withheld", "reason": "native_evaluation_budget_exhausted",
+                    "convergence": "budget_exhausted"}
+        result["evaluations"] += cost
+        evaluation = _evaluate_profile(adapter, samples, deltas, criterion, criterion_policy,
+                                       search_policy, semantic)
+        result["alternatives"].append({
+            "alternative_id": semantic_hash({"criterion": criterion["criterion_id"], "amplitudes": amplitude})[:24],
+            "amplitudes_deg": amplitude, **evaluation,
+        })
+    result["convergence"] = "declared_grid_exhausted"
+    evaluated = [item for item in result["alternatives"] if item["status"] == "evaluated"]
+    unchanged = result["alternatives"][0]
+    if unchanged["status"] != "evaluated":
+        return {**result, "status": "withheld", "reason": "invalid_no_change_baseline"}
+    if not groups:
+        return {**result, "status": "withheld", "reason": "no_supported_coordinate_groups"}
+    chosen = min(evaluated, key=_rank_key)
+    improvement = unchanged["objective"]["total"] - chosen["objective"]["total"]
+    if not chosen["amplitudes_deg"] or improvement <= criterion_policy["improvement_margin"]:
+        return {**result, "status": "no_change", "reason": "no_change_or_improvement_below_margin",
+                "improvement": improvement}
+    return {**result, "status": "selected", "reason": "lowest_objective_with_sufficient_improvement",
+            "selected_alternative_id": chosen["alternative_id"], "improvement": improvement}
+
+
+def _prepare_episode(adapter, interpretation: dict, criterion: dict, search_policy: dict) -> tuple:
+    from .parameter_registry import coordinate_name, proposal_groups
+
+    timing, payload = interpretation["timing"]["input"], interpretation["payload"]
+    rows = {frame: index for index, frame in enumerate(timing["frame_indices"])}
+    indices = [rows[frame] for frame in criterion["frame_indices"]]
+    if [timing["timestamps_s"][row] for row in indices] != criterion["timestamps_s"]:
+        raise ValueError("Criterion timestamps differ from original interpretation timestamps")
+    support = {name for name, parameter in payload["parameters"].items()
+               if all(parameter["valid"][index] for index in indices)}
+    if criterion["parameter"] not in support:
+        raise ValueError("Target parameter lacks support in the interpretation")
+    target = payload["parameters"][criterion["parameter"]]
+    if target["unit"] != "deg":
+        raise ValueError("Interpretation target unit differs from the criterion")
+    if not np.allclose([target["values"][row] for row in indices], criterion["query_deg"], atol=1e-8, rtol=0):
+        raise ValueError("Criterion query values differ from the supported interpretation")
+    if not set(criterion["monitored"]).issubset(payload["parameters"]):
+        raise ValueError("Criterion includes an unknown monitored parameter")
+    for name, compared in criterion["monitored"].items():
+        item = payload["parameters"][name]
+        for offset, values in compared.items():
+            row = indices[int(offset)]
+            if (not item["valid"][row] or item["unit"] != "deg"
+                    or abs(item["values"][row] - values["query_deg"]) > 1e-8):
+                raise ValueError("Monitored criterion lacks matching support in the interpretation")
+    model_id = interpretation["identities"]["input"]["model"]
+    if adapter.asset["id"] != model_id or adapter.asset["sha256"] != interpretation["sources"]["scaled_model"]:
+        raise ValueError("Proposal adapter differs from the interpretation's frozen person model")
+    target_coordinate = coordinate_name(model_id, criterion["parameter"])
+    groups = tuple(group for group in proposal_groups(model_id, support) if target_coordinate in group)
+    samples = []
+    for row in indices:
+        configuration = payload["native_coordinates"][row]
+        if configuration is None:
+            raise ValueError("Original configuration unavailable inside episode")
+        saved = payload["positions"][row]
+        baseline = prepare_baseline(adapter, configuration, saved_landmarks=saved,
+                                    replay_tolerance=search_policy["coordinate_tolerance"])
+        samples.append({"frame_index": timing["frame_indices"][row],
+                        "timestamp_s": timing["timestamps_s"][row], "baseline": baseline})
+    return samples, groups
+
+
+def generate_proposals(adapter, interpretation: dict, episodes, protocol: dict) -> dict:
+    """Generate model effects for source-verified original query episodes."""
+    validate_record(interpretation, kind="interpretation", protocol_sha256=semantic_hash(protocol))
+    criterion_policy, search_policy = protocol["criterion"], protocol["search"]
+    validate_criterion(criterion_policy)
+    validate_search(search_policy)
+    if isinstance(episodes, dict):
+        criteria = build_criteria(episodes, interpretation, protocol)
+    else:
+        targets = [episode_criterion(episode, criterion_policy) for episode in episodes]
+        criteria = make_record(
+            "criteria", protocol, identities=interpretation["identities"], timing=interpretation["timing"],
+            sources={"episodes": semantic_hash(episodes), "interpretation": semantic_hash(interpretation)},
+            units={"angles": "deg", "time": "s", "score": "dimensionless"},
+            payload={"eligible": targets, "excluded": [], "policy": criterion_policy},
+        )
+    outcomes = []
+    for criterion in criteria["payload"]["eligible"]:
+        try:
+            samples, groups = _prepare_episode(adapter, interpretation, criterion, search_policy)
+            outcome = search_episode(adapter, criterion, samples, groups, criterion_policy, search_policy)
+        except (KeyError, ValueError, RuntimeError) as exc:
+            outcome = {"episode_id": criterion["episode_id"], "criterion": criterion, "status": "withheld",
+                       "reason": "unsupported_episode_replay", "detail": str(exc), "alternatives": [],
+                       "evaluations": 0, "convergence": "not_started", "rank": None,
+                       "selected_alternative_id": None, "improvement": None}
+        outcomes.append(outcome)
+    return make_record(
+        "proposals", protocol, identities=criteria["identities"], timing=criteria["timing"],
+        sources={"criteria": semantic_hash(criteria), "interpretation": semantic_hash(interpretation),
+                 **{key: digest for key, digest in criteria["sources"].items() if key != "interpretation"}},
+        units={"angles": "deg", "native_delta": "rad", "score": "dimensionless",
+               "landmarks": interpretation["units"]["landmarks"]},
+        payload={"criteria": criteria, "episodes": outcomes, "search_policy": search_policy},
+        status="ok" if outcomes else "withheld", reasons=[] if outcomes else ["no_eligible_episodes"],
+    )

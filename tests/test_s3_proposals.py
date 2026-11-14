@@ -91,3 +91,80 @@ def test_unrequested_coordinate_assembly_is_rejected():
                              baseline=baseline, semantic=lambda *_: {})
     assert result["reason"] == "unrequested_independent_coordinate_change"
     assert result["coordinates"] == ["b"]
+
+
+SEARCH = {
+    "revision": "bounded-native-search-1", "amplitudes_deg": [-12, -8, -4, 4, 8, 12],
+    "max_native_evaluations": 10000, "ramp_frames": 3, "max_change_rate_deg_s": 180,
+    "coordinate_tolerance": 0.00001,
+}
+
+
+class _Angle:
+    def getMotionType(self):
+        return 1
+
+    def getDefaultLocked(self):
+        return False
+
+    def getRangeMin(self):
+        return -1
+
+    def getRangeMax(self):
+        return 1
+
+
+class _SyntheticModel:
+    coordinates = {"a": _Angle(), "b": _Angle()}
+    dependent = set()
+    couplings = []
+
+    def __init__(self, coupling):
+        self.coupling = coupling
+
+    def evaluate(self, requested):
+        a, b = np.rad2deg([requested["a"], requested["b"]])
+        landmark = a + self.coupling * b
+        return {"realized_coordinates": dict(requested), "positions": [[float(landmark), 0, 0]],
+                "constraints": {"passes": True}}
+
+
+def _synthetic_semantic(coordinates, positions):
+    return {"angle": positions[0][0], "other": float(np.rad2deg(coordinates["b"]))}
+
+
+def _synthetic_trial(coupling, search=SEARCH):
+    from motion_bulbulation.model_proposals import prepare_baseline, search_episode
+
+    model = _SyntheticModel(coupling)
+    native = {"a": 0, "b": 0}
+    baseline = prepare_baseline(model, native, semantic=_synthetic_semantic)
+    criterion = episode_criterion({
+        "parameter": "angle", "frame_indices": [4, 5, 6, 7, 8, 9, 10],
+        "timestamps_s": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7], "query_values": [0] * 7,
+        "reference_values": [16] * 7,
+        "monitored": {"other": {"query_values": [0] * 7, "reference_values": [0] * 7}},
+    }, POLICY)
+    samples = [{"frame_index": frame, "timestamp_s": time, "baseline": baseline}
+               for frame, time in zip(criterion["frame_indices"], criterion["timestamps_s"])]
+    return search_episode(model, criterion, samples, (("a",), ("a", "b")), POLICY, search,
+                          semantic=_synthetic_semantic)
+
+
+def _selected(result):
+    return next(a for a in result["alternatives"] if a["alternative_id"] == result["selected_alternative_id"])
+
+
+def test_search_uses_forward_model_relationships_and_explicit_budget():
+    first, second = _synthetic_trial(3), _synthetic_trial(0)
+    assert first["status"] == second["status"] == "selected"
+    assert _selected(first)["amplitudes_deg"] != _selected(second)["amplitudes_deg"]
+    assert _selected(first)["objective"]["terms"]["reference"] < 1
+    assert _selected(second)["amplitudes_deg"].keys() == {"a"}
+    assert first == _synthetic_trial(3)
+    assert len(first["alternatives"]) == 43
+    cut = _synthetic_trial(3, {**SEARCH, "max_native_evaluations": 12})
+    assert cut["status"] == "withheld"
+    assert cut["convergence"] == "budget_exhausted"
+    assert cut["selected_alternative_id"] is None
+    assert cut["evaluations"] <= 12
