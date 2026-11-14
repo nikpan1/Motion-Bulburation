@@ -138,6 +138,40 @@ def _rank_key(alternative: dict) -> tuple:
             len(amplitudes), tuple(sorted(amplitudes.items())))
 
 
+def _change_profile(amplitude: dict, count: int, ramp: int) -> dict:
+    # First and last rows are untouched source configurations outside the episode.
+    weights = [0.0] + [min(1.0, i / ramp, (count - 1 - i) / ramp)
+                       for i in range(1, count - 1)] + [0.0]
+    return {name: [math.radians(value) * weight for weight in weights]
+            for name, value in amplitude.items()}
+
+
+def check_continuity(samples: list, deltas: dict, max_rate_deg_s: float) -> dict:
+    context = [bool(sample.get("context")) for sample in samples]
+    frames = [sample["frame_index"] for sample in samples]
+    times = np.asarray([sample["timestamp_s"] for sample in samples], dtype=float)
+    if len(samples) < 5 or context != [True] + [False] * (len(samples) - 2) + [True]:
+        return {"passes": False, "reason": "original_boundary_context_missing"}
+    if any(right != left + 1 for left, right in zip(frames, frames[1:])) or (
+        not np.isfinite(times).all() or (np.diff(times) <= 0).any()
+    ):
+        return {"passes": False, "reason": "original_boundary_or_episode_gap"}
+    rates = {}
+    for name, values in deltas.items():
+        values = np.asarray(values, dtype=float)
+        if values.shape != times.shape or not np.isfinite(values).all():
+            return {"passes": False, "reason": "change_profile_missing_or_nonfinite"}
+        if np.any(np.abs(values[[0, -1]]) > 1e-12):
+            return {"passes": False, "reason": "boundary_context_changed"}
+        if np.count_nonzero(np.abs(values) > 1e-12) == 1:
+            return {"passes": False, "reason": "single_frame_change_spike"}
+        rates[name] = float(np.max(np.abs(np.diff(np.rad2deg(values)) / np.diff(times))))
+    passed = all(rate <= max_rate_deg_s + 1e-9 for rate in rates.values())
+    return {"passes": passed, "reason": "continuity_checks_passed" if passed else "change_rate_exceeds_limit",
+            "maximum_rates_deg_s": rates, "limit_deg_s": max_rate_deg_s,
+            "context_frame_indices": [frames[0], frames[-1]]}
+
+
 def _evaluate_profile(adapter, samples, deltas, criterion, criterion_policy, search_policy, semantic) -> dict:
     frames = []
     for index, sample in enumerate(samples):
@@ -145,20 +179,25 @@ def _evaluate_profile(adapter, samples, deltas, criterion, criterion_policy, sea
         result = evaluate_change(adapter, sample["baseline"]["native"], changes,
                                  semantic=semantic, baseline=sample["baseline"],
                                  tolerance=search_policy["coordinate_tolerance"])
-        frames.append({"frame_index": sample["frame_index"], "timestamp_s": sample["timestamp_s"], **result})
+        frames.append({"frame_index": sample["frame_index"], "timestamp_s": sample["timestamp_s"],
+                       "context": bool(sample.get("context")), **result})
+    continuity = check_continuity(samples, deltas, search_policy["max_change_rate_deg_s"])
+    evidence = {"frames": frames, "objective": None, "continuity": continuity}
     failed = [frame for frame in frames if frame["status"] != "evaluated"]
     if failed:
-        return {"status": "rejected", "reason": failed[0]["reason"], "frames": frames, "objective": None}
-    achieved = [frame["semantic_after"] for frame in frames]
+        return {**evidence, "status": "rejected", "reason": failed[0]["reason"]}
+    if not continuity["passes"]:
+        return {**evidence, "status": "rejected", "reason": continuity["reason"]}
+    achieved = [frame["semantic_after"] for frame in frames if not frame["context"]]
     try:
         score = objective(criterion, [values[criterion["parameter"]] for values in achieved],
                           deltas, [sample["timestamp_s"] for sample in samples],
                           {name: [values.get(name, math.nan) for values in achieved]
                            for name in criterion["monitored"]}, criterion_policy)
     except (KeyError, ValueError) as exc:
-        return {"status": "rejected", "reason": "missing_modeled_effect", "detail": str(exc),
-                "frames": frames, "objective": None}
-    return {"status": "evaluated", "reason": "native_checks_passed", "frames": frames, "objective": score}
+        return {**evidence, "status": "rejected", "reason": "missing_modeled_effect", "detail": str(exc)}
+    return {**evidence, "status": "evaluated", "reason": "native_and_continuity_checks_passed",
+            "objective": score}
 
 
 def search_episode(adapter, criterion: dict, samples: list, groups: tuple, criterion_policy: dict,
@@ -171,10 +210,14 @@ def search_episode(adapter, criterion: dict, samples: list, groups: tuple, crite
         "episode_id": episode_id, "criterion": criterion, "alternatives": [], "evaluations": 0,
         "selected_alternative_id": None, "rank": None, "improvement": None,
     }
+    if not check_continuity(samples, {}, search_policy["max_change_rate_deg_s"])["passes"]:
+        return {**result, "status": "withheld", "reason": "original_boundary_context_missing",
+                "convergence": "not_started"}
+    result["baseline_replays"] = len(samples)
     for amplitude in _alternatives(groups, search_policy["amplitudes_deg"]):
-        deltas = {name: [math.radians(value)] * len(samples) for name, value in amplitude.items()}
-        cost = len(samples) if amplitude else 0  # Reuse the replayed no-change baseline.
-        if result["evaluations"] + cost > search_policy["max_native_evaluations"]:
+        deltas = _change_profile(amplitude, len(samples), search_policy["ramp_frames"])
+        cost = len(samples) - 2 if amplitude else 0  # Reuse baseline at the untouched context frames.
+        if result["baseline_replays"] + result["evaluations"] + cost > search_policy["max_native_evaluations"]:
             return {**result, "status": "withheld", "reason": "native_evaluation_budget_exhausted",
                     "convergence": "budget_exhausted"}
         result["evaluations"] += cost
@@ -208,10 +251,19 @@ def _prepare_episode(adapter, interpretation: dict, criterion: dict, search_poli
     indices = [rows[frame] for frame in criterion["frame_indices"]]
     if [timing["timestamps_s"][row] for row in indices] != criterion["timestamps_s"]:
         raise ValueError("Criterion timestamps differ from original interpretation timestamps")
+    first, last = indices[0] - 1, indices[-1] + 1
+    if first < 0 or last >= len(timing["frame_indices"]) or (
+        timing["frame_indices"][first] != criterion["frame_indices"][0] - 1
+        or timing["frame_indices"][last] != criterion["frame_indices"][-1] + 1
+    ):
+        return None, "original_boundary_context_missing"
+    context_indices = [first, *indices, last]
+    if len(context_indices) > search_policy["max_native_evaluations"]:
+        return None, "native_evaluation_budget_exhausted"
     support = {name for name, parameter in payload["parameters"].items()
-               if all(parameter["valid"][index] for index in indices)}
+               if all(parameter["valid"][index] for index in context_indices)}
     if criterion["parameter"] not in support:
-        raise ValueError("Target parameter lacks support in the interpretation")
+        return None, "target_support_or_boundary_context_missing"
     target = payload["parameters"][criterion["parameter"]]
     if target["unit"] != "deg":
         raise ValueError("Interpretation target unit differs from the criterion")
@@ -232,7 +284,7 @@ def _prepare_episode(adapter, interpretation: dict, criterion: dict, search_poli
     target_coordinate = coordinate_name(model_id, criterion["parameter"])
     groups = tuple(group for group in proposal_groups(model_id, support) if target_coordinate in group)
     samples = []
-    for row in indices:
+    for row in context_indices:
         configuration = payload["native_coordinates"][row]
         if configuration is None:
             raise ValueError("Original configuration unavailable inside episode")
@@ -240,7 +292,8 @@ def _prepare_episode(adapter, interpretation: dict, criterion: dict, search_poli
         baseline = prepare_baseline(adapter, configuration, saved_landmarks=saved,
                                     replay_tolerance=search_policy["coordinate_tolerance"])
         samples.append({"frame_index": timing["frame_indices"][row],
-                        "timestamp_s": timing["timestamps_s"][row], "baseline": baseline})
+                        "timestamp_s": timing["timestamps_s"][row], "baseline": baseline,
+                        "context": row in (first, last)})
     return samples, groups
 
 
@@ -264,12 +317,12 @@ def generate_proposals(adapter, interpretation: dict, episodes, protocol: dict) 
     for criterion in criteria["payload"]["eligible"]:
         try:
             samples, groups = _prepare_episode(adapter, interpretation, criterion, search_policy)
-            outcome = search_episode(adapter, criterion, samples, groups, criterion_policy, search_policy)
+            if samples is None:
+                outcome = _withheld(criterion, groups)
+            else:
+                outcome = search_episode(adapter, criterion, samples, groups, criterion_policy, search_policy)
         except (KeyError, ValueError, RuntimeError) as exc:
-            outcome = {"episode_id": criterion["episode_id"], "criterion": criterion, "status": "withheld",
-                       "reason": "unsupported_episode_replay", "detail": str(exc), "alternatives": [],
-                       "evaluations": 0, "convergence": "not_started", "rank": None,
-                       "selected_alternative_id": None, "improvement": None}
+            outcome = {**_withheld(criterion, "unsupported_episode_replay"), "detail": str(exc)}
         outcomes.append(outcome)
     return make_record(
         "proposals", protocol, identities=criteria["identities"], timing=criteria["timing"],
@@ -280,3 +333,10 @@ def generate_proposals(adapter, interpretation: dict, episodes, protocol: dict) 
         payload={"criteria": criteria, "episodes": outcomes, "search_policy": search_policy},
         status="ok" if outcomes else "withheld", reasons=[] if outcomes else ["no_eligible_episodes"],
     )
+
+
+def _withheld(criterion: dict, reason: str) -> dict:
+    return {"episode_id": criterion["episode_id"], "criterion": criterion, "status": "withheld",
+            "reason": reason, "alternatives": [], "evaluations": 0, "baseline_replays": 0,
+            "convergence": "budget_exhausted" if reason == "native_evaluation_budget_exhausted" else "not_started",
+            "rank": None, "selected_alternative_id": None, "improvement": None}

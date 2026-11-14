@@ -145,8 +145,10 @@ def _synthetic_trial(coupling, search=SEARCH):
         "reference_values": [16] * 7,
         "monitored": {"other": {"query_values": [0] * 7, "reference_values": [0] * 7}},
     }, POLICY)
-    samples = [{"frame_index": frame, "timestamp_s": time, "baseline": baseline}
-               for frame, time in zip(criterion["frame_indices"], criterion["timestamps_s"])]
+    samples = [{"frame_index": frame, "timestamp_s": time, "baseline": baseline,
+                "context": frame in (3, 11)}
+               for frame, time in zip([3, *criterion["frame_indices"], 11],
+                                      [0, *criterion["timestamps_s"], 0.8])]
     return search_episode(model, criterion, samples, (("a",), ("a", "b")), POLICY, search,
                           semantic=_synthetic_semantic)
 
@@ -167,4 +169,18 @@ def test_search_uses_forward_model_relationships_and_explicit_budget():
     assert cut["status"] == "withheld"
     assert cut["convergence"] == "budget_exhausted"
     assert cut["selected_alternative_id"] is None
-    assert cut["evaluations"] <= 12
+    assert cut["baseline_replays"] + cut["evaluations"] <= 12
+
+
+def test_continuity_rejects_spikes_changed_boundaries_and_gaps():
+    from motion_bulbulation.model_proposals import check_continuity
+
+    samples = [{"frame_index": i, "timestamp_s": i / 30, "context": i in (0, 4)}
+               for i in range(5)]
+    assert check_continuity(samples, {"a": [0, 0.02, 0.04, 0.02, 0]}, 180)["passes"]
+    assert check_continuity(samples, {"a": [0, 0, 0.01, 0, 0]}, 180)["reason"] == "single_frame_change_spike"
+    assert check_continuity(samples, {"a": [0.01, 0, 0, 0, 0]}, 180)["reason"] == "boundary_context_changed"
+    assert check_continuity(samples, {"a": [0, 0.2, 0.3, 0.2, 0]}, 180)["reason"] == "change_rate_exceeds_limit"
+    assert check_continuity(samples[1:], {}, 180)["reason"] == "original_boundary_context_missing"
+    samples[-1]["frame_index"] = 5
+    assert check_continuity(samples, {}, 180)["reason"] == "original_boundary_or_episode_gap"
