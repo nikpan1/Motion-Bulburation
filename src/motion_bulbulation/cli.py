@@ -18,7 +18,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition"], default="check-config")
+    parser.add_argument("--manifest", type=Path, default=Path("data/poc/manifest.json"), help="Frozen experiment manifest")
+    parser.add_argument("--case", help="Explicit manifest case ID")
+    parser.add_argument("--allow-excluded", action="store_true", help="Decode an excluded case for diagnostics only")
+    parser.add_argument("--allow-held-out", action="store_true", help="Explicitly enable held-out decoding for final evaluation")
     parser.add_argument("--audit", type=Path, default=Path("data/poc/audit.json"), help="Verified sample audit JSON")
     parser.add_argument("--video", type=Path, help="Input video for pose-smoke")
     parser.add_argument("--model", type=Path, default=Path("data/poc/models/pose_landmarker_full.task"), help="Pinned MediaPipe Full model path")
@@ -32,6 +36,17 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config, args.output_dir)
+        if args.command == "inspect-repetition":
+            from .video_reader import inspect_repetition
+            if not args.case:
+                raise ValueError("inspect-repetition requires --case with an explicit manifest case ID")
+            result = inspect_repetition(config.dataset_root, args.manifest, args.case, config.output_root,
+                                        allow_excluded=args.allow_excluded, allow_held_out=args.allow_held_out)
+            print(json.dumps({"case_id": result["case_id"], "frame_count": result["frame_count"],
+                              "first_frame": result["indices"][0], "last_frame": result["indices"][-1],
+                              "repeated_read_indices_identical": result["repeated_read_indices_identical"],
+                              "artifact": str(config.output_root / "repetition.json")}))
+            return 0
         if args.command == "freeze-manifest":
             from .experiment_manifest import freeze_manifest
             artifact = config.output_root / "manifest.json"

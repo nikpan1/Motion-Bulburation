@@ -68,11 +68,11 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.5. Read a repetition from video
 
-- **Status** Planned. **Depends on** S2.4.
+- **Status** Done. **Depends on** S2.4.
 - **Task** Implement frame decoding for one manifest case while retaining original frame indices and timestamps.
 - **Output** A repetition reader with an inspection command that exports its first and last frame.
 - **Check** The frame count and boundaries match the verified indexing convention. Reading the same case twice returns identical indices.
-- **Evidence** Pending.
+- **Evidence** [Repetition reader](../video-reader.md): `inspect-repetition --case PM_038-r002-c17` decoded 80 frames (201 through 280), retained original timestamps and verified identical indices on two reads. First/last images were inspected. The provisional video convention is tested; mocap synchronization remains unresolved. All 24 tests passed.
 
 ### S2.6. Define and validate the movement record
 

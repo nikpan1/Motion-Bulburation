@@ -68,11 +68,11 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.5. Odczyt powtórzenia z nagrania
 
-- **Status** Planned. **Zależności** S2.4.
+- **Status** Done. **Zależności** S2.4.
 - **Zadanie** Zaimplementuj dekodowanie klatek jednego przypadku z manifestu z zachowaniem oryginalnych indeksów i znaczników czasu.
 - **Wynik** Moduł odczytu powtórzenia i polecenie kontrolne eksportujące pierwszą oraz ostatnią klatkę.
 - **Sprawdzenie** Liczba klatek i granice odpowiadają zweryfikowanej konwencji indeksowania. Dwukrotny odczyt przypadku zwraca identyczne indeksy.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Czytnik powtórzenia](../video-reader.md): `inspect-repetition --case PM_038-r002-c17` zdekodowało 80 klatek (od 201 do 280), zachowało oryginalny czas i potwierdziło identyczne indeksy dwóch odczytów. Sprawdzono obrazy krańcowe. Przetestowano prowizoryczną konwencję filmu; synchronizacja mocap pozostaje nierozstrzygnięta. Wszystkie 24 testy przeszły.
 
 ### S2.6. Definicja i walidacja rekordu ruchu
 

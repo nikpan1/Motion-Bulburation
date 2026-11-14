@@ -110,3 +110,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 14:41] S2.4 frozen experiment manifest
 
 - Implemented deterministic participant partitions and compatible-view references with source-integrity checks and explicit exclusions.
+
+## [2026-11-14 14:44] S2.5 repetition video reader
+
+- Implemented checked repetition decoding with original frame indices, timestamps and verified endpoint exports.
