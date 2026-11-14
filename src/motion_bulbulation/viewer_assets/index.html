@@ -23,6 +23,7 @@
   <label id="s3EffectsLabel" hidden>Efekt <select id="s3Effects">
     <option value="before">Przed</option><option value="after">Po</option><option value="both" selected>Przed i po</option>
   </select></label>
+  <label>Tempo <select id="s3Playback"><option value="natural">Źródłowe tempo</option><option value="mapped">Wspólna faza ruchu</option></select></label>
   <span id="s3PresentationVariant" hidden></span>
 </div>
 <nav id="steps" aria-label="Etapy analizy"></nav>
@@ -34,10 +35,21 @@
   <p id="s3JointValue" aria-live="polite"></p>
 </div>
 <p id="s3EffectValue" class="notice" hidden></p>
+<div id="reviewLayout">
+<section id="s3Explanation" class="feedback-panel" aria-labelledby="s3FeedbackTitle" hidden>
+  <div class="feedback-heading">
+    <div><p id="s3FeedbackStatus" class="feedback-status"></p><h3 id="s3FeedbackTitle">Wskazówka ruchowa</h3></div>
+    <label id="s3FeedbackEpisodeLabel">Przedział <select id="s3FeedbackEpisode"></select></label>
+  </div>
+  <div id="s3FeedbackText" aria-live="polite"></div>
+  <p id="s3FeedbackScope" class="feedback-reason"></p>
+  <div class="feedback-actions"><button id="s3FeedbackJump">Pokaż porównaną chwilę</button><div id="s3FeedbackEvidence"></div></div>
+</section>
 <section class="players">
 <article class="player query"><div class="player-heading"><span class="dot"></span><h3>Próba</h3><span id="queryId"></span></div><div class="video-wrap"><video id="queryVideo" muted playsinline preload="auto"></video><canvas id="queryOverlay" aria-label="Punkty pozy próby"></canvas></div><div class="frame-label"><span id="queryFrame"></span><span id="queryCoverage"></span></div><div class="geometry" hidden><div class="geometry-label">Reprezentacja 3D <span>przeciągnij, aby obrócić</span></div><canvas id="query3d" aria-label="Obracany szkielet 3D próby"></canvas><canvas id="querySolid" class="solid-canvas" aria-label="Przestrzenny model próby" hidden></canvas><p id="queryGeometryNote"></p></div></article>
 <article class="player reference"><div class="player-heading"><span class="dot"></span><h3>Wzorzec</h3><span id="referenceId"></span></div><div class="video-wrap"><video id="referenceVideo" muted playsinline preload="auto"></video><canvas id="referenceOverlay" aria-label="Punkty pozy wzorca"></canvas></div><div class="frame-label"><span id="referenceFrame"></span><span id="referenceCoverage"></span></div><div class="geometry" hidden><div class="geometry-label">Reprezentacja 3D <span>wspólny obrót obu widoków</span></div><canvas id="reference3d" aria-label="Obracany szkielet 3D wzorca"></canvas><canvas id="referenceSolid" class="solid-canvas" aria-label="Przestrzenny model wzorca" hidden></canvas><p id="referenceGeometryNote"></p></div></article>
 </section>
+</div>
 <section class="transport" aria-label="Odtwarzanie porównania"><div class="play-controls"><button id="backFrame" title="Poprzednia klatka" aria-label="Poprzednia klatka">−1</button><button id="play" class="primary">▶ Odtwórz</button><button id="forwardFrame" title="Następna klatka" aria-label="Następna klatka">+1</button><select id="speed" aria-label="Prędkość odtwarzania"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select><label class="check"><input id="loop" type="checkbox" checked>Pętla</label></div><div class="scrubber"><input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Postęp powtórzenia"><div><span>Początek</span><b id="progressLabel">0%</b><span>Koniec</span></div></div><div class="transport-options"><label class="check"><input id="overlay" type="checkbox" checked>Punkty 2D</label><label class="check"><input id="ghost" type="checkbox" checked>Przed / po</label><button id="resetView">Reset widoku</button></div></section>
 <p id="syncNote" class="sync-note"></p>
 <section id="s3PathPanel" class="analysis" hidden>

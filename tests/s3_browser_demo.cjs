@@ -12,7 +12,11 @@ async function main() {
   fs.mkdirSync(output,{recursive:true});
   const catalog=await (await fetch(new URL('catalog.json',base))).json();
   const run=catalog.runs.find(r=>r.id===catalog.active_run);
-  const demonstration='PM_038-r015-c18', failed='PM_038-r002-c17';
+  const demonstration=process.env.S3_DEMO_CASE || 'PM_038-r015-c18';
+  const failure=process.env.S3_DEMO_FAILURE_CASE || 'PM_038-r002-c17';
+  const demonstrationVariant=process.env.S3_DEMO_VARIANT || 'P1-K1-linear';
+  const mappedCase=process.env.S3_DEMO_MAPPED_CASE || 'PM_038-r015-c18';
+  const mappedVariant=process.env.S3_DEMO_MAPPED_VARIANT || 'P1-K1-dtw';
   const endpoint=(await (await fetch(new URL('json/list',debug))).json()).find(t=>t.type==='page');
   const socket=new WebSocket(endpoint.webSocketDebuggerUrl);
   const errors=[], network=[], pending=new Map();
@@ -51,7 +55,7 @@ async function main() {
     fs.writeFileSync(path.join(output,name+'.png'),Buffer.from(screenshot.data,'base64'));
   }
   const at=(caseId,variant,step,extra={})=>new URL('?'+new URLSearchParams({
-    run:run.id,case:caseId,variant,step:String(step),presentation:'1',p:'0.46',...extra}),base).href;
+    run:run.id,case:caseId,variant,step:String(step),presentation:'1',p:'0.46',referenceTime:'',...extra}),base).href;
   function write(name,value) {fs.writeFileSync(path.join(output,name+'.json'),JSON.stringify(value,null,2)+'\n');}
   try {
     await command('Runtime.enable');await command('Page.enable');await command('Network.enable');
@@ -59,18 +63,32 @@ async function main() {
     await command('Page.navigate',{url:'about:blank'});
     await wait(200);
     errors.length=0;network.length=0;
-    await command('Page.navigate',{url:at(demonstration,'P1-K1-linear',1)});
+    await command('Page.navigate',{url:at(demonstration,demonstrationVariant,1,{playback:'natural'})});
     await ready();
     assert.equal(await evaluate('state.step'),1);
     await capture('01-video-and-2d');
+    const native=await evaluate(`(async()=>{
+      seekProgress(0);await new Promise(resolve=>setTimeout(resolve,150));
+      await play();await new Promise(resolve=>setTimeout(resolve,150));
+      const q=$('queryVideo'),r=$('referenceVideo'),start=[q.currentTime,r.currentTime];
+      const rates=[q.playbackRate,r.playbackRate];
+      await new Promise(resolve=>setTimeout(resolve,450));
+      const elapsed=[q.currentTime-start[0],r.currentTime-start[1]];
+      pause();seekProgress(.46);
+      return {rates,elapsed};
+    })()`);
+    assert.deepEqual(native.rates,[1,1]);
+    assert.ok(native.elapsed.every(elapsed=>elapsed>.3));
+    assert.ok(Math.abs(native.elapsed[0]-native.elapsed[1])<.12);
+    write('native-video-playback',native);
     await evaluate('$("next").click()');assert.equal(await evaluate('state.step'),2);
     await capture('02-spatial-estimate');
     await evaluate('$("next").click()');assert.equal(await evaluate('state.step'),3);
     assert.ok(await evaluate('$("s3PathReadout").textContent.includes("zapisane chwile wzorca")'));
     await capture('03-saved-correspondence');
-    const dtw=at(demonstration,'P1-K1-dtw',3,{compare:'pair'});
+    const dtw=at(mappedCase,mappedVariant,3,{compare:'pair',playback:'mapped'});
     await command('Page.navigate',{url:dtw});await ready();
-    assert.equal(await evaluate('alignment().method'),'dtw');
+    assert.equal(await evaluate('alignment().method'),mappedVariant.split('-').at(-1));
     assert.ok(await evaluate('Math.abs($("referenceVideo").currentTime-referenceTime($("queryVideo").currentTime))<.06'));
     await evaluate('$("next").click()');assert.equal(await evaluate('state.step'),4);
     assert.ok(await evaluate('!$("querySolid").hidden && !$("referenceSolid").hidden'));
@@ -101,9 +119,9 @@ async function main() {
     await evaluate('$("s3Fullscreen").click();');
     await wait(150);assert.ok(await evaluate('document.fullscreenElement===document.documentElement'));
     await evaluate('$("s3Fullscreen").click();');
-    await command('Page.navigate',{url:at(demonstration,'P1-K1-linear',6,{joint:'walker_knee_r',compare:'pair',effect:'both'})});await ready();
+    await command('Page.navigate',{url:at(demonstration,demonstrationVariant,6,{joint:'walker_knee_r',compare:'pair',effect:'both',playback:'natural'})});await ready();
     assert.ok(await evaluate('S3Replay.record("proposals").payload.episodes.some(e=>e.status==="selected")'));
-    await evaluate('$("candidateCards").querySelector("button").click();');
+    await evaluate(`[...$('candidateCards').querySelectorAll('button')][S3Replay.record('proposals').payload.episodes.findIndex(e=>e.status==='selected')].click();`);
     await wait(220);
     const correction=await evaluate('({frame:actualFrame("query"),text:$("s3EffectValue").textContent,id:S3Replay.snapshot().alternative,url:location.href})');
     assert.ok(correction.text.startsWith('Zmiana współrzędnych modelu'));
@@ -119,15 +137,25 @@ async function main() {
     assert.equal(await evaluate('actualFrame("query")'),selection.frame);
     write('correction-point',selection);
     await evaluate('$("next").click()');assert.equal(await evaluate('state.step'),7);
+    assert.ok(await evaluate('!$("s3Explanation").hidden && $("s3FeedbackText").textContent.trim().length>20'));
+    assert.ok(await evaluate('$("s3FeedbackText").getBoundingClientRect().bottom<document.querySelector(".transport").getBoundingClientRect().top'));
+    await capture('08-movement-feedback');
+    if(await evaluate('$("s3FeedbackEpisode").options.length>1')){
+      const first=await evaluate('$("s3FeedbackText").textContent');
+      await evaluate('$("s3FeedbackEpisode").value="1";$("s3FeedbackEpisode").dispatchEvent(new Event("change"));');
+      assert.notEqual(await evaluate('$("s3FeedbackText").textContent'),first);
+    }
     await evaluate('$("s3Presentation").click()');
-    assert.ok(await evaluate('$("inspectorBody").textContent.includes("model")'));
-    await command('Page.navigate',{url:at(failed,'P1-K1-dtw',3)});
+    assert.ok(await evaluate('!$("s3Explanation").hidden && $("inspectorBody").textContent.includes("Twierdzenia")'));
+    await command('Page.navigate',{url:at(failure,'P1-K1-dtw',3,{playback:'mapped'})});
     await ready();
     assert.equal(await evaluate('referenceTime($("queryVideo").currentTime)'),null);
     assert.ok(await evaluate('$("stageFailure").textContent.includes("boundary_fraction")'));
     await capture('07-withheld-alignment');
     write('withheld-point',await evaluate('({snapshot:S3Replay.snapshot(),url:location.href})'));
-    await command('Page.navigate',{url:at(demonstration,'P1-K1-dtw',4,{p:'0',compare:'pair',joint:''})});await ready();
+    await evaluate('setStep(7)');
+    assert.ok(await evaluate('!$("s3Explanation").hidden && $("s3FeedbackText").textContent.includes("Powód")'));
+    await command('Page.navigate',{url:at(mappedCase,mappedVariant,4,{p:'0',compare:'pair',joint:'',playback:'mapped'})});await ready();
     const metrics=await evaluate(`(async()=>{
       const draw=S3Spatial.draw, render=[], raf=[], frames={query:0,reference:0}, last={};
       S3Spatial.draw=function(canvas,models,...rest) {
@@ -160,7 +188,7 @@ async function main() {
     metrics.graphics=renderer;
     metrics.external_page_requests=network.filter(url=>url.startsWith('http') && new URL(url).origin!==new URL(base).origin);
     assert.deepEqual(metrics.external_page_requests,[]);
-    await command('Page.navigate',{url:at(demonstration,'P1-K1-linear',6,{p:'0',joint:'walker_knee_r',compare:'pair',effect:'both'})});
+    await command('Page.navigate',{url:at(demonstration,demonstrationVariant,6,{p:'0',joint:'walker_knee_r',compare:'pair',effect:'both',playback:'natural'})});
     await ready();
     const movie=await evaluate(`new Promise(async(resolve,reject)=>{
       const canvas=document.createElement('canvas'), c=canvas.getContext('2d');

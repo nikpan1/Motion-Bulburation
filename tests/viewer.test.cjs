@@ -8,7 +8,7 @@ function runtime(){
   const elements=new Map();
   const element=id=>{
     if(!elements.has(id))elements.set(id,{value:'B0',currentTime:0,textContent:'',hidden:false,
-      addEventListener(){},pause(){},querySelectorAll(){return []}});
+      addEventListener(){},play(){this.paused=false;return Promise.resolve();},pause(){this.paused=true;},querySelectorAll(){return []}});
     return elements.get(id);
   };
   const ctx=vm.createContext({document:{getElementById:element,addEventListener(){}},
@@ -55,4 +55,41 @@ test('correction geometry is available only for accepted original frames',()=>{
   assert.equal(run('correctionFrame()'),undefined);
   run("data.cells['P1-K1-B2'].data.validation.validation_results[0].status='rejected'");
   assert.equal(run('correctionFrame()'),null);
+});
+
+test('natural S3 playback uses elapsed seconds, preserves both source rates and stops each clip at its endpoint',async()=>{
+  const {run,element}=runtime();
+  run(`S3Replay={playbackMode:()=>'natural',record:()=>null,snapshot:()=>({})};
+    data.schema_version=2;data.videos.reference.fps=25;
+    data.videos.reference.last_frame=140;data.videos.query.last_frame=320;
+    paint=()=>{};renderInspector=()=>{};`);
+  assert.ok(Math.abs(run('naturalReferenceTime(200/30+1.001)')-5.001)<1e-9);
+  assert.ok(Math.abs(run('naturalReferenceTime(200/30+3.001)')-5.601)<1e-9);
+  element('queryVideo').currentTime=7;
+  element('referenceVideo').currentTime=4.2;
+  element('speed').value='1.5';
+  await run('play()');
+  assert.equal(element('queryVideo').playbackRate,1.5);
+  assert.equal(element('referenceVideo').playbackRate,1.5);
+  element('referenceVideo').currentTime=5.7;
+  run('updatePlayback()');
+  assert.equal(element('referenceVideo').paused,true);
+  assert.ok(Math.abs(element('referenceVideo').currentTime-5.601)<1e-9);
+  assert.equal(element('queryVideo').paused,false);
+  assert.equal(run('state.playing'),true);
+  element('queryVideo').currentTime=11;
+  run('updatePlayback()');
+  assert.equal(run('state.playing'),false);
+});
+
+test('a phase seek uses saved mapping even when S3 playback is natural',()=>{
+  const {run,element}=runtime();
+  run(`S3Replay={playbackMode:()=>'natural',snapshot:()=>({}),record:()=>({
+    status:'ok',payload:{path:data.cells['P1-B0'].data.alignment}
+  })};data.schema_version=2;paint=()=>{};renderInspector=()=>{};`);
+  run('seekProgress(.4)');
+  const natural=element('referenceVideo').currentTime;
+  run('seekProgress(.4,{match:true})');
+  assert.ok(Math.abs(element('referenceVideo').currentTime-natural)>1);
+  assert.equal(run('naturalPlayback()'),true);
 });

@@ -6,7 +6,16 @@ const S3Spatial = (() => {
   const jointNames = {
     hip_l:['Lewe biodro','left_hip_flexion'], hip_r:['Prawe biodro','right_hip_flexion'],
     walker_knee_l:['Lewe kolano','left_knee_flexion'], walker_knee_r:['Prawe kolano','right_knee_flexion'],
-    ankle_l:['Lewa kostka'], ankle_r:['Prawa kostka'], acromial_l:['Lewe ramię'], acromial_r:['Prawe ramię'],
+    ankle_l:['Lewy staw skokowy','left_ankle_dorsiflexion','ankle_angle_l'],
+    ankle_r:['Prawy staw skokowy','right_ankle_dorsiflexion','ankle_angle_r'],
+    acromial_l:['Lewy bark',null,'arm_flex_l'], acromial_r:['Prawy bark',null,'arm_flex_r'],
+    elbow_l:['Lewy łokieć',null,'elbow_flex_l'], elbow_r:['Prawy łokieć',null,'elbow_flex_r'],
+    radius_hand_l:['Lewy nadgarstek',null,'wrist_flex_l'], radius_hand_r:['Prawy nadgarstek',null,'wrist_flex_r'],
+    back:['Tułów',null,'lumbar_extension'],
+  };
+  const markedSegments = {
+    hip:['thigh'], walker_knee:['thigh','shank'], ankle:['foot'], acromial:['upper_arm'],
+    elbow:['upper_arm','forearm'], radius_hand:['forearm','hand'],
   };
   const vertexSource = [
     'attribute vec3 point; attribute vec3 normal;',
@@ -202,12 +211,13 @@ const S3Spatial = (() => {
       for(const [id,segment] of Object.entries(scene.segments)) {
         const matrix=frame.bodies[segment.body], rotation=matrix.map(row=>row.slice(0,3));
         const side=selectedJoint?.endsWith('_l')?'left_':selectedJoint?.endsWith('_r')?'right_':'';
-        const highlighted=selectedJoint?.startsWith('walker_knee_') && [side+'thigh',side+'shank'].includes(id)
-          || selectedJoint?.startsWith('hip_') && id===side+'thigh'
-          || selectedJoint?.startsWith('ankle_') && id===side+'foot'
-          || selectedJoint?.startsWith('acromial_') && id===side+'upper_arm';
+        const highlighted=selectedJoint==='back' ? id==='trunk'
+          : side && markedSegments[selectedJoint.slice(0,-2)]?.some(name=>id===side+name);
+        const unobserved=segment.supported_frames && frame.frame_index>=0
+          ? !segment.supported_frames.includes(frame.frame_index)
+          : segment.interpretation==='unobserved_assumption';
         const color=role==='corrected' ? palette.corrected : highlighted ? palette.highlight
-          : segment.interpretation==='unobserved_assumption' ? palette.assumption : palette[role];
+          : unobserved ? palette.assumption : palette[role];
         drawSolid(renderer,segment.radii,transform(matrix,segment.center),multiply(rotation,segment.rotation),color,opacity);
       }
       for(const joint of Object.keys(jointNames)) {

@@ -23,6 +23,9 @@ $('representation').value=['B0','B1'].includes(state.representation)?state.repre
 $('feature').value=['left_knee_flexion','right_knee_flexion'].includes(state.feature)?state.feature:'left_knee_flexion';
 let catalog, data, loading = 0, lastPaint = 0, lastInspector = 0;
 const decoded = {query: null, reference: null};
+let savedReferenceTime = params.get('referenceTime') ?? saved.referenceTime;
+savedReferenceTime = savedReferenceTime == null ? null : Number(savedReferenceTime);
+let positionedReferenceTime = null, playbackRequest = 0;
 const edges = [['left_shoulder','right_shoulder'],['left_shoulder','left_hip'],['right_shoulder','right_hip'],['left_hip','right_hip'],
   ...['left','right'].flatMap(s => [[s+'_shoulder',s+'_elbow'],[s+'_elbow',s+'_wrist'],[s+'_hip',s+'_knee'],[s+'_knee',s+'_ankle'],[s+'_ankle',s+'_heel'],[s+'_heel',s+'_foot_index']])];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,7 +36,10 @@ function error(message) {$('error').textContent = message; $('error').hidden = !
 async function fetchJSON(url) {const r = await fetch(url, {cache:'no-cache'}); if (!r.ok) throw Error(`Nie można wczytać ${url}: HTTP ${r.status}`); return r.json();}
 function remember() {
   const snapshot = Object.fromEntries(['run','case','route','model','scope','step','progress','candidate','representation','feature','yaw','pitch'].map(k => [k,state[k]]));
-  if (isS3()) Object.assign(snapshot, S3Replay.snapshot());
+  if (isS3()) {
+    Object.assign(snapshot, S3Replay.snapshot());
+    if (positionedReferenceTime!==null) snapshot.referenceTime=positionedReferenceTime.toFixed(5);
+  }
   try {localStorage.setItem('motion-debug-v1', JSON.stringify(snapshot));} catch {}
   const q = new URLSearchParams({...snapshot, p:state.progress.toFixed(5)}); q.delete('progress');
   history.replaceState(null, '', '?' + q);
@@ -71,6 +77,7 @@ async function loadCase() {
     if(next.schema_version===2 && typeof S3Replay==='undefined')
       throw Error('Brakuje plików odtwarzania S3. Uruchom ponownie serwer z bieżącej wersji projektu.');
     data=next;
+    positionedReferenceTime=null;
     if (isS3()) S3Replay.load();
     for (const role of ['query','reference']) {
       decoded[role]=null;
@@ -86,7 +93,9 @@ async function loadCase() {
       const original = data.videos.reference;
       $('referenceVideo').currentTime=original.first_frame/original.fps+.001;
     }
-    seekProgress(state.progress); $('play').disabled=false;
+    const restoredTime=savedReferenceTime;
+    savedReferenceTime=null;
+    seekProgress(state.progress,{referenceOverride:restoredTime}); $('play').disabled=false;
   } catch(e) {if(request===loading)error(e.message);}
 }
 function waitVideo(video) {
@@ -128,24 +137,49 @@ function referenceTime(qtime) {
   const p=(qtime*q.fps-q.first_frame)/(q.last_frame-q.first_frame);
   return (r.first_frame+Math.max(0,Math.min(1,p))*(r.last_frame-r.first_frame))/r.fps;
 }
-function seekProgress(p) {
+function naturalPlayback() {return isS3() && S3Replay.playbackMode()==='natural';}
+function clipTime(role, frame) {return frame/data.videos[role].fps+.001;}
+function naturalReferenceTime(queryTime) {
+  const q=data.videos.query, r=data.videos.reference;
+  const elapsed=Math.max(0,queryTime-clipTime('query',q.first_frame));
+  return Math.min(clipTime('reference',r.last_frame),clipTime('reference',r.first_frame)+elapsed);
+}
+function seekProgress(p, {match=false,referenceOverride=null}={}) {
   if(!data)return;
   state.progress=Math.max(0,Math.min(1,p));
   decoded.query=null;decoded.reference=null;
-  const q=data.videos.query, time=(q.first_frame+state.progress*(q.last_frame-q.first_frame))/q.fps+.001;
+  const q=data.videos.query, time=clipTime('query',q.first_frame+state.progress*(q.last_frame-q.first_frame));
   $('queryVideo').currentTime=time;
-  const target = referenceTime(time);
-  if (target !== null) $('referenceVideo').currentTime=target+.001;
+  const mapped = !naturalPlayback() || match;
+  const reference=data.videos.reference;
+  const restored=naturalPlayback() && Number.isFinite(referenceOverride)
+    && referenceOverride>=clipTime('reference',reference.first_frame)-.005
+    && referenceOverride<=clipTime('reference',reference.last_frame)+.005;
+  const target = restored ? referenceOverride : mapped ? referenceTime(time) : naturalReferenceTime(time);
+  if (target !== null) {
+    positionedReferenceTime=target+(mapped && !restored ? .001 : 0);
+    $('referenceVideo').currentTime=positionedReferenceTime;
+  }
   paint();renderInspector();remember();
 }
-function pause() {state.playing=false;['query','reference'].forEach(r=>$(r+'Video').pause());$('play').textContent='▶ Odtwórz';if(data){remember();renderInspector();}}
+function pause() {playbackRequest++;state.playing=false;['query','reference'].forEach(r=>$(r+'Video').pause());$('play').textContent='▶ Odtwórz';if(data){remember();renderInspector();}}
 async function play() {
   if(!data)return;
   if(state.playing){pause();return;}
-  if(state.progress>.995)seekProgress(0);
+  const natural=naturalPlayback();
+  const atEnd=role=>$(role+'Video').currentTime>=clipTime(role,data.videos[role].last_frame)-.004;
+  if(natural ? ['query','reference'].every(atEnd) : state.progress>.995)seekProgress(0);
   const speed=Number($('speed').value),q=$('queryVideo'),r=$('referenceVideo');
-  q.playbackRate=speed;r.playbackRate=Math.max(.1,Math.min(4,speed*(data.videos.reference.last_frame-data.videos.reference.first_frame)/(data.videos.query.last_frame-data.videos.query.first_frame)));
-  try {await Promise.all(alignment() || !isS3() ? [q.play(),r.play()] : [q.play()]);state.playing=true;$('play').textContent='Ⅱ Pauza';} catch(e) {pause();error('Odtwarzanie nie wystartowało: '+e.message);}
+  q.playbackRate=speed;
+  r.playbackRate=natural ? speed : Math.max(.1,Math.min(4,speed*(data.videos.reference.last_frame-data.videos.reference.first_frame)/(data.videos.query.last_frame-data.videos.query.first_frame)));
+  try {
+    const request=++playbackRequest;
+    const players=natural ? ['query','reference'].filter(role=>!atEnd(role)).map(role=>$(role+'Video').play())
+      : (alignment() || !isS3() ? [q.play(),r.play()] : [q.play()]);
+    await Promise.all(players);
+    if(request!==playbackRequest)return;
+    state.playing=true;$('play').textContent='Ⅱ Pauza';
+  } catch(e) {if(e.name!=='AbortError'){pause();error('Odtwarzanie nie wystartowało: '+e.message);}}
 }
 function actualFrame(role) {
   const m=data.videos[role];
@@ -184,7 +218,7 @@ function configure() {
   $('stageFailure').textContent=active&&active.status!=='complete'?`${statusLabel(active.status)}: ${failureText(active)} Nagrania i wcześniejsze etapy pozostają dostępne.`:'';
   renderCandidates();renderInspector();paint();remember();
 }
-function setStep(step){state.step=step;configure();seekProgress(state.progress);}
+function setStep(step){state.step=step;configure();if(!naturalPlayback())seekProgress(state.progress);}
 function failureText(value) {return value.reason==='independent_metric_calibration_missing'?'Brakuje niezależnej skali fizycznej. Dostępny jest osobny zakres „Znormalizowany P2”.':value.failure?.message||value.reason||'Brak zapisanego wyniku tego etapu.';}
 function setupCanvas(id) {const c=$(id),rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!rect.width||!rect.height)return null;const w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);return {ctx,w:rect.width,h:rect.height};}
 function skeleton(ctx,points,names,valid,project,color,dashed=false) {
@@ -360,9 +394,29 @@ function paint() {
   $('syncNote').textContent=`${alignment()?.method||'linear'} · wzorzec w dopasowaniu: klatki ${Math.floor(rf+.00001)} / ${Math.ceil(rf-.00001)}, waga prawej ${fmt(rf-Math.floor(rf),3)}. Wideo i szkielety pokazują oryginalną zdekodowaną klatkę, nie interpolowaną animację.`;
   chart();
 }
-function tick(now) {
-  if(data&&state.playing){const q=data.videos.query,v=$('queryVideo');state.progress=Math.max(0,Math.min(1,(v.currentTime*q.fps-q.first_frame)/(q.last_frame-q.first_frame)));
-    if(v.currentTime>=(q.last_frame+.8)/q.fps){if($('loop').checked){seekProgress(0);}else pause();}
+function updatePlayback() {
+  if(!data || !state.playing)return;
+  const q=data.videos.query,v=$('queryVideo');
+  state.progress=Math.max(0,Math.min(1,(v.currentTime*q.fps-q.first_frame)/Math.max(1,q.last_frame-q.first_frame)));
+  if(naturalPlayback()){
+    let finished=true;
+    for(const role of ['query','reference']){
+      const media=$(role+'Video'), last=data.videos[role].last_frame;
+      if(media.currentTime<clipTime(role,last)-.004){finished=false;continue;}
+      media.pause();
+      if(media.currentTime>clipTime(role,last)+.005)media.currentTime=clipTime(role,last);
+    }
+    positionedReferenceTime=$('referenceVideo').currentTime;
+    if(finished){
+      const loop=$('loop').checked;
+      pause();
+      if(loop){seekProgress(0);void play();}
+    }
+  }else{
+    if(v.currentTime>=(q.last_frame+.8)/q.fps){
+      if($('loop').checked)seekProgress(0);
+      else{pause();return;}
+    }
     const target=referenceTime(v.currentTime),r=$('referenceVideo');
     if(target!==null){
       if(!r.seeking&&Math.abs(r.currentTime-target)>.075)r.currentTime=target+.001;
@@ -370,6 +424,9 @@ function tick(now) {
       r.playbackRate=Math.max(.1,Math.min(4,Number($('speed').value)*Math.max(.1,slope)));
     }
   }
+}
+function tick(now) {
+  updatePlayback();
   if(now-lastPaint>30){paint();lastPaint=now;}
   if(now-lastInspector>250){if(state.playing)renderInspector();lastInspector=now;}
   requestAnimationFrame(tick);
@@ -393,7 +450,12 @@ $('route').addEventListener('change',()=>{state.route=$('route').value;state.sco
 $('model').addEventListener('change',()=>{state.model=$('model').value;state.candidate=0;configure();seekProgress(state.progress);});
 $('scope').addEventListener('change',()=>{state.scope=$('scope').value;configure();seekProgress(state.progress);});
 $('previous').addEventListener('click',()=>setStep(Math.max(0,state.step-1)));$('next').addEventListener('click',()=>setStep(Math.min((isS3()?data.stages:stages).length-1,state.step+1)));
-$('play').addEventListener('click',play);$('speed').addEventListener('change',()=>{if(state.playing)$('queryVideo').playbackRate=Number($('speed').value);});
+$('play').addEventListener('click',play);$('speed').addEventListener('change',()=>{
+  if(!state.playing)return;
+  const speed=Number($('speed').value);
+  $('queryVideo').playbackRate=speed;
+  if(naturalPlayback())$('referenceVideo').playbackRate=speed;
+});
 $('timeline').addEventListener('input',()=>{pause();seekProgress(Number($('timeline').value)/1000);});
 function stepFrame(delta){if(!data)return;pause();seekProgress((actualFrame('query')+delta-data.videos.query.first_frame)/(data.videos.query.last_frame-data.videos.query.first_frame));}
 $('backFrame').addEventListener('click',()=>stepFrame(-1));$('forwardFrame').addEventListener('click',()=>stepFrame(1));

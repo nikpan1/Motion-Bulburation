@@ -33,5 +33,26 @@ nav{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0}.transpor
 .presentation[data-representation="proposals"] .geometry canvas{height:clamp(190px,calc(100vh - 495px),530px)}
 .presentation #s3Path{height:min(50vh,350px)}
 .presentation .transport{box-shadow:none}
+.feedback-panel{margin:14px 0;padding:18px 22px;background:white;border:1px solid #cbdce4;border-left:4px solid var(--q);border-radius:10px}
+.feedback-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:8px}
+.feedback-heading label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.feedback-heading h3{font-size:21px}
+.feedback-status{margin:0;color:#2a666a;font-size:12px;font-weight:700}
+#s3FeedbackText{max-width:94ch;font-size:15px;line-height:1.55}
+#s3FeedbackText p{margin:7px 0}
+.feedback-reason{color:var(--muted)}
+.feedback-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.feedback-actions button{font-size:12px}
+.feedback-actions .source-links{margin:0}
+.presentation .feedback-panel{margin:10px 0}
+.presentation[data-representation="explanation"] .video-wrap{height:clamp(140px,28vh,245px)}
+.presentation[data-representation="explanation"] .transport{position:static;margin:12px 0 0}
+@media(min-width:1051px){
+  .presentation[data-representation="explanation"] #reviewLayout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:14px}
+  .presentation[data-representation="explanation"] .player-heading{align-items:flex-start;flex-wrap:wrap;column-gap:6px}
+  .presentation[data-representation="explanation"] .player-heading span:last-child{margin-left:0}
+  .presentation[data-representation="explanation"] .player-heading h3{flex-basis:calc(100% - 20px)}
+}
+@media(max-width:720px){.feedback-heading{align-items:flex-start;flex-direction:column}.feedback-panel{padding:12px}}
 @media(max-width:1050px){.s3-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:480px){.s3-steps{grid-template-columns:repeat(3,minmax(0,1fr));font-size:11px}}
