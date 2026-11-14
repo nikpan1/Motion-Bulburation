@@ -356,7 +356,12 @@ const S3Replay = (() => {
       const button = document.createElement('button');
       button.className = 'candidate'+(i === state.candidate ? ' selected' : '');
       button.textContent = [entry.rank && '#'+entry.rank,entry.criterion?.parameter || entry.episode_id,status(entry.status)].filter(Boolean).join(' · ');
-      button.addEventListener('click', () => {state.candidate=i;alternativeId=null;renderProposals();jump();remember();});
+      button.addEventListener('click', () => {
+        state.candidate=i;alternativeId=null;
+        const knee=/^(left|right)_knee_/.exec(entry.criterion?.parameter || '');
+        if(knee){selectedJoint='walker_knee_'+knee[1][0];$('s3Joint').value=selectedJoint;}
+        renderProposals();jump();remember();
+      });
       $('candidateCards').append(button);
     });
     if (entries.length) {
