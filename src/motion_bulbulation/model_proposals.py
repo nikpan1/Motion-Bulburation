@@ -113,6 +113,9 @@ def evaluate_change(adapter, native: dict, delta_rad: dict, *, semantic=None,
 def validate_search(policy: dict) -> None:
     if not isinstance(policy, dict) or policy.get("revision") != SEARCH_REVISION:
         raise ValueError("Unsupported S3 search policy")
+    if policy.keys() != {"revision", "amplitudes_deg", "max_native_evaluations", "ramp_frames",
+                         "max_change_rate_deg_s", "coordinate_tolerance"}:
+        raise ValueError("Unexpected or incomplete S3 search fields")
     for key in ("max_native_evaluations", "ramp_frames"):
         if type(policy.get(key)) is not int or policy[key] < 1:
             raise ValueError(f"S3 search requires a positive integer {key}")
@@ -121,7 +124,8 @@ def validate_search(policy: dict) -> None:
             raise ValueError(f"S3 search requires a finite positive {key}")
     values = policy.get("amplitudes_deg")
     if not isinstance(values, list) or not values or any(
-        type(value) not in (int, float) or not math.isfinite(value) or value == 0 for value in values
+        type(value) not in (int, float) or not math.isfinite(value) or not 0 < abs(value) <= 180
+        for value in values
     ) or sorted(set(values)) != values:
         raise ValueError("S3 search amplitudes must be unique sorted nonzero angular changes")
     if values[0] > 0 or values[-1] < 0:

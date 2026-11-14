@@ -1,6 +1,7 @@
 """Version and isolate S3 protocols and generated artifacts."""
 
 import json
+from math import isfinite
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -12,6 +13,7 @@ CONFIG_ROOT = REPOSITORY / "configs" / "s3"
 RUN_ROOT = REPOSITORY / "data" / "poc" / "runs" / "s3"
 REVISION = "model-guided-1"
 SECTIONS = {"alignment", "parameters", "quality", "criterion", "search", "evaluation"}
+ROUTES = {"P1/K1", "P1/K2", "P2/K1", "P2/K2"}
 
 
 def read_json(path: Path) -> dict:
@@ -45,18 +47,107 @@ def verify_baseline(directory: Path) -> dict:
     return baseline
 
 
-def _complete(value) -> bool:
-    if isinstance(value, dict):
-        return bool(value) and all(_complete(item) for item in value.values())
-    if isinstance(value, list):
-        return bool(value) and all(_complete(item) for item in value)
-    return value is not None
+def _require_fields(value, fields, label: str) -> None:
+    if not isinstance(value, dict) or value.keys() != set(fields):
+        raise ValueError(f"S3 {label} needs exactly these fields: {', '.join(sorted(fields))}")
+
+
+def _number(value, minimum: float = 0, maximum: float = float("inf"), *,
+            allow_minimum: bool = False) -> bool:
+    return (type(value) in (int, float) and value <= maximum and isfinite(value)
+            and (value >= minimum if allow_minimum else value > minimum))
+
+
+def _list_of(value, supported: set, label: str) -> None:
+    if (not isinstance(value, list) or not value or any(
+        not isinstance(item, str) or item not in supported for item in value
+    ) or len(value) != len(set(value))):
+        raise ValueError(f"S3 {label} requires a nonempty, unique list of supported names")
+
+
+def _validate_alignment(policy: dict, *, frozen: bool) -> None:
+    from .dtw import DEFAULT_COST_FEATURES
+
+    _require_fields(policy, ("samples", "cost_features", "radii", "minimum_coverage",
+                             "limits", "selected_radius"), "alignment")
+    samples, radii, radius = policy["samples"], policy["radii"], policy["selected_radius"]
+    if type(samples) is not int or samples < 2:
+        raise ValueError("S3 alignment samples must be an integer of at least two")
+    if (not isinstance(radii, list) or not radii
+            or any(type(item) is not int or not 0 <= item < samples for item in radii)
+            or sorted(set(radii)) != radii):
+        raise ValueError("S3 alignment radii must be ascending unique integers below the sample count")
+    if (radius is not None or frozen) and (type(radius) is not int or radius not in radii):
+        raise ValueError("S3 alignment selected radius must be one of the declared radii")
+    _list_of(policy["cost_features"], set(DEFAULT_COST_FEATURES), "alignment cost features")
+    if not _number(policy["minimum_coverage"], maximum=1):
+        raise ValueError("S3 alignment minimum coverage must be in (0, 1]")
+    limits = policy["limits"]
+    if limits is None and not frozen:
+        return
+    _require_fields(limits, ("boundary_fraction", "max_repeated_match", "max_local_stretch_deviation"),
+                    "alignment quality limits")
+    if (not _number(limits["boundary_fraction"], maximum=1, allow_minimum=True)
+            or type(limits["max_repeated_match"]) is not int
+            or not 1 <= limits["max_repeated_match"] <= samples
+            or not _number(limits["max_local_stretch_deviation"], maximum=max(1, samples - 2),
+                           allow_minimum=True)):
+        raise ValueError("Invalid S3 alignment boundary, repeat or stretch limits")
+
+
+def _validate_parameters(policy: dict) -> None:
+    from .parameter_registry import REVISION as REGISTRY_REVISION
+
+    _require_fields(policy, ("registry", "supported_routes"), "parameter registry")
+    if policy["registry"] != REGISTRY_REVISION:
+        raise ValueError("Unsupported S3 parameter registry revision")
+    _list_of(policy["supported_routes"], ROUTES, "parameter routes")
+
+
+def _validate_quality(policy: dict, routes: set) -> None:
+    _require_fields(policy, ("replay_tolerance", "routes"), "quality")
+    tolerances = policy["replay_tolerance"]
+    _require_fields(tolerances, ("m", "model_normalized"), "quality replay tolerances")
+    if any(not _number(value) for value in tolerances.values()):
+        raise ValueError("S3 quality replay tolerances must be positive and finite")
+    _require_fields(policy["routes"], routes, "quality routes")
+    for route, settings in policy["routes"].items():
+        _require_fields(settings, ("maximum_marker_rms", "perturbation", "initialization_deg",
+                                   "maximum_parameter_delta_deg"), f"quality route {route}")
+        if any(not _number(value, maximum=180 if key.endswith("_deg") else float("inf"))
+               for key, value in settings.items()):
+            raise ValueError(f"S3 quality limits must be positive and finite for {route}")
+
+
+def _validate_evaluation(policy: dict, routes: set) -> None:
+    required = ("revision", "selection", "partition", "alignments", "generators", "legacy",
+                "compatibility", "p2_scope")
+    _require_fields(policy, required, "evaluation")
+    if (policy["revision"] != "p4-factorial-1" or policy["partition"] != "development"
+            or policy["p2_scope"] != "normalized_diagnostic"
+            or not isinstance(policy["selection"], str) or not policy["selection"].strip()):
+        raise ValueError("Unsupported S3 evaluation scope or case selection")
+    if policy["alignments"] != ["linear", "dtw"] or policy["generators"] != [
+        "legacy_deepest_five", "model_guided"
+    ]:
+        raise ValueError("S3 evaluation requires the declared factorial alignment and generator conditions")
+    _list_of(policy["compatibility"], ROUTES - {"P1/K1"}, "compatibility routes")
+    if not {"P1/K1", *policy["compatibility"]}.issubset(routes):
+        raise ValueError("S3 evaluation includes an undeclared pose or model route")
+    _require_fields(policy["legacy"], ("deepest_frames", "difference_tolerance_deg"),
+                    "evaluation legacy condition")
+    if (type(policy["legacy"]["deepest_frames"]) is not int or policy["legacy"]["deepest_frames"] != 5
+            or not _number(policy["legacy"]["difference_tolerance_deg"], maximum=180)):
+        raise ValueError("S3 legacy comparison requires five frames and a finite angular tolerance")
 
 
 def load_s3_protocol(path: Path, *, evaluation: bool = False) -> dict:
+    from .criterion import validate_criterion
+    from .model_proposals import validate_search
+
     protocol = read_json(path)
     fields = SECTIONS | {"schema_version", "revision", "status", "baseline_protocol_sha256"}
-    if (set(protocol) != fields or type(protocol["schema_version"]) is not int
+    if (not isinstance(protocol, dict) or protocol.keys() != fields or type(protocol["schema_version"]) is not int
             or protocol["schema_version"] != 1 or protocol["revision"] != REVISION
             or protocol["status"] not in ("draft", "frozen")):
         raise ValueError("Unsupported S3 protocol schema, revision or status")
@@ -66,10 +157,22 @@ def load_s3_protocol(path: Path, *, evaluation: bool = False) -> dict:
     if any(value is not None and not isinstance(value, dict)
            for key, value in protocol.items() if key in SECTIONS):
         raise ValueError("S3 policy sections must be objects or explicitly pending")
-    if evaluation and protocol["status"] != "frozen":
+    frozen = protocol["status"] == "frozen"
+    if evaluation and not frozen:
         raise ValueError("S3 evaluation requires a frozen protocol")
-    if protocol["status"] == "frozen" and not _complete(protocol):
+    if frozen and any(protocol[key] is None for key in SECTIONS):
         raise ValueError("Frozen S3 protocol has incomplete policies")
+    _validate_alignment(protocol["alignment"], frozen=frozen)
+    _validate_parameters(protocol["parameters"])
+    routes = set(protocol["parameters"]["supported_routes"])
+    if protocol["quality"] is not None:
+        _validate_quality(protocol["quality"], routes)
+    if protocol["criterion"] is not None:
+        validate_criterion(protocol["criterion"])
+    if protocol["search"] is not None:
+        validate_search(protocol["search"])
+    if protocol["evaluation"] is not None:
+        _validate_evaluation(protocol["evaluation"], routes)
     return protocol
 
 

@@ -18,9 +18,13 @@ def validate_criterion(policy: dict) -> None:
                 "improvement_margin")
     if not isinstance(policy, dict) or policy.get("revision") != CRITERION_REVISION:
         raise ValueError("Unsupported S3 criterion policy")
+    if policy.keys() != {*positive, "revision", "minimum_episode_frames", "weights"}:
+        raise ValueError("Unexpected or incomplete S3 criterion fields")
     if any(type(policy.get(key)) not in (int, float) or not math.isfinite(policy[key])
            or policy[key] <= 0 for key in positive):
         raise ValueError("S3 criterion limits and scales must be finite and positive")
+    if policy["difference_tolerance_deg"] > 180:
+        raise ValueError("S3 criterion tolerance exceeds 180 degrees")
     if type(policy.get("minimum_episode_frames")) is not int or policy["minimum_episode_frames"] < 3:
         raise ValueError("S3 criteria need at least three original frames")
     weights = policy.get("weights")

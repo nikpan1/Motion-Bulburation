@@ -1,9 +1,8 @@
-from pathlib import Path
-
 import pytest
 
+from motion_bulbulation.experiment_manifest import semantic_hash
 from motion_bulbulation.s3_protocol import (
-    CONFIG_ROOT, RUN_ROOT, checkpoint_key, load_s3_protocol, output_directory, write_json,
+    CONFIG_ROOT, RUN_ROOT, checkpoint_key, load_s3_protocol, output_directory, read_json, write_json,
 )
 
 
@@ -22,3 +21,37 @@ def test_s3_protocol_isolated_and_pending(tmp_path):
     assert output_directory(RUN_ROOT / "trial") == RUN_ROOT / "trial"
     with pytest.raises(ValueError, match="must stay under"):
         output_directory(RUN_ROOT.parent / "s2-26")
+
+
+def test_frozen_protocol_validates_without_mutating_policy():
+    path = CONFIG_ROOT / "evaluation.json"
+    saved = read_json(path)
+    assert semantic_hash(load_s3_protocol(path, evaluation=True)) == semantic_hash(saved)
+
+
+@pytest.mark.parametrize("keys, invalid, reason", [
+    (("alignment", "samples"), True, "alignment samples"),
+    (("alignment", "radii"), [10, 5], "alignment radii"),
+    (("alignment", "selected_radius"), None, "selected radius"),
+    (("alignment", "limits"), {"arbitrary": 1}, "alignment quality limits"),
+    (("alignment", "minimum_coverage"), 1.1, "minimum coverage"),
+    (("parameters", "supported_routes"), ["P1/K1", "P1/K1"], "parameter routes"),
+    (("quality", "routes", "P2/K2"), {"arbitrary": 1}, "quality route P2/K2"),
+    (("quality", "routes", "P1/K1", "maximum_marker_rms"), -1, "quality limits"),
+    (("criterion", "weights"), {"reference": 1}, "objective"),
+    (("search", "amplitudes_deg"), [-181, 4], "search amplitudes"),
+    (("search", "coordinate_tolerance"), 0, "coordinate_tolerance"),
+    (("evaluation",), {"arbitrary": 1}, "evaluation"),
+    (("evaluation", "alignments"), ["linear"], "factorial"),
+    (("evaluation", "compatibility"), ["P1/K1"], "compatibility routes"),
+])
+def test_frozen_protocol_rejects_malformed_policies(tmp_path, keys, invalid, reason):
+    protocol = read_json(CONFIG_ROOT / "evaluation.json")
+    section = protocol
+    for key in keys[:-1]:
+        section = section[key]
+    section[keys[-1]] = invalid
+    path = tmp_path / "protocol.json"
+    write_json(path, protocol)
+    with pytest.raises(ValueError, match=reason):
+        load_s3_protocol(path, evaluation=True)
