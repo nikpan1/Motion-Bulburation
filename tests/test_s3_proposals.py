@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -38,3 +40,54 @@ def test_reference_criterion_is_unit_invariant():
         episode_criterion({**episode, "unit": "m"}, POLICY)
     with pytest.raises(ValueError, match="supported"):
         episode_criterion({**episode, "support": [True, False, True]}, POLICY)
+
+
+def test_native_forward_replay_coupling_and_constraints():
+    from motion_bulbulation.model_proposals import evaluate_change
+    from motion_bulbulation.opensim_ik import load_person_model
+
+    person = Path("data/poc/person-models/p4-k1-native")
+    if not (person / "scaled.osim").is_file():
+        pytest.skip("Local P4 person model unavailable")
+    _, adapter = load_person_model(person)
+    neutral = adapter.evaluate({"knee_angle_l": 0.6})
+    native = neutral["realized_coordinates"]
+
+    def semantic(coordinates, _positions):
+        return {"left_knee_flexion": float(np.rad2deg(coordinates["knee_angle_l"]))}
+
+    same = evaluate_change(adapter, native, {}, semantic=semantic)
+    assert same["status"] == "evaluated"
+    np.testing.assert_allclose(same["landmarks_after"], neutral["positions"], atol=1e-8)
+    changed = evaluate_change(adapter, native, {"knee_angle_l": 0.2}, semantic=semantic)
+    assert changed["status"] == "evaluated"
+    assert changed["semantic_after"]["left_knee_flexion"] == pytest.approx(np.rad2deg(0.8))
+    assert any(abs(delta) > 1e-5 for delta in changed["dependent_changes"].values())
+    assert not np.allclose(changed["landmarks_before"], changed["landmarks_after"])
+    assert evaluate_change(adapter, native, {"ankle_angle_l": 0.1}, semantic=semantic)["reason"] == "locked_coordinate"
+    assert evaluate_change(adapter, native, {"knee_angle_l": 10}, semantic=semantic)["reason"] == "coordinate_range_violation"
+
+
+def test_unrequested_coordinate_assembly_is_rejected():
+    from motion_bulbulation.model_proposals import evaluate_change
+
+    class Angle:
+        def getMotionType(self): return 1
+        def getDefaultLocked(self): return False
+        def getRangeMin(self): return -1
+        def getRangeMax(self): return 1
+
+    class Adapter:
+        coordinates = {"a": Angle(), "b": Angle()}
+        dependent = set()
+
+        def evaluate(self, requested):
+            return {"realized_coordinates": {**requested, "b": 0.01}, "positions": [],
+                    "constraints": {"passes": True}}
+
+    baseline = {"requested": {"a": 0, "b": 0}, "native": {"a": 0, "b": 0}, "landmarks": [],
+                "semantic": {}, "constraints": {"passes": True}, "normalization": []}
+    result = evaluate_change(Adapter(), baseline["native"], {"a": 0.2},
+                             baseline=baseline, semantic=lambda *_: {})
+    assert result["reason"] == "unrequested_independent_coordinate_change"
+    assert result["coordinates"] == ["b"]
