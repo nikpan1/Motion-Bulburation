@@ -240,3 +240,30 @@ def test_explanation_evidence_excludes_rejected_and_missing_actions():
     explanation = build_explanations(proposals, protocol)["payload"]["episodes"][0]
     assert explanation["reason"] == "incomplete_selected_evidence"
     assert [claim["kind"] for claim in explanation["claims"]] == ["observation", "interpretation"]
+
+
+def test_bilingual_feedback_preserves_direction_interval_and_disposition():
+    from motion_bulbulation.explanation import render_explanation
+
+    episode = {
+        "status": "selected", "reason": "lowest_objective_with_sufficient_improvement", "claims": [
+            {"kind": "observation", "values": {"timestamps_s": [1.25, 2.5]}},
+            {"kind": "interpretation", "values": {
+                "parameter": "right_knee_flexion", "query_mean_deg": 35, "reference_mean_deg": 24}},
+            {"kind": "proposed_change", "values": {"peak_native_changes_deg": {"knee_angle_r": -8}}},
+            {"kind": "predicted_effect", "values": {"parameter": "right_knee_flexion", "after_mean_deg": 27}},
+            {"kind": "selection", "values": {"improvement": 0.561}},
+        ],
+    }
+    english = render_explanation(episode, "en")
+    polish = render_explanation(episode, "pl")
+    assert "From 1.25 to 2.50 s." in english and "Od 1,25 do 2,50 s." in polish
+    assert "Decrease right knee flexion" in english and "Zmniejsz stopniowo zgięcie prawego kolana" in polish
+    assert "8.0°" in english and "8,0°" in polish
+    assert "27.0°" in english and "27,0°" in polish
+    episode["claims"][3]["values"]["after_mean_deg"] = 26
+    assert "26.0°" in render_explanation(episode, "en") and "26,0°" in render_explanation(episode, "pl")
+    episode.update(status="withheld", reason="native_evaluation_budget_exhausted")
+    assert "evaluation limit" in render_explanation(episode, "en")
+    assert "limit ocen" in render_explanation(episode, "pl")
+    assert "Zmniejsz" not in render_explanation(episode, "pl")

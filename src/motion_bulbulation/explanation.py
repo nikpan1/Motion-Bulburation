@@ -6,6 +6,62 @@ import statistics
 from .experiment_manifest import semantic_hash
 from .s3_records import make_record, validate_record
 
+LANGUAGES = ("en", "pl")
+PARAMETER_LABELS = {
+    "left_knee_flexion": ("left knee flexion", "zgięcie lewego kolana"),
+    "right_knee_flexion": ("right knee flexion", "zgięcie prawego kolana"),
+    "left_knee_shape_angle": ("left knee angle between modeled centers", "kąt lewego kolana wyznaczony ze środków stawów modelu"),
+    "right_knee_shape_angle": ("right knee angle between modeled centers", "kąt prawego kolana wyznaczony ze środków stawów modelu"),
+    "knee_angle_l": ("left knee flexion", "zgięcie lewego kolana"),
+    "knee_angle_r": ("right knee flexion", "zgięcie prawego kolana"),
+}
+DISPOSITIONS = {
+    "no_change_or_improvement_below_margin": (
+        "No tested change improved the score enough to suggest an adjustment.",
+        "Żadna sprawdzona zmiana nie poprawiła wyniku na tyle, by zaproponować korektę.",
+    ),
+    "native_evaluation_budget_exhausted": (
+        "No suggestion was selected because the search reached its evaluation limit.",
+        "Nie wybrano korekty, ponieważ wyszukiwanie osiągnęło limit ocen.",
+    ),
+    "original_boundary_context_missing": (
+        "The episode lacks neighboring original frames needed to check both transitions.",
+        "Brakuje sąsiednich klatek źródłowych potrzebnych do sprawdzenia obu przejść.",
+    ),
+    "target_support_or_boundary_context_missing": (
+        "The target parameter lacks sufficient support in the interval or its neighboring frames.",
+        "Brakuje wystarczających danych dla parametru w przedziale lub sąsiednich klatkach.",
+    ),
+    "unsupported_episode_replay": (
+        "The saved configurations or supported measurements could not be reproduced.",
+        "Nie udało się odtworzyć zapisanych konfiguracji lub wartości parametrów.",
+    ),
+    "all_nonzero_changes_rejected": (
+        "Every tested adjustment failed the model or continuity checks.",
+        "Każda sprawdzona korekta nie przeszła kontroli modelu lub ciągłości.",
+    ),
+    "no_supported_coordinate_groups": (
+        "No supported coordinate group could change this parameter.",
+        "Brakuje obsługiwanej grupy współrzędnych wpływającej na ten parametr.",
+    ),
+    "invalid_no_change_baseline": (
+        "The unchanged model configuration could not be verified.",
+        "Nie udało się zweryfikować konfiguracji modelu bez zmian.",
+    ),
+    "duplicate_change": (
+        "A higher-ranked suggestion already represents this adjustment.",
+        "Tę samą korektę przedstawia propozycja sklasyfikowana wyżej.",
+    ),
+    "overlapping_interval": (
+        "A higher-ranked suggestion covers the same part of the movement.",
+        "Propozycja sklasyfikowana wyżej obejmuje tę samą część ruchu.",
+    ),
+    "incomplete_selected_evidence": (
+        "The recorded evidence is incomplete for the proposed adjustment.",
+        "Zapisane dane są niepełne dla proponowanej korekty.",
+    ),
+}
+
 
 def _pointer(source: str, location: str) -> dict:
     return {"source": source, "pointer": location}
@@ -100,6 +156,54 @@ def _selected_claims(episode: dict, criterion: dict, path: str) -> list:
     return claims
 
 
+def _parameter_name(name: str, language: str) -> str:
+    return PARAMETER_LABELS.get(name, (name.replace("_", " "), name))[LANGUAGES.index(language)]
+
+
+def _number(value: float, language: str, digits: int = 1) -> str:
+    result = f"{value:.{digits}f}"
+    return result if language == "en" else result.replace(".", ",")
+
+
+def render_explanation(episode: dict, language: str) -> str:
+    if language not in LANGUAGES:
+        raise ValueError("S3 feedback supports Polish and English")
+    claims = {claim["kind"]: claim["values"] for claim in episode["claims"]}
+    english = language == "en"
+    parts = []
+    if observation := claims.get("observation"):
+        start, end = (observation["timestamps_s"][i] for i in (0, -1))
+        start, end = _number(start, language, 2), _number(end, language, 2)
+        parts.append(f"From {start} to {end} s." if english else f"Od {start} do {end} s.")
+    if interpretation := claims.get("interpretation"):
+        parameter = _parameter_name(interpretation["parameter"], language)
+        query = _number(interpretation["query_mean_deg"], language)
+        reference = _number(interpretation["reference_mean_deg"], language)
+        parts.append(f"Mean {parameter} was estimated at {query}° versus {reference}° in the matched reference."
+                     if english else f"Średnie {parameter} oszacowano na {query}°, a w dopasowanym wzorcu na {reference}°.")
+    if episode["status"] == "selected" and {"proposed_change", "predicted_effect", "selection"}.issubset(claims):
+        actions = []
+        for coordinate, peak in claims["proposed_change"]["peak_native_changes_deg"].items():
+            direction = ("Increase" if peak > 0 else "Decrease") if english else ("Zwiększ" if peak > 0 else "Zmniejsz")
+            parameter = _parameter_name(coordinate, language)
+            amount = _number(abs(peak), language)
+            actions.append(f"{direction} {parameter} gradually by up to {amount}°."
+                           if english else f"{direction} stopniowo {parameter} maksymalnie o {amount}°.")
+        parts.extend(actions)
+        effect = claims["predicted_effect"]
+        after = _number(effect["after_mean_deg"], language)
+        parameter = _parameter_name(effect["parameter"], language)
+        improvement = _number(claims["selection"]["improvement"], language, 3)
+        parts.append(
+            f"The model predicts a mean of {after}° for {parameter} and a score reduction of {improvement} for this adjustment alone."
+            if english else f"Model przewiduje średnio {after}° dla parametru „{parameter}” i spadek wyniku o {improvement} dla samej tej korekty."
+        )
+    else:
+        fallback = ("No adjustment was selected.", "Nie wybrano korekty.")
+        parts.append(DISPOSITIONS.get(episode["reason"], fallback)[LANGUAGES.index(language)])
+    return " ".join(parts)
+
+
 def build_explanations(proposals: dict, protocol: dict) -> dict:
     """Link claims to proposal and interpretation JSON paths."""
     validate_record(proposals, kind="proposals", protocol_sha256=semantic_hash(protocol))
@@ -121,17 +225,24 @@ def build_explanations(proposals: dict, protocol: dict) -> dict:
             claims.append(_claim("disposition", {"status": status, "reason": reason},
                                  _pointer("proposals", path + "/status"),
                                  _pointer("proposals", path + "/reason")))
-        explained.append({"episode_id": episode["episode_id"], "status": status, "reason": reason,
-                          "claims": claims, "uncertainty": [
-                              "angles_inferred_from_video_and_model",
-                              "consequences_predicted_with_the_model",
-                              "actions_evaluated_individually",
-                          ]})
+        summary = {"episode_id": episode["episode_id"], "status": status, "reason": reason,
+                   "claims": claims, "uncertainty": [
+                       "angles_inferred_from_video_and_model",
+                       "consequences_predicted_with_the_model",
+                       "actions_evaluated_individually",
+                   ]}
+        summary["text"] = {lang: render_explanation(summary, lang) for lang in LANGUAGES}
+        explained.append(summary)
+    if explained:
+        text = {lang: "\n\n".join(episode["text"][lang] for episode in explained) for lang in LANGUAGES}
+    else:
+        text = {"en": "No supported episode supplied an eligible correction target.",
+                "pl": "Brakuje epizodu z wystarczającymi danymi do określenia celu korekty."}
     return make_record(
         "explanation", protocol, identities=proposals["identities"], timing=proposals["timing"],
         sources={**proposals["sources"], "proposals": semantic_hash(proposals)},
         units={"angles": "deg", "time": "s", "score": "dimensionless"},
-        payload={"episodes": explained, "criterion_exclusions": proposals["payload"].get(
+        payload={"episodes": explained, "text": text, "criterion_exclusions": proposals["payload"].get(
             "criteria", {}).get("payload", {}).get("excluded", [])},
         status="ok" if explained else "withheld", reasons=[] if explained else ["no_explained_episodes"],
     )
