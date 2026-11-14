@@ -16,6 +16,8 @@ The [complete variant matrix](docs/en/variant-matrix.md) ([Polski](docs/pl/varia
 
 ## Concept visualizations
 
+For replaying implemented results, use the [interactive experiment viewer](docs/en/interactive-viewer.md) ([Polski](docs/pl/interactive-viewer.md)): synchronized videos, animated 2D/3D representations, biomechanical reconstruction, alignment and traceable correction outcomes.
+
 ### How it works
 
 ![Concept illustration of exercise video comparison and corrective feedback](papers/concept/images/dzialanie.png)

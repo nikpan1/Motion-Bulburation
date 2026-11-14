@@ -108,3 +108,7 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 19:15] Full matrix findings
 
 - Every requested case and variant has an outcome; primary P2 metric reconstruction remains unavailable, while normalized diagnostics execute and their development filters reflect numerical assembly checks rather than demonstrated correction quality.
+
+## [2026-11-14 19:42] Replayable debugging interface
+
+- The interactive viewer exposes all 67 saved comparisons and their intermediate representations, while keeping missing metric calibration and corrections limited to recorded evaluation frames explicit.

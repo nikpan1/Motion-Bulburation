@@ -198,3 +198,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 19:15] Final variant matrix implementation
 
 - Implemented the frozen full variant matrix with person-specific calibration, nonmetric P2 biomechanics, partitioned evidence, cached verification and mirrored final reports.
+
+## [2026-11-14 19:42] Interactive experiment replay
+
+- Added reusable verified run exports, a loopback video server, synchronized stage-by-stage playback, model and scope selection, correction inspection and persistent diagnostic points with bilingual documentation.

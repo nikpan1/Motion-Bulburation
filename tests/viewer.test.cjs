@@ -1,0 +1,58 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+
+function runtime(){
+  const elements=new Map();
+  const element=id=>{
+    if(!elements.has(id))elements.set(id,{value:'B0',currentTime:0,textContent:'',hidden:false,
+      addEventListener(){},pause(){},querySelectorAll(){return []}});
+    return elements.get(id);
+  };
+  const ctx=vm.createContext({document:{getElementById:element,addEventListener(){}},
+    localStorage:{getItem(){return null},setItem(){}},location:{search:''},
+    URLSearchParams,history:{replaceState(){}},requestAnimationFrame(){},
+    fetch:async()=>({ok:true,json:async()=>({runs:[]})})});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/motion_bulbulation/viewer_assets/app.js'),'utf8'),ctx);
+  const run=js=>vm.runInContext(js,ctx);
+  run(`data={videos:{query:{fps:30,first_frame:200,last_frame:300},reference:{fps:30,first_frame:100,last_frame:200}},
+    routes:{P2:{models:{K1:{query:{status:'complete'}}}}},cells:{'P1-B0':{data:{alignment:{pairs:[[0,0],[0,1],[1,2]],
+    query:{mapping:{timestamps_s:[7,9]}},reference:{mapping:{timestamps_s:[4,6,8]}}}}}}};`);
+  return {run,element};
+}
+
+test('reference time uses the median of stored matches and interpolates monotonically',()=>{
+  const {run}=runtime();
+  assert.equal(run('referenceTime(7)'),5);
+  assert.equal(run('referenceTime(8)'),6.5);
+  assert.equal(run('referenceTime(9)'),8);
+});
+
+test('offscreen video callbacks cannot leave frame selection stuck after seeking',()=>{
+  const {run,element}=runtime();element('queryVideo').currentTime=242/30+.001;
+  run('decoded.query=205');assert.equal(run("actualFrame('query')"),242);
+  run('decoded.query=242');assert.equal(run("actualFrame('query')"),242);
+  run('decoded.query=null');assert.equal(run("actualFrame('query')"),242);
+});
+
+test('normalized biomechanics never appears under the primary P2 scope',()=>{
+  const {run}=runtime();run("state.route='P2';state.scope='primary'");
+  assert.equal(run("fit('query')"),null);
+  assert.equal(run("key('B1')"),'P2-K1-B1');
+  run("state.scope='normalized'");
+  assert.equal(run("fit('query').status"),'complete');
+  assert.equal(run("key('B1')"),'P2-K1-B1-normalized');
+  assert.equal(run("key('B0')"),'P2-B0');
+});
+
+test('correction geometry is available only for accepted original frames',()=>{
+  const {run,element}=runtime();element('queryVideo').currentTime=242/30+.001;
+  run("data.cells['P1-K1-B2']={data:{validation:{validation_results:[{status:'accepted',frames:[{original_frame:242}]}]}}}");
+  assert.equal(run('correctionFrame().original_frame'),242);
+  element('queryVideo').currentTime=250/30+.001;
+  assert.equal(run('correctionFrame()'),undefined);
+  run("data.cells['P1-K1-B2'].data.validation.validation_results[0].status='rejected'");
+  assert.equal(run('correctionFrame()'),null);
+});

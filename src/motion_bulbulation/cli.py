@@ -18,8 +18,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "p2-smoke", "estimate-p2", "compare-pose-routes", "compare-body-models", "run-matrix", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch", "summarize-results"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "p2-smoke", "estimate-p2", "compare-pose-routes", "compare-body-models", "run-matrix", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch", "summarize-results", "export-viewer", "serve-viewer"], default="check-config")
     parser.add_argument("--p2-python", type=Path, default=Path(".venv-p2/Scripts/python.exe"), help="Isolated P2 interpreter")
+    parser.add_argument("--run-dir", type=Path, default=Path("data/poc/runs/s2-26"), help="Completed matrix to export")
+    parser.add_argument("--viewer-dir", type=Path, help="Automatically export the completed matrix to this interactive viewer")
+    parser.add_argument("--port", type=int, default=8765, help="Loopback viewer HTTP port")
     parser.add_argument("--batch-dir", type=Path, help="Completed development batch with preserved first-run summary")
     parser.add_argument("--partition", choices=["development", "held_out"], help="Explicit batch partition; development only until final evaluation")
     parser.add_argument("--pose-cache", type=Path, default=Path("data/poc/pose"))
@@ -65,14 +68,26 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.command == "serve-viewer":
+            from .viewer_server import serve_viewer
+            serve_viewer(args.output_dir or Path("data/poc/viewer"), args.port)
+            return 0
         from .opensim_model import MODEL_FILES
         if args.body_model_id != "K1" and args.command not in ("model-smoke", "model-forward", "create-person-model"):
             raise ValueError("K2 selection supports model-smoke, model-forward and create-person-model; fitting uses the frozen --person-model")
         args.body_model = args.body_model or Path("data/poc/models") / MODEL_FILES[args.body_model_id]
         config = load_config(args.config, args.output_dir)
+        if args.command == "export-viewer":
+            from .viewer import export_viewer
+            print(json.dumps(export_viewer(config.dataset_root, args.manifest, args.run_dir,
+                args.output_dir or Path("data/poc/viewer"), case_ids=[args.case] if args.case else None)))
+            return 0
         if args.command == "run-matrix":
             from .matrix import run_matrix
             result = run_matrix(config.dataset_root,args.manifest,args.comparison_config,config.output_root)
+            if args.viewer_dir:
+                from .viewer import export_viewer
+                export_viewer(config.dataset_root, args.manifest, config.output_root, args.viewer_dir)
             print(json.dumps({"summary":str(config.output_root / "summary.json"),"status":result["status"],"primary_cells":result["primary_cell_count"],"diagnostic_cells":result["normalized_diagnostic_cell_count"]}))
             return 0
         if args.command == "compare-body-models":
