@@ -16,7 +16,7 @@ Obecnym celem jest zdefiniowanie problemu, którym ma się zająć Motion-Bulbul
 
 | Krok | Status | Zależność | Oczekiwany wynik | Kryterium ukończenia |
 | --- | --- | --- | --- | --- |
-| S1.1 | In progress | Brak | [Problem badawczy](../problem.md) | Dokument wyjaśnia, kogo dotyczy problem, w jakiej sytuacji się pojawia i czego ta osoba potrzebuje się dowiedzieć z nagrania ćwiczenia. Określa cel oraz zapisuje założenia i otwarte pytania. |
-| S1.2 | In progress | S1.1 | [Wstępny abstrakt](../abstract.md) | Abstrakt zwięźle przedstawia problem, cel i oczekiwany wkład. Ewentualne podejście opisuje jako robocze i pozostawia otwarte decyzje zapisane w S1.1. |
+| S1.1 | Done | Brak | [Problem badawczy](../problem.md) | Dokument wyjaśnia, kogo dotyczy problem, w jakiej sytuacji się pojawia i czego ta osoba potrzebuje się dowiedzieć z nagrania ćwiczenia. Określa cel oraz zapisuje założenia i otwarte pytania. |
+| S1.2 | Done | S1.1 | [Wstępny abstrakt](../abstract.md) | Abstrakt zwięźle przedstawia problem, cel i oczekiwany wkład. Ewentualne podejście opisuje jako robocze i pozostawia otwarte decyzje zapisane w S1.1. |
 
-Oba szkice są dostępne do przejrzenia. Abstrakt zostanie dopracowany po uzgodnieniu problemu badawczego.
+Do wstępnego abstraktu można wrócić w miarę postępów prac nad badaniem.

@@ -16,7 +16,7 @@ The current goal is to define the problem Motion-Bulbulation should address and 
 
 | Step | Status | Depends on | Expected output | Completion criterion |
 | --- | --- | --- | --- | --- |
-| S1.1 | In progress | None | [Research problem](../problem.md) | The document explains who faces the problem, in what situation, and what they need to learn from an exercise recording. It states the objective and records assumptions and open questions. |
-| S1.2 | In progress | S1.1 | [Preliminary abstract](../abstract.md) | The abstract summarizes the problem, objective, and expected contribution. It presents any proposed approach as provisional and leaves room for decisions recorded in S1.1. |
+| S1.1 | Done | None | [Research problem](../problem.md) | The document explains who faces the problem, in what situation, and what they need to learn from an exercise recording. It states the objective and records assumptions and open questions. |
+| S1.2 | Done | S1.1 | [Preliminary abstract](../abstract.md) | The abstract summarizes the problem, objective, and expected contribution. It presents any proposed approach as provisional and leaves room for decisions recorded in S1.1. |
 
-Both drafts are available for review. Revise the abstract after agreeing on the research problem.
+The preliminary abstract can be revisited as the study develops.
