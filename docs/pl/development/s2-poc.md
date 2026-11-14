@@ -84,11 +84,11 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.7. Import trajektorii referencyjnych
 
-- **Status** Planned. **Zależności** S2.4, S2.6.
+- **Status** Done. **Zależności** S2.4, S2.6.
 - **Zadanie** Dostosuj referencyjne tablice 3D do rekordu ruchu i wybierz powtórzenie wskazane w adnotacji. Importuj referencyjne tablice 2D do E1 tylko po sprawdzeniu tożsamości kamery i konwencji projekcji; w przeciwnym razie zapisz powód niedostępności tej miary.
 - **Wynik** Adapter referencji zachowujący pola źródłowe i opis przekształceń.
 - **Sprawdzenie** Porównaj wybrane wartości stawów i granice z oryginalnymi tablicami. Zachowaj oznaczenie źródła referencyjnego w wyniku.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Importer referencji](../reference-adapter.md): PM_038-r002-c17 dało osobne 80-klatkowe rekordy natywne 3D i pikselowe 2D. Wszystkie wartości, granice i czwarty składnik 3D odpowiadają dokładnie wycinkowi źródłowemu `[201:281]`; 45 testów przeszło. Import jest wyłącznie diagnostyczny: jednostki, synchronizacja i projekcja pozostają nierozstrzygnięte, więc metryki dokładności względem referencji są niedostępne.
 
 ### S2.8. Podłączenie inferencji z wideo do rekordu ruchu
 

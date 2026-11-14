@@ -84,11 +84,11 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.7. Import reference trajectories
 
-- **Status** Planned. **Depends on** S2.4, S2.6.
+- **Status** Done. **Depends on** S2.4, S2.6.
 - **Task** Adapt the reference 3D arrays to the movement record and select the annotated repetition. Import reference 2D arrays for E1 only where camera identity and projection conventions have been verified; otherwise record why that metric is unavailable.
 - **Output** A reference adapter retaining source fields and documented conversions.
 - **Check** Verify selected joint values and endpoints against the original arrays. Preserve reference-source identity in the output.
-- **Evidence** Pending.
+- **Evidence** [Reference importer](../reference-adapter.md): PM_038-r002-c17 yielded separate 80-frame native 3D and pixel 2D records. All values, endpoints and the fourth 3D component exactly matched source slice `[201:281]`; 45 tests passed. Imports are diagnostic-only: stored units, synchronization and projection remain unresolved, so reference accuracy metrics are unavailable.
 
 ### S2.8. Adapt video inference to the movement record
 

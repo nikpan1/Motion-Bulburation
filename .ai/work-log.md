@@ -118,3 +118,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 14:47] S2.6 common movement record
 
 - Added source-preserving trajectory serialization and validation for coordinates, masks, timing, confidence and explicit native-unit uncertainty.
+
+## [2026-11-14 14:51] S2.7 reference trajectory import
+
+- Imported exact native reference slices with canonical shared joints, retained source components and quarantined unverified metrics.
