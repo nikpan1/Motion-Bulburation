@@ -124,11 +124,11 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.12. Import pierwszego gotowego modelu biomechanicznego
 
-- **Status** Planned. **Zależności** S2.1, S2.6.
+- **Status** Done. **Zależności** S2.1, S2.6.
 - **Zadanie** Wczytaj K1 `Rajagopal2016.osim` w OpenSim. Zapisz sumę kontrolną zasobu, segmenty, definicje współrzędnych, zakresy, blokady i więzy sprzęgające. Określ miejsca na modelu odpowiadające wspólnym obserwacjom z obrazu i udostępnij kinematykę prostą przez adapter.
 - **Wynik** Wersjonowana konfiguracja modelu, mapowanie obserwacji i polecenie zamieniające współrzędne modelu na pozycje punktów.
 - **Sprawdzenie** Model wczytuje się i oblicza znane konfiguracje neutralną oraz zgiętą. Sprawdź jednostki, miejsca obserwacji i rzeczywiste działanie ograniczeń na danych syntetycznych; zapisz nieobsługiwane współrzędne.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Weryfikacja modelu K1](../opensim-model.md): OpenSim 4.6 wczytał przypięty Rajagopal2016, zinwentaryzował 22 bryły, 39 współrzędnych i dwa sprzężenia oraz zapisał konfiguracje neutralną/zgiętą i próby ograniczeń w `data/poc/runs/s2-12/`. Natywne 0/1 rad kolana dało geometryczne zgięcie 1,049/56,849 stopnia. Wszystkie 109 testów przeszło.
 
 ### S2.13. Dopasowanie modelu kinematycznego do trajektorii
 

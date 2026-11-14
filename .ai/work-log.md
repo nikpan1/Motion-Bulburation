@@ -138,3 +138,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 15:10] S2.11 bounded dynamic time warping
 
 - Added reproducible bounded DTW paths, fixed knee costs and explicit failures for insufficient observations or native gaps.
+
+## [2026-11-14 15:19] S2.12 native biomechanical model import
+
+- Integrated the pinned Rajagopal OpenSim model, inventoried coordinates and stations, and verified forward kinematics, clamping, locks and patellar coupling.

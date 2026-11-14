@@ -60,3 +60,7 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 14:37] Reference data limitations
 
 - All sample files pass integrity checks, but PM_038 has one fewer video frame than reference samples and stored 3D units and indexing remain unresolved.
+
+## [2026-11-14 15:13] Native biomechanical model behavior
+
+- OpenSim loads the existing Rajagopal model with coupled patellar coordinates and angle-dependent knee translations, so rigid body geometry does not imply constant distances between every chosen joint center.

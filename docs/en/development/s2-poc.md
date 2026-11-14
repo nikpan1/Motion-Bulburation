@@ -124,11 +124,11 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.12. Import the first existing biomechanical model
 
-- **Status** Planned. **Depends on** S2.1, S2.6.
+- **Status** Done. **Depends on** S2.1, S2.6.
 - **Task** Load K1 `Rajagopal2016.osim` in OpenSim. Record the asset hash, bodies, coordinate definitions, ranges, locks and coupling constraints. Define model locations corresponding to the shared visual observations and expose forward evaluation through an adapter.
 - **Output** A versioned model configuration, observation mapping and command mapping model coordinates to landmark positions.
 - **Check** The model loads and evaluates known neutral and flexed configurations. Verify units, observation locations and actual constraint behavior with synthetic inputs; record unsupported coordinates.
-- **Evidence** Pending.
+- **Evidence** [K1 native model verification](../opensim-model.md): OpenSim 4.6 loaded the pinned Rajagopal2016 asset, inventoried 22 bodies, 39 coordinates and two couplings, and exported neutral/flexed forward records plus constraint probes under `data/poc/runs/s2-12/`. Native knee 0/1 rad produced geometric flexion 1.049/56.849 degrees. All 109 tests passed.
 
 ### S2.13. Fit the kinematic model to trajectories
 
