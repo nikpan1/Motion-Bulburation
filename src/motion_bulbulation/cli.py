@@ -1,4 +1,4 @@
-"""Command-line entry point for the S2 experiment tools."""
+"""Command-line entry point for the local experiment tools."""
 
 import argparse
 import hashlib
@@ -65,6 +65,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "run-s3":
+        from .s3_pipeline import main as run_s3
+        return run_s3(argv[1:])
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

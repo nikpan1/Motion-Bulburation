@@ -9,10 +9,10 @@ from .dtw import DEFAULT_COST_FEATURES, DtwFailure, align_dtw
 from .experiment_manifest import semantic_hash
 from .features import FeatureRecord, extract_features
 from .movement import MovementRecord
-from .s3_protocol import checkpoint_key, output_directory
-from .s3_records import identity, load_record, make_record, save_record, validate_record
+from .s3_protocol import checkpoint_key, output_directory, read_json, write_json
+from .s3_records import identity, make_record, validate_record
 
-OBSERVATION_REVISION = "observation-knees-1"
+OBSERVATION_REVISION = "observation-knees-2"
 
 
 def observation_identity(movement: MovementRecord) -> dict:
@@ -51,21 +51,19 @@ def cached_observation_features(path: Path, protocol: dict, output: Path) -> tup
     # Geometry settings and models do not enter the extraction identity.
     extraction = {"revision": OBSERVATION_REVISION}
     key = checkpoint_key(extraction, OBSERVATION_REVISION, source)
-    path = output_directory(output) / "observation-cache" / key / "features.json"
+    path = output_directory(output) / "observation-cache" / key / "checkpoint.json"
     if path.is_file():
-        record = load_record(path, kind="observations", protocol_sha256=semantic_hash(extraction))
+        checkpoint = read_json(path)
+        record = validate_record(checkpoint["record"], kind="observations",
+                                 protocol_sha256=semantic_hash(extraction))
         features = FeatureRecord.from_dict(record["payload"]["features"])
         if (record["identities"] != {"input": source}
                 or features.metadata.get("movement_record_sha256") != source["observation_sha256"]
-                or semantic_hash(record) != path.with_suffix(".sha256").read_text(encoding="ascii").strip()):
+                or semantic_hash(record) != checkpoint["sha256"]):
             raise ValueError("Observation cache identity or checksum mismatch")
     else:
         record = observation_features(movement, extraction)
-        # Content-addressed names are derived from inputs; callers also record the output hash.
-        checksum = path.with_suffix(".sha256")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        checksum.write_text(semantic_hash(record) + "\n", encoding="ascii")
-        save_record(path, record)
+        write_json(path, {"record": record, "sha256": semantic_hash(record)})
     return path, {**record, "protocol_sha256": semantic_hash(protocol)}
 
 

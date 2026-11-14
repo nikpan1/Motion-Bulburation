@@ -2,9 +2,11 @@
 
 import argparse
 from pathlib import Path
+from time import perf_counter
 
 from .data_audit import digest
 from .experiment_manifest import semantic_hash
+from .movement import MovementRecord
 from .s3_alignment import align_observations, cached_observation_features
 from .s3_benchmark import checked_observation
 from .s3_protocol import (
@@ -15,6 +17,8 @@ from .s3_records import load_record, save_record
 
 BASELINE = RUN_ROOT.parent / "s2-26"
 STAGE_REVISION = "s3-alignment-checkpoint-1"
+INTERPRETATION_REVISION = "s3-interpretation-checkpoint-1"
+ANALYSIS_REVISION = "s3-analysis-checkpoint-2"
 
 
 def baseline_cases(baseline: Path, selected: list[str] | None) -> list[dict]:
@@ -99,8 +103,99 @@ def run_alignment(case, baseline, output, protocol, route, model, method):
         return report, None
 
 
+def fit_interpretation(output, baseline, report, role, protocol):
+    from .interpretation import interpret, load_cached_fit
+    from .comparison import person_model_identity
+
+    route, model = report["route"], report["model"]
+    original = MovementRecord.load(Path(report["inputs"][role]["world"]))
+    case = report["case_id"]
+    outcome = read_json(baseline / "cases" / case / "outcome.json")
+    fit = outcome["fits"][f"{route}-{model}-{role}"]
+    person = Path(fit["person_directory"]).resolve()
+    person_identity = person_model_identity(person)
+    if person_identity != report["_expected_models"][role]:
+        raise ValueError(f"{role} fit uses a different person model than the baseline")
+    fit_dir = Path(fit["movement_record"]).resolve().parent
+    reconstruction, diagnostics = load_cached_fit(fit_dir, original, person)
+    report["inputs"][role]["person_model"] = str(person)
+    files = [person / "person.json", person / "scaled.osim",
+             fit_dir / "reconstruction.json", fit_dir / "diagnostics.json", fit_dir / "cache.json"]
+    checksums = {str(path): digest(path) for path in files}
+    report["checksums"].update(checksums)
+    sources = {"original": semantic_hash(original.to_dict()), "fit": checksums, "route": route, "model": model}
+    key = checkpoint_key(protocol, INTERPRETATION_REVISION, sources)
+    cached = output / "interpretation-cache" / key / "checkpoint.json"
+    if cached.is_file():
+        value = read_json(cached)
+        interpretation = value["record"]
+        if semantic_hash(interpretation) != value["sha256"]:
+            raise ValueError("Interpretation checkpoint checksum differs")
+    else:
+        interpretation = interpret(original, reconstruction, diagnostics, person, protocol)
+        write_json(cached, {"record": interpretation, "sha256": semantic_hash(interpretation)})
+    return interpretation
+
+
+def run_downstream(output, baseline, report, alignment, protocol):
+    from .correspondence import pair_parameters
+    from .deviations import identify_deviations
+    from .interpretation import load_interpretation_model
+    from .model_proposals import generate_proposals
+
+    directory = Path(report["artifacts"]["alignment"]).parent
+    interpreted = {}
+    for role in ("query", "reference"):
+        interpreted[role] = fit_interpretation(output, baseline, report, role, protocol)
+        write_artifact(report, directory, f"interpretation-{role}", interpreted[role])
+    query, reference = interpreted["query"], interpreted["reference"]
+    paired = pair_parameters(alignment, query, reference, protocol)
+    write_artifact(report, directory, "paired", paired)
+    deviations = identify_deviations(paired, protocol)
+    write_artifact(report, directory, "deviations", deviations)
+    person = Path(report["inputs"]["query"]["person_model"])
+    _, adapter = load_interpretation_model(person, report["route"])
+    started = perf_counter()
+    proposals = generate_proposals(adapter, query, deviations, protocol)
+    report["model_generation_elapsed_s"] = perf_counter() - started
+    write_artifact(report, directory, "criteria", proposals["payload"]["criteria"])
+    write_artifact(report, directory, "proposals", proposals)
+    from .explanation import build_explanations
+    write_artifact(report, directory, "explanation", build_explanations(proposals, protocol))
+    report["proposal_status"] = proposals["status"]
+    report["proposal_reasons"] = proposals["reasons"]
+    if any(record["status"] != "ok" for record in interpreted.values()):
+        report["status"] = "unavailable"
+        report["reasons"] = [f"{role}:{reason}" for role, record in interpreted.items()
+                             for reason in record["reasons"]]
+
+
+def analyze_case(output, baseline, case, report, alignment, protocol):
+    directory = Path(report["artifacts"]["alignment"]).parent
+    path = directory / "analysis-checkpoint.json"
+    cell = f"{report['route']}-{report['model']}-B1"
+    if report["route"] == "P2":
+        cell += "-normalized"
+    expected = case["cells"][cell]["person_models"]
+    source = checkpoint_key(protocol, ANALYSIS_REVISION,
+                            {"alignment": semantic_hash(alignment), "person_models": expected})
+    if path.is_file():
+        checkpoint = read_json(path)
+        saved = checkpoint["report"]
+        if (checkpoint["key"] == source and checkpoint["sha256"] == semantic_hash(saved)
+                and all(Path(p).is_file() and digest(Path(p)) == h for p, h in saved["checksums"].items())):
+            return saved
+    report["_expected_models"] = expected
+    try:
+        run_downstream(output, baseline, report, alignment, protocol)
+    finally:
+        report.pop("_expected_models")
+    write_json(path, {"key": source, "report": report, "sha256": semantic_hash(report)})
+    return report
+
+
 def run_s3(output, protocol, *, selected=None, route="P1", model="K1", methods=("dtw",),
-           baseline=BASELINE):
+           baseline=BASELINE, alignment_only=False):
     output = output_directory(output)
     if route not in ("P1", "P2") or model not in ("K1", "K2"):
         raise ValueError("Unknown S3 pose route or body model")
@@ -108,31 +203,51 @@ def run_s3(output, protocol, *, selected=None, route="P1", model="K1", methods=(
         raise ValueError("S3 requires explicit dtw or linear methods")
     summary = {"schema_version": 1, "kind": "s3-run", "protocol_sha256": semantic_hash(protocol),
                "baseline_protocol_sha256": protocol["baseline_protocol_sha256"],
+               "analytical_stages": ["alignment"] if alignment_only else
+               ["alignment", "interpretation", "paired", "deviations", "criteria", "proposals", "explanation"],
                "cases": []}
+    output_protocol = output / "protocol.json"
+    if output_protocol.exists() and read_json(output_protocol) != protocol:
+        raise ValueError("Run directory already belongs to a different protocol")
+    write_json(output_protocol, protocol)
     cases = baseline_cases(baseline, selected)
     for case in cases:
         for method in dict.fromkeys(methods):
-            report, _ = run_alignment(case, baseline, output, protocol, route, model, method)
+            started = perf_counter()
+            report, alignment = run_alignment(case, baseline, output, protocol, route, model, method)
+            if not alignment_only and report["status"] == "ok":
+                try:
+                    report = analyze_case(output, baseline, case, report, alignment, protocol)
+                except (OSError, ValueError, KeyError, RuntimeError) as exc:
+                    report["status"], report["reasons"] = "failed", [str(exc)]
+            report["elapsed_s"] = perf_counter() - started
             summary["cases"].append(report)
+            write_json(output / "summary.json", summary)
     write_json(output / "summary.json", summary)
     return summary
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="motion-bulbulation run-s3", description=__doc__)
     parser.add_argument("--output", type=Path, default=RUN_ROOT / "local")
     parser.add_argument("--protocol", type=Path, default=CONFIG_ROOT / "draft.json")
     parser.add_argument("--case", action="append", dest="cases")
     parser.add_argument("--route", choices=["P1", "P2"], default="P1")
     parser.add_argument("--model", choices=["K1", "K2"], default="K1")
     parser.add_argument("--method", action="append", choices=["dtw", "linear"])
-    args = parser.parse_args()
-    protocol = load_s3_protocol(args.protocol)
-    summary = run_s3(args.output, protocol, selected=args.cases, route=args.route, model=args.model,
-                     methods=args.method or ("dtw",))
+    parser.add_argument("--alignment-only", action="store_true")
+    parser.add_argument("--evaluation", action="store_true", help="Require the frozen evaluation protocol")
+    args = parser.parse_args(argv)
+    try:
+        protocol = load_s3_protocol(args.protocol, evaluation=args.evaluation)
+        summary = run_s3(args.output, protocol, selected=args.cases, route=args.route, model=args.model,
+                         methods=args.method or ("dtw",), alignment_only=args.alignment_only)
+    except (OSError, ValueError) as exc:
+        parser.exit(2, f"{exc}\n")
     for case in summary["cases"]:
         print(case["case_id"], case["method"], case["status"], case["reasons"])
+    return int(any(case["status"] == "failed" for case in summary["cases"]))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

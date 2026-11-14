@@ -127,27 +127,27 @@ Every task below starts as **Planned**, with **Evidence: Pending**. Dependencies
 
 ### S3.7. Define the biomechanical parameter registry
 
-- **Status** Planned. **Depends on** S3.2, S2.12.
+- **Status** Implemented. **Depends on** S3.2, S2.12.
 - **Task** Describe knee and candidate hip/segment parameters with sign, units, native mapping, reference frame, dependencies, support requirements and allowed proposal groups.
 - **Output** `parameter_registry.py` and a bilingual parameter dictionary separating measured, inferred, locked and unsupported values.
 - **Check** Known forward-model configurations reproduce definitions; a locked ankle or unverified gravity direction cannot be presented as an observed degree of freedom.
-- **Evidence** Pending.
+- **Evidence** Added the bilingual definitions, units, support requirements and native mappings in `parameter_registry.py`. Forward-model checks verified K1 and K2 knee hinge and landmark-defined angles.
 
 ### S3.8. Export movement interpretations from IK
 
-- **Status** Planned. **Depends on** S3.6, S3.7, S2.13.
+- **Status** Implemented. **Depends on** S3.6, S3.7, S2.13.
 - **Task** Adapt each person's existing fit to the new interpretation record at original timestamps.
 - **Output** `interpretation.py`, query/reference parameter trajectories, fit diagnostics and provenance.
 - **Check** Native replay reproduces stored landmarks within declared tolerance; cached fits are reused only with matching identities; the reference never changes query calibration.
-- **Evidence** Pending.
+- **Evidence** `interpretation.py` verifies cached fit descriptors and model identity, then replays native coordinates at original frames. The real pair had maximum replay error 1.29e-9 model m on P1 and 5.31e-6 calibration-thigh units on P2.
 
 ### S3.9. Gate parameters by stability and support
 
-- **Status** Planned. **Depends on** S3.8.
+- **Status** Implemented. **Depends on** S3.8.
 - **Task** Measure sensitivity to declared observation perturbations and permitted fit initializations; combine this evidence with visibility, residuals and model lock state.
 - **Output** Parameter-level support masks, stability diagnostics and predeclared acceptance thresholds, separately for each route/model.
 - **Check** A low landmark residual does not rescue an unstable parameter; unsupported hip/trunk/rotation estimates are withheld with reasons rather than reported as fact.
-- **Evidence** Pending.
+- **Evidence** Three stability trials per fit supported both knees across 151 original frames in each of the four development routes for PM_038-r002-c17 and its reference. Maximum observed sensitivity was 2.32 degrees on P1 and 3.35 degrees on P2. See [stability evidence](../../../data/poc/s3-interpretation-evidence.json).
 
 ### S3.10. Apply one correspondence to interpreted parameters
 
@@ -167,83 +167,83 @@ Every task below starts as **Planned**, with **Evidence: Pending**. Dependencies
 
 ### S3.12. Define correction targets and objective terms
 
-- **Status** Planned. **Depends on** S3.11.
+- **Status** Implemented. **Depends on** S3.11.
 - **Task** Convert eligible episodes into reference-relative target criteria and a frozen, unit-normalized objective with no-change, regularization and collateral-effect terms.
 - **Output** Criterion records and pure objective evaluation functions; explicit weights, scales, proposal bounds, improvement margin and search budget in the S3 configuration.
 - **Check** Identical motion prefers no change; degrees/radians conversions preserve ranking; unsupported parameters and uncalibrated physical lengths cannot enter the objective.
-- **Evidence** Pending.
+- **Evidence** `criterion.py` evaluates dimensionless target, change, roughness and collateral terms with explicit scales and margin. Tests verified unit invariance, unsupported inputs and no change.
 
 ### S3.13. Evaluate hypothetical model changes
 
-- **Status** Planned. **Depends on** S3.12.
+- **Status** Implemented. **Depends on** S3.12.
 - **Task** Implement a pure evaluator for a bounded change of supported independent coordinates, including declared coupling effects through forward kinematics.
 - **Output** Before/after native coordinates, landmarks, semantic parameters, objective terms and constraint results for every evaluated frame.
 - **Check** Zero change reproduces the baseline; known changes reproduce expected effects; locked/range violations and unintended independent-coordinate changes are explicit failures.
-- **Evidence** Pending.
+- **Evidence** Native evaluation in `model_proposals.py` replayed real K1 configurations, preserved independent coordinates and detected range, lock and coupling effects.
 
 ### S3.14. Generate proposals using model evaluations
 
-- **Status** Planned. **Depends on** S3.13.
+- **Status** Implemented. **Depends on** S3.13.
 - **Task** Implement deterministic bounded search over supported single-coordinate and declared two-coordinate groups, retaining alternatives and their evaluated effects.
 - **Output** `model_proposals.py` with selected/no-change/withheld outcomes, evaluation counts, convergence status and tie rules.
 - **Check** Synthetic coupled-parameter examples demonstrate that model relationships affect selection; changing those relationships can change the selected proposal; a budget overrun is never labeled converged or accepted.
-- **Evidence** Pending.
+- **Evidence** The deterministic search retained all 43 candidates in a controlled experiment. Changing the synthetic coupling changed the selected group, and an exhausted budget withheld feedback.
 
 ### S3.15. Check correction continuity over its interval
 
-- **Status** Planned. **Depends on** S3.14.
+- **Status** Implemented. **Depends on** S3.14.
 - **Task** Apply the proposed temporal change profile to the episode and its declared boundary context, checking each original configuration and boundary transitions.
 - **Output** Validated interval effects, continuity diagnostics and explicit boundary/coverage failures.
 - **Check** Reject a single-frame spike and a discontinuous boundary despite acceptable individual poses; do not interpolate across missing observations or imply a validated full corrected recording.
-- **Evidence** Pending.
+- **Evidence** Profile checks in `model_proposals.py` verify original adjacent frames, zero boundary offsets and angular-rate limits. Spike and missing-context tests passed.
 
 ### S3.16. Prioritize and separate conflicting proposals
 
-- **Status** Planned. **Depends on** S3.15.
+- **Status** Implemented. **Depends on** S3.15.
 - **Task** Rank eligible proposals by the frozen objective improvement and support rules; remove duplicates and flag overlapping or incompatible changes.
 - **Output** Deterministic ordered proposals with rank reasons, exclusions and alternative groups.
 - **Check** A lower-ranked or withheld proposal has an auditable reason; independent proposals are not described or visualized as jointly validated.
-- **Evidence** Pending.
+- **Evidence** Ranking retains duplicate and overlapping candidates as separate alternatives with source and exclusion reasons. The ranking fixture passed.
 
 ### S3.17. Build explanation evidence records
 
-- **Status** Planned. **Depends on** S3.16.
+- **Status** Implemented. **Depends on** S3.16.
 - **Task** Connect each explanatory claim to the observation, supported interpretation, target criterion, selected change, evaluated effects and ranking decision.
 - **Output** `explanation.py` with machine-readable claim/evidence pointers and uncertainty reasons.
 - **Check** Missing evidence suppresses the associated claim; a rejected alternative cannot be described as the selected action; effects are attributed to model evaluation, not a proven cause of the original movement.
-- **Evidence** Pending.
+- **Evidence** `explanation.py` links statements to hashed artifacts and specific evidence. Tests suppress selected-action claims with missing or rejected supporting events.
 
 ### S3.18. Render concise Polish and English feedback
 
-- **Status** Planned. **Depends on** S3.17.
+- **Status** Implemented. **Depends on** S3.17.
 - **Task** Render deterministic wording for when/what/how much/why, predicted effects and reasons for withholding.
 - **Output** Matched PL/EN text from the same explanation record, without an LLM dependency.
 - **Check** Both languages preserve side, direction, interval, units and disposition; changing the evidence updates the corresponding statement; numerical tests are not presented as expert judgments.
-- **Evidence** Pending.
+- **Evidence** `python -m pytest tests/test_s3_proposals.py` verified the deterministic English and Polish messages, signed changes, timing and disposition.
 
 ### S3.19. Complete the local S3 command
 
-- **Status** Planned. **Depends on** S3.18.
+- **Status** Implemented. **Depends on** S3.18.
 - **Task** Connect interpretation, deviation, proposal and feedback stages to the S3 runner with resumable artifacts and explicit outcomes for every requested case.
 - **Output** A documented CLI for one case and a selected batch, separate from the S2 command.
 - **Check** A P1/K1 development pair runs end to end; rerun and restart preserve evidence; changed settings invalidate affected caches; missing data produce inspectable outcomes.
-- **Evidence** Pending.
+- **Evidence** `python -m motion_bulbulation run-s3 --case PM_038-r015-c18 --case PM_038-r002-c17 --method dtw --method linear --output data/poc/runs/s3/local-demo` produced three complete analyses and one unavailable alignment. A restart kept 55 source/evidence hashes unchanged and a missing case produced a saved failure. See [summary](../../../data/poc/runs/s3/local-demo/summary.json) and the frozen protocol in `configs/s3/evaluation.json`.
 
 ### S3.20. Export S3 runs for interactive replay
 
-- **Status** Planned. **Depends on** S3.19.
+- **Status** Implemented. **Depends on** S3.19.
 - **Task** Add a versioned S3 exporter and catalog entry carrying alignment, interpretation, alternatives, effects and explanation evidence.
 - **Output** S3 replay schema and adapter in `viewer.py`, preserving existing S2 exports.
 - **Check** Both schemas coexist in one catalog; tampered artifacts are rejected; the viewer does not invent unsupported intermediate results.
-- **Evidence** Pending.
+- **Evidence** The viewer catalogs S2 and S3 together and verifies S3 evidence bytes before export. The export and tampering tests in `tests/test_s3_viewer.py` passed.
 
 ### S3.21. Display the new architecture in the debugger
 
-- **Status** Planned. **Depends on** S3.20.
+- **Status** Implemented. **Depends on** S3.20.
 - **Task** Show DTW before biomechanical interpretation, followed by parameter differences, model-guided proposals and explanations; add matched-time/path inspection and selected-alternative effects.
 - **Output** Updated `viewer_assets/` with run-specific stage ordering and direct evidence navigation.
 - **Check** Browser playback follows the saved DTW path; selecting a proposal exposes its actual parameter changes and reasons; rejected/unsupported outcomes remain visible; S2 keeps its historical stage order.
-- **Evidence** Pending.
+- **Evidence** The S3 stage view shows saved correspondence before interpretation, including path inspection, proposed effects and withholding reasons. Python and Node tests passed and the alignment smoke replay exported two real cases.
 
 ### S3.22. Compare alignment and generation independently
 
@@ -312,11 +312,11 @@ If compatible geometry is unavailable under suitable terms, the default fallback
 
 ### S3.25. Prepare body geometry for presentation
 
-- **Status** Planned. **Depends on** S3.24.
+- **Status** Implemented. **Depends on** S3.24.
 - **Task** Inventory K1/K2 geometry, verify sources and usage terms, and prepare simplified browser meshes or a solid fallback body built from original primitives.
 - **Output** Asset manifest with provenance, hashes, units, axes, body associations, local transforms and scaling; a neutral-body preview. External assets remain outside Git and are included in exports only under established usage terms.
 - **Check** The selected model displays at least pelvis, trunk, thighs, shanks and feet as legible solids; all used meshes have resolved provenance. A missing mesh selects the documented simplified representation instead of an invisible segment.
-- **Evidence** Pending.
+- **Evidence** The K1/K2 inventory found 81 distinct referenced mesh names per model and no local VTP meshes. The checked-in geometry manifest declares original pelvis, trunk, thigh, shank and foot primitives.
 
 ### S3.26. Export the model's actual segment motion
 

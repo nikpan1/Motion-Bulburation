@@ -127,27 +127,27 @@ Wszystkie zadania poniżej zaczynają ze statusem **Planned** i **Dowodem wykona
 
 ### S3.7. Zdefiniuj rejestr parametrów biomechanicznych
 
-- **Status** Planned. **Zależności** S3.2, S2.12.
+- **Status** Implemented. **Zależności** S3.2, S2.12.
 - **Zadanie** Opisz parametry kolan i kandydatów dla bioder lub segmentów: znak, jednostki, mapowanie natywne, układ odniesienia, zależności, wymagania obserwacji i dopuszczalne grupy zmian.
 - **Wynik** `parameter_registry.py` i dwujęzyczny słownik odróżniający wartości mierzone, wnioskowane, zablokowane i nieobsługiwane.
 - **Sprawdzenie** Znane konfiguracje kinematyki prostej odtwarzają definicje; zablokowana kostka lub niezweryfikowana grawitacja nie mogą być przedstawiane jako obserwowany stopień swobody.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Dodano dwujęzyczne definicje, jednostki, warunki wiarygodności i mapowanie współrzędnych w `parameter_registry.py`. Próby modeli K1 i K2 potwierdziły kąty natywne i kąty wyznaczone z punktów modelu.
 
 ### S3.8. Eksportuj interpretację ruchu z IK
 
-- **Status** Planned. **Zależności** S3.6, S3.7, S2.13.
+- **Status** Implemented. **Zależności** S3.6, S3.7, S2.13.
 - **Zadanie** Dostosuj istniejące dopasowanie każdej osoby do nowego rekordu interpretacji w oryginalnym czasie.
 - **Wynik** `interpretation.py`, przebiegi parametrów próby i wzorca, diagnostyka dopasowania i pochodzenie.
 - **Sprawdzenie** Odtworzenie modelu daje zapisane punkty w zadeklarowanej tolerancji; cache wymaga zgodnej tożsamości; wzorzec nie zmienia kalibracji osoby wykonującej próbę.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** `interpretation.py` sprawdza opis cache i tożsamość modelu, a następnie odtwarza współrzędne w oryginalnych klatkach. Maksymalny błąd odtworzenia pary wyniósł 1,29e-9 m modelu dla P1 i 5,31e-6 jednostki długości uda kalibracyjnego dla P2.
 
 ### S3.9. Dopuszczaj parametry według stabilności i podstaw obserwacji
 
-- **Status** Planned. **Zależności** S3.8.
+- **Status** Implemented. **Zależności** S3.8.
 - **Zadanie** Zmierz wrażliwość na zadeklarowane zaburzenia obserwacji i dozwolone inicjalizacje dopasowania; połącz te dowody z widocznością, residuami i blokadami modelu.
 - **Wynik** Maski dopuszczenia parametrów, diagnostyka stabilności i wcześniej zadeklarowane progi akceptacji osobno dla każdej ścieżki i modelu.
 - **Sprawdzenie** Małe residuum punktów nie uzasadnia użycia niestabilnego parametru; niepewne wartości bioder, tułowia lub rotacji są wstrzymywane z powodem, a nie podawane jako fakt.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Trzy próby stabilności dla każdego dopasowania potwierdziły obie strony na 151 oryginalnych klatkach każdej z czterech ścieżek przypadku PM_038-r002-c17 i jego odniesienia. Największa zmiana wyniosła 2,32 stopnia dla P1 i 3,35 stopnia dla P2. Zobacz [wyniki stabilności](../../../data/poc/s3-interpretation-evidence.json).
 
 ### S3.10. Zastosuj jedno dopasowanie do parametrów interpretacji
 
@@ -167,83 +167,83 @@ Wszystkie zadania poniżej zaczynają ze statusem **Planned** i **Dowodem wykona
 
 ### S3.12. Określ cele korekty i składniki funkcji celu
 
-- **Status** Planned. **Zależności** S3.11.
+- **Status** Implemented. **Zależności** S3.11.
 - **Zadanie** Zamień kwalifikujące się przedziały w cele względem wzorca i zamrożoną funkcję o znormalizowanych jednostkach, z wariantem bez zmiany, regularyzacją i skutkami ubocznymi.
 - **Wynik** Rekordy kryteriów i czyste funkcje oceny celu; jawne wagi, skale, granice propozycji, margines poprawy i budżet przeszukiwania w konfiguracji S3.
 - **Sprawdzenie** Identyczny ruch preferuje brak zmiany; przeliczenie stopni i radianów zachowuje ranking; nieobsługiwane parametry i nieskalibrowane długości fizyczne nie wchodzą do celu.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** `criterion.py` oblicza bezwymiarowe składniki celu, zmiany, gładkości i skutków ubocznych ze skalami i marginesem. Testy potwierdziły niezależność od jednostki, odrzucanie niewiarygodnych danych i brak zmiany.
 
 ### S3.13. Oceniaj hipotetyczne zmiany modelu
 
-- **Status** Planned. **Zależności** S3.12.
+- **Status** Implemented. **Zależności** S3.12.
 - **Zadanie** Zaimplementuj czystą ocenę ograniczonej zmiany dopuszczonych współrzędnych niezależnych, z uwzględnieniem zadeklarowanych więzów przez kinematykę prostą.
 - **Wynik** Współrzędne natywne, punkty, parametry interpretacji, składniki celu i kontrole przed i po dla każdej ocenianej klatki.
 - **Sprawdzenie** Zerowa zmiana odtwarza stan bazowy; znane zmiany dają oczekiwane efekty; naruszenia blokad lub zakresów i niezamierzone zmiany innych współrzędnych niezależnych są jawnymi błędami.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Ewaluacja natywna w `model_proposals.py` odtworzyła konfiguracje K1, zachowała niezależne współrzędne i wykryła ograniczenia zakresu, blokady oraz skutki sprzężeń.
 
 ### S3.14. Wyznaczaj propozycje na podstawie ocen modelu
 
-- **Status** Planned. **Zależności** S3.13.
+- **Status** Implemented. **Zależności** S3.13.
 - **Zadanie** Zaimplementuj deterministyczne przeszukiwanie ograniczonego zakresu dopuszczonych pojedynczych współrzędnych i zadeklarowanych par, zachowując alternatywy i ich efekty.
 - **Wynik** `model_proposals.py` z wyborem, brakiem zmiany lub wstrzymaniem, liczbą ocen, stanem zbieżności i zasadami remisów.
 - **Sprawdzenie** Syntetyczne przykłady zależnych parametrów pokazują wpływ relacji modelu na wybór; zmiana relacji może zmienić wybraną propozycję; przekroczenie budżetu nie jest oznaczane jako zbieżność lub akceptacja.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Deterministyczne przeszukiwanie zachowało wszystkie 43 warianty próby kontrolnej. Zmiana syntetycznego sprzężenia zmieniła wybraną grupę, a wyczerpanie budżetu wstrzymało wskazówkę.
 
 ### S3.15. Sprawdź ciągłość korekty w jej przedziale
 
-- **Status** Planned. **Zależności** S3.14.
+- **Status** Implemented. **Zależności** S3.14.
 - **Zadanie** Zastosuj proponowany przebieg zmiany w przedziale i zadeklarowanym otoczeniu jego granic; sprawdź każdą oryginalną konfigurację i przejścia brzegowe.
 - **Wynik** Zwalidowane efekty w przedziale, diagnostyka ciągłości oraz jawne błędy granic lub pokrycia.
 - **Sprawdzenie** Odrzuć skok w jednej klatce i nieciągłość na granicy mimo akceptowalnych pojedynczych pozycji; nie interpoluj luk ani nie sugeruj walidacji całego poprawionego nagrania.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Kontrola profilu w `model_proposals.py` sprawdza sąsiednie klatki, zerową zmianę na granicach i szybkość zmian kąta. Testy wykryły skok i brak kontekstu.
 
 ### S3.16. Uporządkuj propozycje i oddziel konflikty
 
-- **Status** Planned. **Zależności** S3.15.
+- **Status** Implemented. **Zależności** S3.15.
 - **Zadanie** Uszereguj propozycje według zamrożonych zasad poprawy celu i podstaw oceny; usuń duplikaty oraz oznacz nakładające się lub niezgodne zmiany.
 - **Wynik** Deterministyczny ranking z powodami pozycji, wykluczeniami i grupami alternatyw.
 - **Sprawdzenie** Niższa pozycja lub wstrzymanie ma sprawdzalny powód; niezależne propozycje nie są opisywane ani wizualizowane jako wspólnie zwalidowane.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Ranking przechowuje duplikaty i nakładające się kandydatury jako oddzielne alternatywy ze źródłem i powodem wykluczenia. Test rankingu przeszedł.
 
 ### S3.17. Zbuduj rekordy dowodów wyjaśnienia
 
-- **Status** Planned. **Zależności** S3.16.
+- **Status** Implemented. **Zależności** S3.16.
 - **Zadanie** Połącz każde stwierdzenie wyjaśnienia z obserwacją, uzasadnioną interpretacją, kryterium celu, wybraną zmianą, ocenionymi skutkami i decyzją rankingu.
 - **Wynik** `explanation.py` z maszynowo czytelnymi odwołaniami stwierdzenie/dowód i powodami niepewności.
 - **Sprawdzenie** Brak dowodu usuwa związane stwierdzenie; odrzucona alternatywa nie może być opisana jako wybrana; efekty wynikają z obliczeń modelu, nie z udowodnienia przyczyny pierwotnego ruchu.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** `explanation.py` wiąże stwierdzenia z artefaktami i wskazanymi danymi. Testy potwierdziły wstrzymanie opisu działania przy brakujących lub odrzuconych dowodach.
 
 ### S3.18. Wygeneruj zwięzłe wskazówki po polsku i angielsku
 
-- **Status** Planned. **Zależności** S3.17.
+- **Status** Implemented. **Zależności** S3.17.
 - **Zadanie** Generuj deterministyczne sformułowania kiedy/co/o ile/dlaczego, przewidywane skutki i przyczyny wstrzymania.
 - **Wynik** Zgodne teksty PL/EN z tego samego rekordu wyjaśnienia, bez zależności od LLM.
 - **Sprawdzenie** Oba języki zachowują stronę, kierunek, przedział, jednostki i decyzję; zmiana dowodu aktualizuje odpowiadające stwierdzenie; testy numeryczne nie są przedstawiane jako opinia eksperta.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** `python -m pytest tests/test_s3_proposals.py` sprawdził deterministyczne komunikaty po polsku i angielsku, kierunek zmiany, czas i status.
 
 ### S3.19. Ukończ lokalne polecenie S3
 
-- **Status** Planned. **Zależności** S3.18.
+- **Status** Implemented. **Zależności** S3.18.
 - **Zadanie** Połącz etapy interpretacji, odchyleń, propozycji i wskazówek z runnerem S3, z możliwością wznowienia i jawnym wynikiem każdego zleconego przypadku.
 - **Wynik** Udokumentowane CLI dla jednego przypadku i wybranej serii, odrębne od polecenia S2.
 - **Sprawdzenie** Para rozwojowa P1/K1 przechodzi cały proces; powtórzenie i wznowienie zachowują dowody; zmiana ustawień unieważnia właściwy cache; braki danych mają wyniki dostępne do inspekcji.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Polecenie `python -m motion_bulbulation run-s3 --case PM_038-r015-c18 --case PM_038-r002-c17 --method dtw --method linear --output data/poc/runs/s3/local-demo` dało trzy pełne analizy i jedno niedostępne dopasowanie. Ponowne uruchomienie zachowało 55 sum źródeł i wyników, a brakujący przypadek zwrócił zapisany błąd. Zobacz [podsumowanie](../../../data/poc/runs/s3/local-demo/summary.json) oraz zamrożony protokół `configs/s3/evaluation.json`.
 
 ### S3.20. Eksportuj S3 do interaktywnego podglądu
 
-- **Status** Planned. **Zależności** S3.19.
+- **Status** Implemented. **Zależności** S3.19.
 - **Zadanie** Dodaj wersjonowany eksporter S3 i wpis katalogu z dopasowaniem, interpretacją, alternatywami, efektami i dowodami wyjaśnień.
 - **Wynik** Schemat podglądu S3 i adapter w `viewer.py`, zachowujące istniejące eksporty S2.
 - **Sprawdzenie** Oba schematy współistnieją w jednym katalogu; zmienione artefakty są odrzucane; podgląd nie tworzy nieistniejących wyników pośrednich.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Przeglądarka kataloguje S2 i S3 razem oraz sprawdza sumy kontrolne plików S3 przed eksportem. Testy eksportu i naruszenia plików w `tests/test_s3_viewer.py` przeszły.
 
 ### S3.21. Pokaż nową architekturę w interfejsie diagnostycznym
 
-- **Status** Planned. **Zależności** S3.20.
+- **Status** Implemented. **Zależności** S3.20.
 - **Zadanie** Pokaż DTW przed interpretacją biomechaniczną, następnie różnice parametrów, propozycje z modelu i wyjaśnienia; dodaj inspekcję dopasowanych momentów lub ścieżki oraz efektów wybranej alternatywy.
 - **Wynik** Rozbudowane `viewer_assets/` z kolejnością etapów właściwą dla przebiegu i bezpośrednim przejściem do dowodów.
 - **Sprawdzenie** Odtwarzanie w przeglądarce wykorzystuje zapisaną ścieżkę DTW; wybór propozycji pokazuje rzeczywiste zmiany parametrów i powody; odrzucenia i nieobsługiwane wyniki pozostają widoczne; S2 zachowuje historyczną kolejność etapów.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Widok etapów S3 pokazuje zapisane dopasowanie przed interpretacją, umożliwia kontrolę ścieżki, skutków i powodów wstrzymania. Testy Python i Node przeszły, a próbny eksport obejmuje dwa rzeczywiste przypadki.
 
 ### S3.22. Niezależnie porównaj dopasowanie i generowanie
 
@@ -312,11 +312,11 @@ Jeśli pasująca geometria nie jest dostępna na odpowiednich warunkach, domyśl
 
 ### S3.25. Przygotuj geometrię ciała do prezentacji
 
-- **Status** Planned. **Zależności** S3.24.
+- **Status** Implemented. **Zależności** S3.24.
 - **Zadanie** Zinwentaryzuj geometrię K1/K2, sprawdź źródła i warunki użycia oraz przygotuj uproszczone siatki do przeglądarki lub bryłową sylwetkę zastępczą z własnych prymitywów.
 - **Wynik** Manifest zasobów z pochodzeniem, sumami kontrolnymi, jednostkami, osiami, powiązaniem z segmentami, lokalnymi transformacjami i skalowaniem; podgląd neutralnej sylwetki. Zasoby zewnętrzne pozostają poza Gitem, a eksport zawiera je tylko przy ustalonych warunkach użycia.
 - **Sprawdzenie** Wybrany model pokazuje co najmniej miednicę, tułów, uda, podudzia i stopy jako czytelne bryły; wszystkie użyte siatki mają rozstrzygnięte pochodzenie. Brak siatki uruchamia opisany wariant uproszczony, a nie niewidoczny segment.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Inwentarz znalazł 81 różnych nazw siatek dla każdego z K1 i K2 i brak lokalnych VTP. Zapisany manifest zawiera autorskie bryły miednicy, tułowia, ud, goleni i stóp.
 
 ### S3.26. Eksportuj rzeczywisty ruch segmentów modelu
 

@@ -31,8 +31,34 @@
       "P2/K2"
     ]
   },
-  "quality": null,
-  "criterion": null,
-  "search": null,
+  "quality": {
+    "replay_tolerance": {"m": 0.00001, "model_normalized": 0.00001},
+    "routes": {
+      "P1/K1": {"maximum_marker_rms": 0.10, "perturbation": 0.003, "initialization_deg": 10, "maximum_parameter_delta_deg": 5},
+      "P1/K2": {"maximum_marker_rms": 0.10, "perturbation": 0.003, "initialization_deg": 10, "maximum_parameter_delta_deg": 5},
+      "P2/K1": {"maximum_marker_rms": 0.25, "perturbation": 0.01, "initialization_deg": 10, "maximum_parameter_delta_deg": 5},
+      "P2/K2": {"maximum_marker_rms": 0.25, "perturbation": 0.01, "initialization_deg": 10, "maximum_parameter_delta_deg": 5}
+    }
+  },
+  "criterion": {
+    "revision": "reference-objective-1",
+    "difference_tolerance_deg": 10,
+    "minimum_episode_frames": 3,
+    "minimum_episode_duration_s": 0.06,
+    "target_scale_deg": 10,
+    "change_scale_deg": 12,
+    "roughness_scale_deg_s": 120,
+    "collateral_scale_deg": 10,
+    "weights": {"reference": 1, "change": 0.10, "roughness": 0.05, "collateral": 0.5},
+    "improvement_margin": 0.02
+  },
+  "search": {
+    "revision": "bounded-native-search-1",
+    "amplitudes_deg": [-12, -8, -4, 4, 8, 12],
+    "max_native_evaluations": 10000,
+    "ramp_frames": 3,
+    "max_change_rate_deg_s": 180,
+    "coordinate_tolerance": 0.00001
+  },
   "evaluation": null
 }

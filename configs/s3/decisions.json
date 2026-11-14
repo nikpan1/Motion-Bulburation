@@ -11,15 +11,15 @@
     },
     {
       "task": "S3.9",
-      "decision": null
+      "decision": "Use fixed independent pose perturbations and initialization changes with route-specific model residual limits; a supported knee must remain within five degrees in every attempted fit."
     },
     {
       "task": "S3.12",
-      "decision": null
+      "decision": "Freeze reference, change, roughness and collateral terms in declared angular scales, with an explicit no-change alternative and 0.02 objective margin."
     },
     {
       "task": "S3.22",
-      "decision": null
+      "decision": "Evaluate all 33 P4 cases under both alignment and generation conditions with identical source data per case; retain misses and share comparable native constraints."
     }
   ]
 }
