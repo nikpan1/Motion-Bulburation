@@ -93,3 +93,8 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 14:11] S2 startup blocked by workflow selection
 
 - Attempted the authorized autonomous AI-DLC startup and recorded the unresolved plan-selection gate in mirrored execution notes without marking implementation tasks complete.
+
+## [2026-11-14 14:21] S2.1 executable foundation
+
+- Implemented the installable CLI, validated TOML configuration and isolated Python environment, with five passing checks and a fresh-install verification.
+- Recorded the author preference for direct sequential subagent execution of S2.

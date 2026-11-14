@@ -14,7 +14,7 @@ S2 is exploratory. Its outcome is evidence about integration feasibility, recons
 
 ## Instructions for the implementing AI
 
-Use the AI-DLC instructions in the [development plan](README.md) when assigned a step. Implement the named step and its prerequisites, preserving existing work. Read the English specification and synchronize affected Polish documents. Source code belongs in `src/motion_bulbulation/`, focused regression checks in `tests/`, and generated data in `data/poc/`. These paths are proposed conventions to establish in S2.1.
+The author replaced the AI-DLC requirement for this S2 implementation with direct sequential subagent execution; follow the [development plan](README.md) and commit each completed task separately. Implement the named step and its prerequisites, preserving existing work. Read the English specification and synchronize affected Polish documents. Source code belongs in `src/motion_bulbulation/`, focused regression checks in `tests/`, and generated data in `data/poc/`. These paths are proposed conventions to establish in S2.1.
 
 Every step starts as `Planned`. A completed step must record its implemented path, verification command and result in its Evidence field. Mark it `Done` in both versions after its completion criterion passes. If a dependency fails, record the concrete cause and the affected comparison. Existing diagnostic components may still be developed using the reference trajectories.
 
@@ -35,11 +35,11 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.1. Create the executable project skeleton
 
-- **Status** Planned. **Depends on** S1.3, S1.4.
+- **Status** Done. **Depends on** S1.3, S1.4.
 - **Task** Establish a Python environment, dependency declaration, package, and one CLI entry point with configuration and output-directory arguments.
 - **Output** Package under `src/motion_bulbulation/` and documented installation and execution commands in both language trees.
 - **Check** A fresh environment can install the package and run its help command. An invalid configuration path produces an actionable error.
-- **Evidence** Pending.
+- **Evidence** [Local execution and verification](../runtime.md): CPython 3.11.15, fresh package installation in `.venv-check`, CLI help and valid configuration succeeded, missing configuration returned exit code 2, and `.venv/Scripts/python.exe -m pytest -q` passed all 5 tests.
 
 ### S2.2. Verify one pretrained estimator can run locally
 

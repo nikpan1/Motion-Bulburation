@@ -2,6 +2,10 @@
 
 [English](../../en/development/autonomous-execution.md)
 
+## Aktualna zmiana trybu wykonania
+
+Autor następnie zezwolił na bezpośrednią kolejną implementację przez subagentów bez AI-DLC, testowanie lokalne i osobny commit dla zadania. Poniższe ustalenia gotowości AI-DLC mają charakter historyczny i nie blokują obecnego przebiegu. Nadal obowiązują zasady integralności danych, eksperymentów, weryfikacji i rzetelnego statusu.
+
 ## Wniosek i zakres
 
 Wszystkie 26 [zadań S2](s2-poc.md) można podjąć bez bieżącego udziału autora. Żadne nie wymaga nagrania przez niego ćwiczenia, ręcznego wyboru przykładów, dostarczenia ocen eksperckich ani zatwierdzania każdego szczegółu implementacji. Ukończenie nadal zależy od dostępnych zasobów, możliwości interpretacji danych, działających integracji i rzeczywistych uprawnień procesu. Przebieg bez nadzoru może zakończyć się użytecznym wynikiem częściowym zamiast ukończeniem wszystkich porównań.

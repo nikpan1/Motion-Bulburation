@@ -6,6 +6,10 @@ Aktualizuj obie wersje językowe przy każdej zmianie planu. Zachowuj te same id
 
 Plan prowadzi od opracowania podstaw badania w S1 do minimalnej implementacji w S2. Punktem wyjścia jest [koncepcja funkcjonalna](../concept.md). Dokumenty badawcze i specyfikacje znajdują się w `docs/`, a implementacja i generowane wyniki w miejscach wskazanych dla danego etapu.
 
+## Tryb wykonania S2
+
+14 listopada 2026 r. autor zastąpił wymóg AI-DLC dla S2 bezpośrednią, kolejną implementacją przez subagentów. Wykonuj każde zadanie S2, sprawdzaj wynik lokalnie i twórz osobny commit dla tego zadania. Działaj samodzielnie bez oczekiwania na rutynowe decyzje użytkownika. Poniższe instrukcje AI-DLC obowiązują dopiero po ponownym jawnym zleceniu tego trybu; nie blokują tego przebiegu S2.
+
 ## Instrukcja AI-DLC dla agenta AI
 
 1. Gdy użytkownik zleci wykonanie kroku z tego planu, samodzielnie uruchom skill `$aidlc`. Przekaż identyfikator kroku, oczekiwany wynik, kryterium ukończenia i powiązane dokumenty.

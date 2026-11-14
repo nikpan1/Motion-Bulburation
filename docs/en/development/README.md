@@ -6,6 +6,10 @@ Update both language versions when the plan changes. Keep stage and step IDs ide
 
 The plan progresses from research framing in S1 to a minimal implementation in S2. Use the [functional concept](../concept.md) as a starting point. Research documents and specifications belong in `docs/`; implementation and generated outputs follow the locations specified in each stage.
 
+## Execution mode for S2
+
+On 14 November 2026, the author replaced the AI-DLC requirement for S2 with direct sequential subagent implementation. Execute each S2 task, verify its result locally and create a separate commit for that task. Work autonomously without waiting for routine user decisions. The AI-DLC instructions below apply only if the author explicitly requests that mode again; they do not block this S2 run.
+
 ## AI-DLC instructions for the AI agent
 
 1. When the user asks you to carry out a step in this plan, invoke the `$aidlc` skill yourself. Use the step ID, expected output, completion criterion, and relevant documents as context.

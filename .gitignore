@@ -29,3 +29,15 @@ aidlc/diagnostics/
 /.idea/inspectionProfiles/profiles_settings.xml
 /.idea/.gitignore
 # END JETBRAINS:gitignore
+
+# Local Python environments, tooling caches and package outputs
+/.venv/
+/.venv-*/
+/.python/
+/.uv-cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/.pytest_cache/
+/build/
+/dist/

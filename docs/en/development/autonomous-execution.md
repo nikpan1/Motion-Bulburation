@@ -2,6 +2,10 @@
 
 [Polski](../../pl/development/autonomous-execution.md)
 
+## Current execution override
+
+The author subsequently authorized direct sequential subagent implementation without AI-DLC, local testing and one commit per task. The AI-DLC readiness findings below are historical and do not gate the current run. All data integrity, experimental, verification and honest-status rules remain applicable.
+
 ## Conclusion and scope
 
 All 26 [S2 tasks](s2-poc.md) can be attempted without the author's ongoing participation. None requires the author to record an exercise, choose examples manually, supply expert labels or approve each implementation detail. Successful completion still depends on usable assets, interpretable data, working integrations and the actual workflow permissions. An unattended run may produce a useful partial result rather than complete every comparison.

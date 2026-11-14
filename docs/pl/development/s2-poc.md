@@ -14,7 +14,7 @@ S2 ma charakter rozpoznawczy. Wynikiem są informacje o wykonalności integracji
 
 ## Instrukcje dla AI wykonującego zadanie
 
-Po otrzymaniu zadania stosuj instrukcję AI-DLC z [planu prac](README.md). Wykonaj wskazany krok i jego zależności, zachowując istniejącą pracę. Czytaj specyfikację angielską i synchronizuj zmieniane polskie dokumenty. Kod umieszczaj w `src/motion_bulbulation/`, ukierunkowane sprawdzenia regresji w `tests/`, a wygenerowane dane w `data/poc/`. Są to proponowane konwencje do ustanowienia w S2.1.
+Autor zastąpił wymóg AI-DLC dla tej implementacji S2 bezpośrednim, sekwencyjnym wykonaniem przez subagentów; stosuj [plan prac](README.md) i zapisuj każde ukończone zadanie w osobnym commicie. Wykonaj wskazany krok i jego zależności, zachowując istniejącą pracę. Czytaj specyfikację angielską i synchronizuj zmieniane polskie dokumenty. Kod umieszczaj w `src/motion_bulbulation/`, ukierunkowane sprawdzenia regresji w `tests/`, a wygenerowane dane w `data/poc/`. Są to proponowane konwencje do ustanowienia w S2.1.
 
 Każdy krok zaczyna ze statusem `Planned`. Po wykonaniu wpisz lokalizację implementacji, polecenie weryfikacji i jego wynik w polu „Dowód wykonania”. Oznacz krok jako `Done` w obu językach po spełnieniu kryterium ukończenia. Gdy zależność nie działa, zapisz konkretną przyczynę i dotknięte nią porównanie. Dostępne komponenty diagnostyczne można dalej rozwijać na trajektoriach referencyjnych.
 
@@ -35,11 +35,11 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.1. Utworzenie uruchamialnego szkieletu projektu
 
-- **Status** Planned. **Zależności** S1.3, S1.4.
+- **Status** Done. **Zależności** S1.3, S1.4.
 - **Zadanie** Utwórz środowisko Pythona, deklarację zależności, pakiet i jeden punkt wejścia CLI przyjmujący konfigurację oraz katalog wyników.
 - **Wynik** Pakiet w `src/motion_bulbulation/` i opisane w obu językach polecenia instalacji oraz uruchomienia.
 - **Sprawdzenie** Świeże środowisko pozwala zainstalować pakiet i uruchomić pomoc. Błędna ścieżka konfiguracji powoduje komunikat wskazujący sposób poprawy.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Uruchamianie lokalne i weryfikacja](../runtime.md): CPython 3.11.15, świeża instalacja pakietu w `.venv-check`, udana pomoc CLI i poprawna konfiguracja, kod wyjścia 2 dla brakującej konfiguracji oraz 5 testów zakończonych powodzeniem przez `.venv/Scripts/python.exe -m pytest -q`.
 
 ### S2.2. Sprawdzenie lokalnego uruchomienia gotowego estymatora
 
