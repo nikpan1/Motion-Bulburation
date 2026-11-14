@@ -92,11 +92,11 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.8. Podłączenie inferencji z wideo do rekordu ruchu
 
-- **Status** Planned. **Zależności** S2.2, S2.5, S2.6.
+- **Status** Done. **Zależności** S2.2, S2.5, S2.6.
 - **Zadanie** Połącz sprawdzony estymator z odczytem powtórzenia. Użyj osoby lub obszaru wskazanego w manifeście i odwzoruj stawy do ustalonego rekordu.
 - **Wynik** Adapter estymacji wizualnej z pamięcią wyników zależną od wejścia, modelu i konfiguracji.
 - **Sprawdzenie** Przetwórz jedno powtórzenie z części do opracowania metody. Sprawdź osobę na nakładce i zgodność klatek. Zmiana wejścia lub modelu unieważnia pamięć wyników. Określ użyteczne współrzędne 3D i nierozwiązane mapowania.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Adapter obrazu](../pose-adapter.md): `estimate-pose` przetworzył przypadek PM_038-r002-c17 (80 klatek) i wzorzec PM_038-r001-c17 (71 klatek), zachowując 33 punkty obrazu/world i oryginalne czasy. Sprawdzono obie nakładki; powtórne przebiegi trafiły w zweryfikowany cache. Przeszły 53 testy, w tym uszkodzenie cache i odrzucenie zmienionego źródła.
 
 ### S2.9. Obliczanie geometrycznych cech ruchu
 

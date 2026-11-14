@@ -122,3 +122,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 14:51] S2.7 reference trajectory import
 
 - Imported exact native reference slices with canonical shared joints, retained source components and quarantined unverified metrics.
+
+## [2026-11-14 14:56] S2.8 cached video pose adapter
+
+- Connected real repetition inference to separate movement records with explicit person selection, confidence masks and validated content-addressed caching.

@@ -92,11 +92,11 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.8. Adapt video inference to the movement record
 
-- **Status** Planned. **Depends on** S2.2, S2.5, S2.6.
+- **Status** Done. **Depends on** S2.2, S2.5, S2.6.
 - **Task** Connect the verified estimator to the repetition reader. Use the person or region specified in the manifest and map its joints into the agreed record.
 - **Output** A visual-estimation adapter with a cache keyed by input, model, and configuration.
 - **Check** Process one development repetition. Verify person selection on an overlay and frame correspondence. Changes to the input or model invalidate the cache. Identify the usable 3D coordinates and any unresolved mapping.
-- **Evidence** Pending.
+- **Evidence** [Visual adapter](../pose-adapter.md): `estimate-pose` processed query PM_038-r002-c17 (80 frames) and reference PM_038-r001-c17 (71 frames), retaining 33 image/world joints and original timestamps. Both overlays were inspected; repeated runs hit the verified cache. All 53 tests passed, including cache corruption and changed-source rejection.
 
 ### S2.9. Compute geometric movement features
 
