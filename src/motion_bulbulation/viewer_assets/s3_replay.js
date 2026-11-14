@@ -17,8 +17,17 @@ const S3Replay = (() => {
   const statuses = {ok:'Dostępny', unavailable:'Niedostępny', failed:'Błąd', withheld:'Wstrzymano',
     no_change:'Bez zmiany', selected:'Wybrano', alternative:'Alternatywa', rejected:'Odrzucono'};
   let variantKey, alternativeId = null, shownCase;
-  let selectedJoint = '', neutral = false;
-  const camera = {zoom:1,panX:0,panY:.11};
+  const restore = (name,fallback) => params.get(name) ?? saved[name] ?? fallback;
+  const bounded = (value,low,high,fallback) => Number.isFinite(Number(value))
+    ? Math.max(low,Math.min(high,Number(value))) : fallback;
+  let selectedJoint = restore('joint',''), neutral = false;
+  let presentation=String(restore('presentation','0'))==='1';
+  let compare=restore('compare','pair'), effectMode=restore('effect','both');
+  const layers = {image:String(restore('imagePoints','1'))!=='0', corrected:String(restore('correctionLayer','1'))!=='0'};
+  if (!['pair','query','reference','overlap'].includes(compare)) compare='pair';
+  if (!['before','after','both'].includes(effectMode)) effectMode='both';
+  const camera = {zoom:bounded(restore('zoom',1),.5,2.8,1),
+    panX:bounded(restore('panX',0),-1,1,0),panY:bounded(restore('panY',.11),-1,1,.11)};
   const variant = () => data?.variants?.[variantKey];
   const record = key => variant()?.records[key];
   const stage = () => data.stages[state.step];
@@ -40,15 +49,23 @@ const S3Replay = (() => {
     $('s3Variant').replaceChildren();
     keys.forEach(key => option($('s3Variant'), key, key.split('-').join(' · ')));
     $('s3Variant').value = variantKey;
+    $('overlay').checked=layers.image;
+    $('ghost').checked=layers.corrected;
+    neutral=false;
+    $('s3Neutral').setAttribute('aria-pressed','false');
   }
 
   function toggle(enabled) {
     $('s3VariantLabel').hidden = !enabled;
     $('steps').classList.toggle('s3-steps',enabled);
+    $('s3PresentationBar').hidden = !enabled;
+    document.body.classList.toggle('presentation',enabled && presentation);
     for (const id of ['route','model','scope']) $(id).parentElement.hidden = enabled;
     if (!enabled) {
       $('s3PathPanel').hidden = true;
       $('s3Camera').hidden = true;
+      $('s3EffectValue').hidden = true;
+      document.querySelectorAll('.player').forEach(el=>el.hidden=false);
       for (const role of ['query','reference']) {
         $(role+'Solid').hidden = true;
         $(role+'3d').hidden = false;
@@ -90,6 +107,26 @@ const S3Replay = (() => {
     $('analysis').hidden = true;
     $('corrections').hidden = stage() !== 'proposals';
     if (stage() === 'proposals') renderProposals();
+    configurePresentation();
+  }
+
+  function configurePresentation() {
+    document.body.dataset.representation=stage();
+    $('s3Presentation').textContent=presentation ? 'Tryb diagnostyczny' : 'Tryb prezentacji';
+    $('s3Presentation').setAttribute('aria-pressed',String(presentation));
+    $('s3Fullscreen').hidden=!presentation;
+    $('s3CompareLabel').hidden=!presentation;
+    $('s3EffectsLabel').hidden=!presentation || stage()!=='proposals';
+    $('s3PresentationVariant').hidden=!presentation;
+    $('s3PresentationVariant').textContent=variantKey.split('-').join(' · ');
+    const stacked=compare==='overlap' && ['interpretation','deviations','proposals'].includes(stage());
+    document.querySelector('.player.query').hidden = presentation && compare==='reference';
+    document.querySelector('.player.reference').hidden = presentation && (compare==='query' || stacked);
+    const players=document.querySelector('.players');
+    players.classList.toggle('single',presentation && (compare==='query' || compare==='reference' || stacked));
+    $('s3Compare').value=compare;
+    $('s3Effects').value=effectMode;
+    $('s3Joint').value=selectedJoint;
   }
 
   function pathDetails() {
@@ -104,6 +141,7 @@ const S3Replay = (() => {
     $('syncNote').textContent = target === null ? 'Brak zatwierdzonej mapy czasu dla tego wariantu.'
       : variant().method.toUpperCase()+' · wzorzec w zapisanej mapie: '+fmt(target,3)+' s.';
     if (!$('s3Camera').hidden) renderJointValue();
+    renderEffect();
     if ($('s3PathPanel').hidden) return;
     const canvas = setupCanvas('s3Path');
     if (!canvas) return;
@@ -149,8 +187,13 @@ const S3Replay = (() => {
       effect:role==='query' ? alternative()?.frames?.find(f => f.frame_index === frame) : undefined};
   }
 
+  function correctionAt(frame) {
+    if (proposal()?.status !== 'selected' || proposal()?.selected_alternative_id !== alternativeId) return null;
+    return alternative()?.frames?.find(f=>!f.context && f.frame_index===frame) || null;
+  }
+
   function geometry(role) {
-    if ($(role+'3d').parentElement.hidden) return;
+    if ($(role+'3d').parentElement.hidden || document.querySelector('.player.'+role).hidden) return;
     if (drawSolidScene(role)) return;
     const canvas = setupCanvas(role+'3d'), current = record('interpretation-'+role);
     if (!canvas) return;
@@ -170,9 +213,7 @@ const S3Replay = (() => {
       return [w/2+(x*c+z*s)*scale,h*.46-(y*cp-(-x*s+z*c)*sp)*scale];
     };
     skeleton(ctx,points,names,points.map(finitePoint),project,colors[role]);
-    const accepted = proposal()?.status === 'selected' && proposal()?.selected_alternative_id === alternativeId;
-    const effect = role==='query' && stage()==='proposals' && accepted && $('ghost').checked
-      && alternative()?.frames?.find(f => f.frame_index===actualFrame('query'));
+    const effect = role==='query' && stage()==='proposals' && $('ghost').checked && correctionAt(actualFrame('query'));
     if (Array.isArray(effect?.landmarks_after))
       skeleton(ctx,effect.landmarks_after,names,effect.landmarks_after.map(finitePoint),project,colors.corrected);
   }
@@ -188,7 +229,14 @@ const S3Replay = (() => {
     const models=frame ? [{scene,frame,role}] : [];
     const corrected=role==='query' && !neutral && stage()==='proposals' && $('ghost').checked
       && scene.corrections[proposal()?.episode_id]?.[alternativeId]?.[actualFrame('query')];
-    if (corrected) models.push({scene,frame:corrected,role:'corrected'});
+    if (corrected && (!presentation || effectMode!=='before')) {
+      if (presentation && effectMode==='after') models.length=0;
+      models.push({scene,frame:corrected,role:'corrected'});
+    }
+    if (presentation && compare==='overlap' && role==='query') {
+      const reference=variant().scenes.reference, other=reference?.frames?.[actualFrame('reference')];
+      if (other) models.unshift({scene:reference,frame:other,role:'reference'});
+    }
     const result=S3Spatial.draw(canvas,models,{...camera,yaw:state.yaw,pitch:state.pitch},selectedJoint);
     if (result === 'webgl_unavailable') {
       canvas.hidden=true;skeletonCanvas.hidden=false;
@@ -196,8 +244,22 @@ const S3Replay = (() => {
     }
     $(role+'GeometryNote').textContent = frame
       ? (neutral ? 'Pozycja neutralna modelu · podgląd geometrii.' : 'Siatka pomocnicza · szare segmenty oznaczają przyjęte założenia.')
+        +(presentation && compare==='overlap' && role==='query' ? ' Turkus: próba. Bursztyn: wzorzec.' : '')
+        +(corrected ? ' Fiolet: zapisany efekt.' : '')
       : 'Brak dostępnej konfiguracji modelu dla tej klatki.';
     return true;
+  }
+
+  function renderEffect() {
+    const output=$('s3EffectValue');
+    const active=stage()==='proposals' && proposal();
+    const selected=active?.status==='selected' && proposal().selected_alternative_id===alternativeId;
+    output.hidden=!active;
+    if (!active) return;
+    const frame=correctionAt(actualFrame('query'));
+    const changes=Object.entries(frame?.delta_rad || {}).map(([key,value])=>key+' '+(value>=0?'+':'')+fmt(value*180/Math.PI,1)+'°');
+    output.textContent=changes.length ? 'Zmiana współrzędnych modelu · '+changes.join(' · ')
+      : selected ? 'W tej klatce brak zapisanego efektu wybranej propozycji.' : 'Wybrana alternatywa dostępna w diagnostyce.';
   }
 
   function renderJointValue() {
@@ -228,7 +290,7 @@ const S3Replay = (() => {
       if(!drag) return;
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
       drag.moved=drag.moved || (Math.abs(dx)+Math.abs(dy)>1);
-      if(drag.shift){camera.panX+=dx*.002;camera.panY-=dy*.002;}
+      if(drag.shift){camera.panX=bounded(camera.panX+dx*.002,-1,1,0);camera.panY=bounded(camera.panY-dy*.002,-1,1,.11);}
       else{state.yaw+=dx*.009;state.pitch=Math.max(-1.25,Math.min(1.25,state.pitch+dy*.008));}
       drag.x=e.clientX;drag.y=e.clientY;paint();
     });
@@ -257,7 +319,7 @@ const S3Replay = (() => {
     episodes.forEach((entry,i) => {
       const button = document.createElement('button');
       button.className = 'candidate'+(i === state.candidate ? ' selected' : '');
-      button.textContent = [entry.episode_id,status(entry.status)].filter(Boolean).join(' · ');
+      button.textContent = [entry.rank && '#'+entry.rank,entry.criterion?.parameter || entry.episode_id,status(entry.status)].filter(Boolean).join(' · ');
       button.addEventListener('click', () => {state.candidate=i;alternativeId=null;renderProposals();jump();remember();});
       $('candidateCards').append(button);
     });
@@ -270,7 +332,8 @@ const S3Replay = (() => {
       $('candidateCards').append(select);
     }
     $('jumpPhase').disabled = !alternative()?.frames?.length;
-    $('correctionNote').textContent = (active?.reasons || []).join(' · ') || 'Podgląd zmiany pokazuje wybraną propozycję w jej zapisanych klatkach.';
+    $('correctionNote').textContent = [active?.reason,alternative()?.reason].filter(Boolean).join(' · ')
+      || 'Podgląd zmiany pokazuje wybraną propozycję w jej zapisanych klatkach.';
   }
 
   function jump() {
@@ -298,7 +361,7 @@ const S3Replay = (() => {
       const payload=record('explanation')?.payload;
       return (payload?.text?.pl ? '<p>'+esc(payload.text.pl)+'</p>' : '')
         +(payload?.episodes||[]).map(entry=>'<article><h3>'+esc(entry.episode_id)+'</h3><p>'+esc(entry.text?.pl)+'</p>'
-          +details('Roszczenia i wskaźniki dowodu',entry.claims)+'</article>').join('')
+          +details('Twierdzenia i wskaźniki dowodu',entry.claims)+'</article>').join('')
         +links(variant()?.evidence);
     }
     const views = ['query','reference'].map(role => {
@@ -328,7 +391,30 @@ const S3Replay = (() => {
     $('s3Front').addEventListener('click',()=>{state.yaw=Math.PI/2;state.pitch=.06;resetCamera();paint();remember();});
     $('s3Side').addEventListener('click',()=>{state.yaw=0;state.pitch=.06;resetCamera();paint();remember();});
     $('s3Neutral').addEventListener('click',()=>{neutral=!neutral;$('s3Neutral').setAttribute('aria-pressed',String(neutral));paint();});
+    $('s3Presentation').addEventListener('click',()=>{
+      presentation=!presentation;
+      if(!presentation && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+      configure();
+    });
+    $('s3Fullscreen').addEventListener('click',async()=>{
+      try {
+        if(document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        $('s3Fullscreen').textContent='Pełny ekran niedostępny';
+      }
+    });
+    document.addEventListener('fullscreenchange',()=>{
+      $('s3Fullscreen').textContent=document.fullscreenElement ? 'Zakończ pełny ekran' : 'Pełny ekran';
+      paint();
+    });
+    $('s3Compare').addEventListener('change',()=>{compare=$('s3Compare').value;configure();});
+    $('s3Effects').addEventListener('change',()=>{effectMode=$('s3Effects').value;paint();remember();});
+    $('overlay').addEventListener('change',()=>{if(isS3()){layers.image=$('overlay').checked;remember();}});
+    $('ghost').addEventListener('change',()=>{if(isS3()){layers.corrected=$('ghost').checked;remember();}});
   }
   return {load,toggle,configure,paint,geometry,frameValues,inspector,jump,init,variant,record,bindSolid,resetCamera,
-    snapshot: () => ({variant:variantKey,alternative:alternativeId || ''})};
+    snapshot: () => ({variant:variantKey,alternative:alternativeId || '',presentation:presentation ? '1':'0',
+      compare,effect:effectMode,joint:selectedJoint,imagePoints:layers.image ? '1':'0',
+      correctionLayer:layers.corrected ? '1':'0',...camera})};
 })();

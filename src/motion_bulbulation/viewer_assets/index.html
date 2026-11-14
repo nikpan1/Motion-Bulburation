@@ -13,6 +13,18 @@
 <label>Zakres<select id="scope"><option value="primary">Podstawowy</option><option value="normalized">Znormalizowany P2</option></select></label>
 <label id="s3VariantLabel" hidden>Wariant S3<select id="s3Variant"></select></label>
 </section>
+<div id="s3PresentationBar" class="spatial-controls" hidden>
+  <button id="s3Presentation" aria-pressed="false">Tryb prezentacji</button>
+  <button id="s3Fullscreen" hidden>Pełny ekran</button>
+  <label id="s3CompareLabel" hidden>Porównanie <select id="s3Compare">
+    <option value="pair">Obok siebie</option><option value="query">Próba</option>
+    <option value="reference">Wzorzec</option><option value="overlap">Nałożone</option>
+  </select></label>
+  <label id="s3EffectsLabel" hidden>Efekt <select id="s3Effects">
+    <option value="before">Przed</option><option value="after">Po</option><option value="both" selected>Przed i po</option>
+  </select></label>
+  <span id="s3PresentationVariant" hidden></span>
+</div>
 <nav id="steps" aria-label="Etapy analizy"></nav>
 <section class="stage-heading"><div><p id="stageKicker" class="eyebrow"></p><h2 id="stageTitle"></h2><p id="stageDescription"></p></div><div class="step-arrows"><button id="previous">← Poprzedni etap</button><button id="next">Następny etap →</button></div></section>
 <p id="scopeNotice" class="notice"></p><div id="stageFailure" class="error" hidden></div>
@@ -21,6 +33,7 @@
   <label>Staw <select id="s3Joint"><option value="">Wybierz staw</option></select></label>
   <p id="s3JointValue" aria-live="polite"></p>
 </div>
+<p id="s3EffectValue" class="notice" hidden></p>
 <section class="players">
 <article class="player query"><div class="player-heading"><span class="dot"></span><h3>Próba</h3><span id="queryId"></span></div><div class="video-wrap"><video id="queryVideo" muted playsinline preload="auto"></video><canvas id="queryOverlay" aria-label="Punkty pozy próby"></canvas></div><div class="frame-label"><span id="queryFrame"></span><span id="queryCoverage"></span></div><div class="geometry" hidden><div class="geometry-label">Reprezentacja 3D <span>przeciągnij, aby obrócić</span></div><canvas id="query3d" aria-label="Obracany szkielet 3D próby"></canvas><canvas id="querySolid" class="solid-canvas" aria-label="Przestrzenny model próby" hidden></canvas><p id="queryGeometryNote"></p></div></article>
 <article class="player reference"><div class="player-heading"><span class="dot"></span><h3>Wzorzec</h3><span id="referenceId"></span></div><div class="video-wrap"><video id="referenceVideo" muted playsinline preload="auto"></video><canvas id="referenceOverlay" aria-label="Punkty pozy wzorca"></canvas></div><div class="frame-label"><span id="referenceFrame"></span><span id="referenceCoverage"></span></div><div class="geometry" hidden><div class="geometry-label">Reprezentacja 3D <span>wspólny obrót obu widoków</span></div><canvas id="reference3d" aria-label="Obracany szkielet 3D wzorca"></canvas><canvas id="referenceSolid" class="solid-canvas" aria-label="Przestrzenny model wzorca" hidden></canvas><p id="referenceGeometryNote"></p></div></article>

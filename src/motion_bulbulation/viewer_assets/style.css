@@ -13,5 +13,20 @@ nav{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0}.transpor
 .spatial-controls label{font-size:12px}
 .spatial-controls button[aria-pressed="true"]{background:#e8f2fa;border-color:#337da6}
 .geometry .solid-canvas{height:340px;background:#f3f7fa}
+.presentation .selectors,.presentation .intro,.presentation .inspector,.presentation footer,
+.presentation .step-arrows,.presentation .frame-label{display:none}
+.presentation #s3PresentationBar{margin-top:0}
+#s3PresentationVariant{font-weight:650;color:var(--muted);margin-left:auto}
+.presentation .stage-heading{margin:4px 0}
+.presentation .players.single{grid-template-columns:minmax(0,1fr)}
+.presentation .players.single .player{width:min(100%,980px);margin:0 auto}
+.presentation .video-wrap{aspect-ratio:auto;height:min(58vh,520px)}
+.presentation[data-representation="spatial_pose"] .video-wrap,
+.presentation[data-representation="interpretation"] .video-wrap,
+.presentation[data-representation="deviations"] .video-wrap,
+.presentation[data-representation="proposals"] .video-wrap{display:none}
+.presentation .geometry canvas{height:min(54vh,530px)}
+.presentation #s3Path{height:min(50vh,350px)}
+.presentation .transport{box-shadow:none}
 @media(max-width:1050px){.s3-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:480px){.s3-steps{grid-template-columns:repeat(3,minmax(0,1fr));font-size:11px}}

@@ -28,7 +28,9 @@ const S3Spatial = (() => {
   const origin = [0,0,0];
   const add = (a,b) => a.map((x,i)=>x+b[i]);
   const scale = (a,b) => a.map(x=>x*b);
+  const minus = (a,b) => a.map((x,i)=>x-b[i]);
   const dot = (a,b) => a.reduce((sum,v,i)=>sum+v*b[i],0);
+  const normal = a => scale(a,1/(Math.hypot(...a)||1));
   const column = (matrix,i) => matrix.map(row=>row[i]);
   const rotate = (r,p) => r.map(row=>dot(row.slice(0,3),p));
   const transform = (r,p) => add(rotate(r,p),column(r,3));
@@ -117,6 +119,22 @@ const S3Spatial = (() => {
     return joint ? column(joint.parent,3) : null;
   }
 
+  function angleArc(frame, joint, radius) {
+    if (!joint?.startsWith('walker_knee_')) return [];
+    const side=joint.at(-1), center=jointWorld(frame,joint);
+    const hip=jointWorld(frame,'hip_'+side), ankle=jointWorld(frame,'ankle_'+side);
+    if (!hip || !center || !ankle) return [];
+    const a=normal(minus(hip,center)), b=normal(minus(ankle,center));
+    const cos=Math.max(-1,Math.min(1,dot(a,b)));
+    const angle=Math.acos(cos), tangent=normal(minus(b,scale(a,cos)));
+    if (Math.abs(Math.sin(angle))<1e-4) return [];
+    const points=Array.from({length:22},(_,index)=>{
+      const t=angle*index/21;
+      return add(center,scale(add(scale(a,Math.cos(t)),scale(tangent,Math.sin(t))),radius));
+    });
+    return points.slice(1).flatMap((end,i)=>[points[i],end]);
+  }
+
   function hitTest(canvas,x,y) {
     const rect=canvas.getBoundingClientRect(), renderer=renderers.get(canvas);
     if (!renderer) return null;
@@ -165,13 +183,17 @@ const S3Spatial = (() => {
     gl.vertexAttribPointer(attribute.normal,3,gl.FLOAT,false,0,0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,renderer.active.index);
     for(const {scene,frame,role} of models) {
-      const ghost=role==='corrected', opacity=ghost ? .42 : role==='reference' && models.length>1 ? .76 : 1;
+      const ghost=role==='corrected' && models.some(m=>m.role==='query');
+      const opacity=ghost ? .42 : role==='reference' && models.length>1 ? .7 : 1;
       gl.depthMask(!ghost);
       for(const [id,segment] of Object.entries(scene.segments)) {
         const matrix=frame.bodies[segment.body], rotation=matrix.map(row=>row.slice(0,3));
         const side=selectedJoint?.endsWith('_l')?'left_':selectedJoint?.endsWith('_r')?'right_':'';
-        const highlighted=selectedJoint?.startsWith('walker_knee_') && [side+'thigh',side+'shank'].includes(id);
-        const color=ghost ? palette.corrected : highlighted ? palette.highlight
+        const highlighted=selectedJoint?.startsWith('walker_knee_') && [side+'thigh',side+'shank'].includes(id)
+          || selectedJoint?.startsWith('hip_') && id===side+'thigh'
+          || selectedJoint?.startsWith('ankle_') && id===side+'foot'
+          || selectedJoint?.startsWith('acromial_') && id===side+'upper_arm';
+        const color=role==='corrected' ? palette.corrected : highlighted ? palette.highlight
           : segment.interpretation==='unobserved_assumption' ? palette.assumption : palette[role];
         drawSolid(renderer,segment.radii,transform(matrix,segment.center),multiply(rotation,segment.rotation),color,opacity);
       }
@@ -187,6 +209,11 @@ const S3Spatial = (() => {
       }
     }
     gl.depthMask(true);
+    if (selectedJoint) {
+      gl.disable(gl.DEPTH_TEST);
+      for (const {scene,frame,role} of models) drawLines(renderer,angleArc(frame,selectedJoint,scene.thigh_length*.38),palette[role]);
+      gl.enable(gl.DEPTH_TEST);
+    }
     return 'ok';
   }
 
