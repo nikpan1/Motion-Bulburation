@@ -140,15 +140,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.14. Konfiguracja kontrolowanych porównań
 
-- **Status** In progress. **Zależności** S2.11, S2.13.
+- **Status** Done. **Zależności** S2.11, S2.13.
 - **Zadanie** Dodaj przełączniki B0/B1 i dopasowania liniowego/DTW. Wybierz podstawowe dopasowanie na danych do opracowania metody i zamroź konfigurację do porównania biomechaniki.
 - **Wynik** Konfiguracja porównania i zapisana para dopasowanych rekordów cech B0/B1.
 - **Sprawdzenie** Sprawdź, że zmieniają się wyłącznie zadeklarowane ustawienia wariantu. Zapisz obie ścieżki dopasowania i wskaż zmiany korespondencji wynikające z rekonstrukcji.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Kontrolowane porównania](../comparison.md): utrwalony `configs/comparison.json` zachowuje A0=linear101 na podstawie danych rozwojowych. Osiem rzeczywistych przebiegów B0/B1 potwierdziło identyczne pochodzenie i czas obserwacji oraz ten sam R1; DTW zmieniło dopasowania wzorca dla 23/31/34 wierszy siatki przy promieniach 5/10/15, a ścieżki A0 pozostały identyczne. Wyniki zapisano w `data/poc/runs/s2-14/`. Wszystkie 126 testów przeszło na lokalnym hoście po błędzie DLL OpenSim występującym wyłącznie w sandboxie.
 
 ### S2.15. Generowanie jednego rodzaju propozycji korekty
 
-- **Status** Planned. **Zależności** S2.10.
+- **Status** In progress. **Zależności** S2.10.
 - **Zadanie** Zaimplementuj regułę odchylenia zgięcia kolana w okolicy najgłębszej fazy przysiadu. Użyj konfigurowalnej tolerancji i wskaż stronę, fazę, wartość obserwowaną, wzorcową i sugerowany kierunek.
 - **Wynik** Ustrukturyzowany rekord propozycji z podstawą i identyfikatorem reguły.
 - **Sprawdzenie** Kontrolowane różnice cech wywołują oczekiwany kierunek. Wartości w tolerancji lub niewiarygodne fazy dają brak propozycji z zapisanym powodem.

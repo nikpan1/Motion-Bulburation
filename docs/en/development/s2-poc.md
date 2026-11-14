@@ -140,15 +140,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.14. Configure the controlled comparisons
 
-- **Status** In progress. **Depends on** S2.11, S2.13.
+- **Status** Done. **Depends on** S2.11, S2.13.
 - **Task** Add configuration switches for B0/B1 and linear/DTW alignment. Select the primary alignment on development data and freeze the configuration for the biomechanical comparison.
 - **Output** A comparison configuration and a stored pair of aligned B0/B1 feature records.
 - **Check** Verify that only the declared variant settings change. Store both alignment paths and identify correspondence changes caused by reconstruction.
-- **Evidence** Pending.
+- **Evidence** [Controlled comparisons](../comparison.md): frozen `configs/comparison.json` retains A0=linear101 from development evidence. Eight real B0/B1 alignment runs verified identical observation provenance/timing and the same R1; DTW reference matches changed for 23/31/34 query-grid rows at radii 5/10/15 while A0 paths remained identical. Artifacts are in `data/poc/runs/s2-14/`. All 126 tests passed on the local host after the sandbox-only OpenSim DLL failure.
 
 ### S2.15. Generate one type of correction candidate
 
-- **Status** Planned. **Depends on** S2.10.
+- **Status** In progress. **Depends on** S2.10.
 - **Task** Implement a rule for a knee-flexion deviation around the deepest squat phase. Use a configurable tolerance and specify the affected side, phase, observed value, reference value, and suggested direction.
 - **Output** A structured candidate record with evidence and the rule identifier.
 - **Check** Controlled feature differences trigger the expected direction. Values within tolerance or unreliable phases produce no candidate and a recorded reason.

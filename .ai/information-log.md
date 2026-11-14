@@ -64,3 +64,7 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 15:13] Native biomechanical model behavior
 
 - OpenSim loads the existing Rajagopal model with coupled patellar coordinates and angle-dependent knee translations, so rigid body geometry does not imply constant distances between every chosen joint center.
+
+## [2026-11-14 15:39] MotionBERT coordinate-scale preflight
+
+- Official wild-inference code exports normalized or image-scaled coordinates, so the later P2 adapter must preserve native scale and cannot label those outputs as meters without a justified conversion.

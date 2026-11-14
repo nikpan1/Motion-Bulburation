@@ -146,3 +146,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 15:36] S2.13 native inverse kinematics
 
 - Added fixed input-only person scaling and native OpenSim fitting with recovered synthetic coordinates, real video reconstructions, residuals and explicit invalid frames.
+
+## [2026-11-14 15:45] S2.14 controlled comparison protocol
+
+- Froze linear alignment and controlled B0/B1 comparisons with exact observation, timing and person-model provenance checks.

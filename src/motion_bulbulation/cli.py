@@ -18,7 +18,16 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants"], default="check-config")
+    parser.add_argument("--comparison-config", type=Path, default=Path("configs/comparison.json"), help="Frozen controlled-comparison protocol")
+    parser.add_argument("--query-movement", type=Path, help="Query B0 movement record")
+    parser.add_argument("--reference-movement", type=Path, help="Reference B0 movement record")
+    parser.add_argument("--query-reconstruction", type=Path, help="Query B1 movement record")
+    parser.add_argument("--reference-reconstruction", type=Path, help="Reference B1 movement record")
+    parser.add_argument("--query-person-model", type=Path, help="Query frozen R1, overriding --person-model")
+    parser.add_argument("--reference-person-model", type=Path, help="Reference frozen R1, overriding --person-model")
+    parser.add_argument("--comparison-variants", nargs="+", choices=["B0", "B1"], default=["B0", "B1"])
+    parser.add_argument("--comparison-alignments", nargs="+", choices=["linear", "dtw"], default=["linear", "dtw"])
     parser.add_argument("--person-id", type=int, help="Participant identifier for input-only calibration")
     parser.add_argument("--person-model", type=Path, help="Frozen R1 directory for native IK")
     parser.add_argument("--body-model", type=Path, default=Path("data/poc/models/Rajagopal2016.osim"), help="Pinned OpenSim K1 model")
@@ -45,6 +54,17 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config, args.output_dir)
+        if args.command == "compare-variants":
+            from .comparison import export_comparison
+            if args.query_movement is None or args.reference_movement is None:
+                raise ValueError("compare-variants requires --query-movement and --reference-movement")
+            result = export_comparison(args.query_movement, args.reference_movement, args.comparison_config, config.output_root,
+                query_reconstruction_path=args.query_reconstruction, reference_reconstruction_path=args.reference_reconstruction,
+                query_person_directory=args.query_person_model or args.person_model,
+                reference_person_directory=args.reference_person_model or args.person_model,
+                variants=tuple(args.comparison_variants), alignments=tuple(args.comparison_alignments))
+            print(json.dumps(result))
+            return 0 if result["status"] == "complete" else 1
         if args.command == "create-person-model":
             from .opensim_ik import create_person_model
             from .movement import MovementRecord
