@@ -313,11 +313,9 @@ def _aggregate(results, methods):
                 performances[case["performance_id"] or case["case_id"]].append(value)
             effects = []
             for performance in performances.values():
-                by_case = [[item["improvement"] for item in case.get("selected_effects", [])]
-                           for case in performance]
-                with_effects = [mean(items) for items in by_case if items]
-                if with_effects:
-                    effects.append(mean(with_effects))
+                by_case = [case["selected_effects"] for case in performance if case.get("selected_effects")]
+                if by_case:
+                    effects.append(mean(mean(item["improvement"] for item in items) for items in by_case))
             aggregates[f"{method}/{generator}"] = {
                 "case_statuses": dict(Counter(value["status"] for value in values)),
                 "performance_count": len(performances),
@@ -325,6 +323,11 @@ def _aggregate(results, methods):
                 "mean_performance_objective_improvement_when_selected": mean(effects) if effects else None,
                 "budget_exhaustions": sum(value.get("budget_exhaustions", 0) for value in values),
                 "evaluations": sum(value.get("evaluations", 0) for value in values),
+                "baseline_replays": sum(value.get("baseline_replays", 0) for value in values),
+                "action_statuses": dict(sum((Counter(value.get("action_statuses", {})) for value in values), Counter())),
+                "reasons": dict(sum((Counter(value.get("reasons", {})) for value in values
+                                      if isinstance(value.get("reasons"), dict)), Counter())),
+                "elapsed_s": sum(value["elapsed_s"] for value in values if value.get("elapsed_s") is not None),
             }
     return aggregates
 
@@ -369,6 +372,11 @@ def evaluate(output, protocol, *, selected=None, run=None, workers=1):
         run = _run_comparison(output, protocol, selected, workers)
     if run["protocol_sha256"] != semantic_hash(protocol):
         raise ValueError("Saved evaluation input uses a different protocol")
+    if any((case["route"], case["model"]) != ("P1", "K1") for case in run["cases"]):
+        raise ValueError("The primary factorial comparison requires P1/K1")
+    counts = Counter((case["case_id"], case["method"]) for case in run["cases"])
+    if not counts or any(counts[(case_id, method)] != 1 for case_id, _ in counts for method in METHODS):
+        raise ValueError("Controlled comparison requires both alignment methods once per case")
     cases = []
     for case in run["cases"]:
         try:
@@ -378,6 +386,13 @@ def evaluate(output, protocol, *, selected=None, run=None, workers=1):
                                                        "route", "model", "method")},
                           "status": "failed", "reasons": [str(exc)], "generators": {
                               name: {"status": "unavailable", "reasons": [str(exc)]} for name in GENERATORS}})
+    controlled = defaultdict(set)
+    for case in cases:
+        if case["status"] == "ok":
+            inputs = case["shared_inputs"]
+            controlled[case["case_id"]].add((inputs["query_interpretation"], inputs["reference_interpretation"]))
+    if any(len(hashes) > 1 for hashes in controlled.values()):
+        raise ValueError("Alignment conditions must share the same original-time interpretations")
     result = {"schema_version": 1, "protocol_sha256": semantic_hash(protocol),
               "scope": "development descriptive comparison", "cases": cases,
               "legacy_inversion": LEGACY_INVERSION,
