@@ -60,11 +60,11 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.4. Freeze the experiment manifest
 
-- **Status** Planned. **Depends on** S2.3.
+- **Status** Done. **Depends on** S2.3.
 - **Task** Implement manifest creation for development and held-out repetitions, references, camera views, person selection, and exclusions.
 - **Output** A machine-readable manifest with stable case IDs and reasons for reference selection.
 - **Check** Participant IDs do not cross partitions. Both views of one performance stay together. Every reference and repetition resolves to an audited source.
-- **Evidence** Pending.
+- **Evidence** [Frozen sample manifest](../experiment-manifest.md): `freeze-manifest` produced 80 cases from 40 performances, four development references, 33 development queries, 34 held-out queries and nine explicit exclusions. All source hashes were rechecked; all 18 tests passed, including source mutation rejection and reference leakage checks.
 
 ### S2.5. Read a repetition from video
 

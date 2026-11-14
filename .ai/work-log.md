@@ -106,3 +106,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 14:37] S2.3 dataset audit
 
 - Implemented a read-only dataset integrity and semantics audit with explicit unresolved reference conventions and regression checks.
+
+## [2026-11-14 14:41] S2.4 frozen experiment manifest
+
+- Implemented deterministic participant partitions and compatible-view references with source-integrity checks and explicit exclusions.

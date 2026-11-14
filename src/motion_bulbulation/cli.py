@@ -18,7 +18,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
     parser.add_argument("--output-dir", type=Path, help="Override the output directory (relative to the working directory)")
-    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data"], default="check-config")
+    parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "audit-data", "freeze-manifest"], default="check-config")
+    parser.add_argument("--audit", type=Path, default=Path("data/poc/audit.json"), help="Verified sample audit JSON")
     parser.add_argument("--video", type=Path, help="Input video for pose-smoke")
     parser.add_argument("--model", type=Path, default=Path("data/poc/models/pose_landmarker_full.task"), help="Pinned MediaPipe Full model path")
     parser.add_argument("--start-frame", type=int, default=130, help="Zero-based decoded video start frame")
@@ -31,6 +32,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config, args.output_dir)
+        if args.command == "freeze-manifest":
+            from .experiment_manifest import freeze_manifest
+            artifact = config.output_root / "manifest.json"
+            result = freeze_manifest(config.dataset_root, args.audit, artifact,
+                                     config.development_participant, config.held_out_participant)
+            print(json.dumps({"summary": result["summary"], "semantic_sha256": result["semantic_sha256"],
+                              "artifact": str(artifact)}))
+            return 0
         if args.command == "audit-data":
             from .data_audit import audit_dataset
             artifact = config.output_root / "audit.json"

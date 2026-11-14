@@ -60,11 +60,11 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.4. Ustalenie manifestu eksperymentu
 
-- **Status** Planned. **Zależności** S2.3.
+- **Status** Done. **Zależności** S2.3.
 - **Zadanie** Zaimplementuj tworzenie manifestu powtórzeń do opracowania metody i odłożonej oceny, wzorców, widoków, wyboru osoby i wykluczeń.
 - **Wynik** Manifest do odczytu maszynowego ze stałymi identyfikatorami przypadków i uzasadnieniem wyboru wzorców.
 - **Sprawdzenie** Osoby nie przechodzą między częściami podziału. Oba widoki jednego wykonania pozostają razem. Każdy wzorzec i powtórzenie wskazują źródło objęte audytem.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Zamrożony manifest próbki](../experiment-manifest.md): `freeze-manifest` zapisało 80 przypadków z 40 wykonań, cztery wzorce rozwojowe, 33 próby rozwojowe, 34 odłożone i dziewięć jawnych wykluczeń. Ponownie sprawdzono sumy źródeł; wszystkie 18 testów przeszło, w tym odrzucenie zmienionego źródła i kontrola przecieku wzorców.
 
 ### S2.5. Odczyt powtórzenia z nagrania
 
