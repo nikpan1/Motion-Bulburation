@@ -105,7 +105,8 @@ def build_criteria(deviations: dict, interpretation: dict, protocol: dict) -> di
                              "reason": "invalid_criterion", "detail": str(exc)})
     return make_record(
         "criteria", protocol, identities=deviations["identities"], timing=deviations["timing"],
-        sources={"deviations": semantic_hash(deviations), "interpretation": semantic_hash(interpretation)},
+        sources={**deviations["sources"], "deviations": semantic_hash(deviations),
+                 "interpretation": semantic_hash(interpretation)},
         units={"angles": "deg", "time": "s", "score": "dimensionless"},
         payload={"eligible": eligible, "excluded": excluded, "policy": protocol["criterion"]},
         status="ok" if eligible else "withheld",

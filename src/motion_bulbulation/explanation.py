@@ -10,10 +10,10 @@ LANGUAGES = ("en", "pl")
 PARAMETER_LABELS = {
     "left_knee_flexion": ("left knee flexion", "zgięcie lewego kolana"),
     "right_knee_flexion": ("right knee flexion", "zgięcie prawego kolana"),
-    "left_knee_shape_angle": ("left knee angle between modeled centers", "kąt lewego kolana wyznaczony ze środków stawów modelu"),
-    "right_knee_shape_angle": ("right knee angle between modeled centers", "kąt prawego kolana wyznaczony ze środków stawów modelu"),
-    "knee_angle_l": ("left knee flexion", "zgięcie lewego kolana"),
-    "knee_angle_r": ("right knee flexion", "zgięcie prawego kolana"),
+    "left_knee_shape_angle": ("left knee bend estimated from model joint centers", "zgięcie lewego kolana oszacowane ze środków stawów modelu"),
+    "right_knee_shape_angle": ("right knee bend estimated from model joint centers", "zgięcie prawego kolana oszacowane ze środków stawów modelu"),
+    "knee_angle_l": ("left knee flexion in the model", "zgięcie lewego kolana w modelu"),
+    "knee_angle_r": ("right knee flexion in the model", "zgięcie prawego kolana w modelu"),
 }
 DISPOSITIONS = {
     "no_change_or_improvement_below_margin": (
@@ -104,6 +104,20 @@ def _interpretation_claim(criterion: dict, path: str, sources: dict) -> dict | N
         _pointer("interpretation", "/payload/parameters/" + criterion["parameter"]))
 
 
+def _criterion_claim(proposals: dict, criterion: dict) -> dict | None:
+    payload = proposals["payload"].get("criteria", {}).get("payload", {})
+    criteria = payload.get("eligible", [])
+    for index, target in enumerate(criteria):
+        if target == criterion and "criteria" in proposals["sources"]:
+            return _claim("target_criterion", {
+                "criterion_id": target["criterion_id"], "parameter": target["parameter"],
+                "improvement_margin": payload["policy"]["improvement_margin"],
+                "purpose": "reduce_reference_discrepancy_under_the_experimental_objective",
+            }, _pointer("criteria", f"/payload/eligible/{index}"),
+                _pointer("criteria", "/payload/policy"))
+    return None
+
+
 def _selected_claims(episode: dict, criterion: dict, path: str) -> list:
     alternatives = episode.get("alternatives", [])
     chosen = [(i, item) for i, item in enumerate(alternatives)
@@ -179,8 +193,8 @@ def render_explanation(episode: dict, language: str) -> str:
         parameter = _parameter_name(interpretation["parameter"], language)
         query = _number(interpretation["query_mean_deg"], language)
         reference = _number(interpretation["reference_mean_deg"], language)
-        parts.append(f"Mean {parameter} was estimated at {query}° versus {reference}° in the matched reference."
-                     if english else f"Średnie {parameter} oszacowano na {query}°, a w dopasowanym wzorcu na {reference}°.")
+        parts.append(f"The estimated mean for {parameter} was {query}° versus {reference}° in the matched reference."
+                     if english else f"Dla parametru „{parameter}” średnia wyniosła {query}°, a w dopasowanym nagraniu wzorcowym {reference}°.")
     if episode["status"] == "selected" and {"proposed_change", "predicted_effect", "selection"}.issubset(claims):
         actions = []
         for coordinate, peak in claims["proposed_change"]["peak_native_changes_deg"].items():
@@ -195,8 +209,8 @@ def render_explanation(episode: dict, language: str) -> str:
         parameter = _parameter_name(effect["parameter"], language)
         improvement = _number(claims["selection"]["improvement"], language, 3)
         parts.append(
-            f"The model predicts a mean of {after}° for {parameter} and a score reduction of {improvement} for this adjustment alone."
-            if english else f"Model przewiduje średnio {after}° dla parametru „{parameter}” i spadek wyniku o {improvement} dla samej tej korekty."
+            f"For this adjustment alone, forward evaluation predicts a mean of {after}° for {parameter} and a reduction of {improvement} in the reference comparison score."
+            if english else f"Dla tej korekty ocenianej osobno model przewiduje średnio {after}° dla parametru „{parameter}” i spadek wyniku porównania ze wzorcem o {improvement}."
         )
     else:
         fallback = ("No adjustment was selected.", "Nie wybrano korekty.")
@@ -215,8 +229,10 @@ def build_explanations(proposals: dict, protocol: dict) -> dict:
         interpretation = _interpretation_claim(criterion, path, proposals["sources"])
         claims = [claim for claim in (observation, interpretation) if claim is not None]
         status, reason = episode["status"], episode["reason"]
+        if target := _criterion_claim(proposals, criterion):
+            claims.append(target)
         if status == "selected":
-            selected = _selected_claims(episode, criterion, path) if len(claims) == 2 else []
+            selected = _selected_claims(episode, criterion, path) if observation and interpretation else []
             if len(selected) == 3:
                 claims.extend(selected)
             else:
