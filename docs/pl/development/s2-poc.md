@@ -172,15 +172,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.18. Eksport raportu jednego przypadku
 
-- **Status** In progress. **Zależności** S2.5, S2.8, S2.10, S2.17.
+- **Status** Done. **Zależności** S2.5, S2.8, S2.10, S2.17.
 - **Zadanie** Wygeneruj statyczny raport HTML z klatkami wzorca i wejścia, wykresami cech, dopasowanymi momentami, wskazówkami i ich zapisanymi podstawami. Najpierw sprawdź rzeczywisty przypadek B0 i jawnie pokaż niedostępne wyniki biomechaniki; rzeczywiste rekordy B1/B2 zintegruj w S2.19.
 - **Wynik** Lokalny raport przypadku w `data/poc/runs/`.
 - **Sprawdzenie** Otwórz raport i sprawdź wykresy, obrazy, odnośniki do przesłanek oraz zgodność oznaczeń klatek z manifestem.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Statyczny raport przypadku](../case-report.md): `export-report` w `src/motion_bulbulation/report.py` wyeksportował rzeczywisty przypadek B0 do `data/poc/runs/s2-18/` z dwujęzycznym HTML, dokładnym tekstem wskazówek, oryginalnymi klatkami, wykresami cech i lokalnymi dowodami JSON. Obie pełne strony obejrzano po renderowaniu w Edge headless; działają 32 odsyłacze na język, a wszystkie 11 PNG dokładnie odpowiada ponownemu odczytowi wideo. B1/B2 są jawnie nieobecne. `.venv/Scripts/python.exe -m pytest -q` przeszedł wszystkie 182 testy na hoście po błędzie DLL OpenSim w piaskownicy.
 
 ### S2.19. Odtwarzalne uruchomienie całej próbki
 
-- **Status** Planned. **Zależności** S2.4, S2.14, S2.16, S2.18.
+- **Status** In progress. **Zależności** S2.4, S2.14, S2.16, S2.18.
 - **Zadanie** Dodaj polecenie zbiorcze dla manifestu i wariantów B0/B1/B2 z jawnym filtrem części danych. Najpierw wykonaj część do opracowania metody, a porównanie na odłożonych danych pozostaw do S2.26. Oddzielnie oznaczaj wyniki diagnostyczne z trajektorii referencyjnych i wyniki z wejścia wideo.
 - **Wynik** Raporty przypadków i podsumowanie maszynowe zapisujące konfigurację, czasy, błędy i wstrzymane wskazówki.
 - **Sprawdzenie** Każdy przypadek z wybranej części ma wynik. Sprawdź przekazanie rzeczywistych rekordów B1/B2 do raportu z właściwym źródłem i statusem walidacji. Ponowne uruchomienie używa poprawnie zapisanej inferencji. Błąd jednego przypadku jest odnotowany, a pozostałe kończą się; przebieg na części do opracowania metody nie czyta odłożonych danych referencyjnych do oceny.

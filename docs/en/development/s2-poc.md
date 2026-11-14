@@ -172,15 +172,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.18. Export a report for one case
 
-- **Status** In progress. **Depends on** S2.5, S2.8, S2.10, S2.17.
+- **Status** Done. **Depends on** S2.5, S2.8, S2.10, S2.17.
 - **Task** Generate a static HTML report with reference and input frames, feature plots, aligned moments, suggestions and recorded evidence. Verify a real B0 case first and show unavailable biomechanical results explicitly; integrate real B1/B2 records in S2.19.
 - **Output** A local case report under `data/poc/runs/`.
 - **Check** Open the report and verify that plots, images, and evidence links resolve and frame labels match the manifest.
-- **Evidence** Pending.
+- **Evidence** [Static case report](../case-report.md): `export-report` in `src/motion_bulbulation/report.py` exported the real B0 case to `data/poc/runs/s2-18/` with bilingual HTML, exact feedback, original-frame images, feature plots and local JSON evidence. Both full pages were visually inspected using headless Edge; 32 links per language resolve and all 11 PNGs exactly match fresh video decoding. B1/B2 are explicitly absent. `.venv/Scripts/python.exe -m pytest -q` passed all 182 tests on the host after the sandbox OpenSim DLL failure.
 
 ### S2.19. Run the complete sample reproducibly
 
-- **Status** Planned. **Depends on** S2.4, S2.14, S2.16, S2.18.
+- **Status** In progress. **Depends on** S2.4, S2.14, S2.16, S2.18.
 - **Task** Add a batch command over the manifest and B0/B1/B2 variants, supporting an explicit partition filter. Execute the development partition first and leave the held-out comparison to S2.26. Keep reference-input diagnostic results and video-input results separately identified.
 - **Output** Per-case reports and a machine-readable run summary recording configuration, timings, failures, and withheld feedback.
 - **Check** Every case in the requested partition has an outcome. Verify real B1/B2 records reach the report with the correct source and validation status. A rerun reuses valid cached inference. One failing case is recorded and the remaining cases finish; the development run does not read held-out evaluation targets.

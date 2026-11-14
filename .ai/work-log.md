@@ -162,3 +162,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 16:23] S2.17 evidence-based bilingual feedback
 
 - Added deterministic Polish and English feedback that validates recorded numbers and preserves proposed, accepted, rejected, withheld and within-tolerance outcomes.
+
+## [2026-11-14 16:36] S2.18 static case reports
+
+- Implemented bilingual static reports with exact source frames, measurement plots, feedback evidence links, and verified local rendering.
