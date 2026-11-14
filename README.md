@@ -4,6 +4,8 @@ Motion-Bulbulation analyzes human movement during exercise using computer vision
 
 Project concept ([English](docs/en/concept.md), [Polski](docs/pl/concept.md))
 
+Initial data ([English](docs/en/data.md), [Polski](docs/pl/data.md))
+
 ## Concept visualizations
 
 ### How it works

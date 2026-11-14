@@ -23,3 +23,12 @@ This log records key project findings shared by AI with the user.
 ## [2026-11-14 11:54] Scope of explainability
 
 - The NIST report informs whether an explanation faithfully conveys the basis for a recommendation, while experts separately assess feedback clarity.
+
+## [2026-11-14 12:25] Architecture and literature findings
+
+- The proposed comparison isolates biomechanical reconstruction and correction validation through three analysis variants.
+- The preliminary review includes recent monocular biomechanics preprints and actionable feedback methods while leaving the novelty of the exact research comparison open.
+
+## [2026-11-14 12:35] REHAB24-6 starting data
+
+- The local sample contains two participants, four videos, and 40 repetitions with 27 correct and 13 incorrect labels, occupying approximately 133 MB.

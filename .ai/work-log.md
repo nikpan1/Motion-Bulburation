@@ -50,3 +50,16 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 12:09] Preliminary abstract and reviewer availability
 
 - Removed the commitment to expert review from both abstracts and documented reviewer availability as an open dependency in the research plan.
+
+## [2026-11-14 12:16] Next research planning steps
+
+- Added matching steps for a high-level system outline and a preliminary review of literature and existing solutions.
+
+## [2026-11-14 12:25] Preliminary architecture and literature review
+
+- Two agents produced bilingual architecture and literature documents with a mirrored preliminary bibliography, and the development plan now links the completed initial analyses.
+
+## [2026-11-14 12:35] Initial dataset sample
+
+- Downloaded and checksum-verified two REHAB24-6 squat recordings with both camera views, joint trajectories, annotations, and provenance into the Git-ignored data directory.
+- Added bilingual dataset documentation describing the sample and its intended development use.
