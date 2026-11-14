@@ -4,7 +4,7 @@
 
 ## Stan bieżący
 
-Trwa kolejna implementacja przez subagentów. Ukończono 10 z 26 zadań; aktywne zadanie: S2.11. Statusy zadań i dowody weryfikacji znajdują się w [S2](s2-poc.md).
+Trwa kolejna implementacja przez subagentów. Ukończono 11 z 26 zadań; aktywne zadanie: S2.12. Statusy zadań i dowody weryfikacji znajdują się w [S2](s2-poc.md).
 
 Wywołano AI-DLC, ale uruchomienie nadal się nie powiodło: narzędzie sugeruje `next --propose poc --request <id>`, a następnie odrzuca `poc` jako niedozwoloną wartość. Nie pominięto stanu procesu ani nie oznaczono go jako ukończonego. Implementacja trwa zgodnie z jawnym poleceniem samodzielnej realizacji wszystkich zadań.
 

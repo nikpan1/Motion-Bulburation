@@ -134,3 +134,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 15:04] S2.10 linear time alignment
 
 - Added normalized-progress comparisons with original frame mappings, preserved durations and no interpolation across missing observations.
+
+## [2026-11-14 15:10] S2.11 bounded dynamic time warping
+
+- Added reproducible bounded DTW paths, fixed knee costs and explicit failures for insufficient observations or native gaps.

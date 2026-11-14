@@ -116,11 +116,11 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.11. Implement constrained DTW
 
-- **Status** Planned. **Depends on** S2.10.
+- **Status** Done. **Depends on** S2.10.
 - **Task** Add a monotonic, bounded alignment option using the same valid features and an explicit missing-data rule.
 - **Output** A DTW path, matched frame pairs, and alignment diagnostics.
 - **Check** Validate identical and time-warped synthetic sequences. An impossible path or insufficient valid observations produces an explicit failure.
-- **Evidence** Pending.
+- **Evidence** [Bounded DTW](../alignment.md#bounded-dtw): `align-dtw` ran the development pair at radii 5, 10 and 15, saving monotonic paths, original-frame mappings and diagnostics under `data/poc/runs/s2-11/`. Fixed knee costs exclude unavailable trunk data; gaps produce explicit failures. All 95 tests passed, including nonlinear time warping, deterministic ties and native gaps hidden by resampling.
 
 ### S2.12. Import the first existing biomechanical model
 

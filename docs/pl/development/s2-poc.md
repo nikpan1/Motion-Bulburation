@@ -116,11 +116,11 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.11. Dopasowanie DTW z ograniczeniami
 
-- **Status** Planned. **Zależności** S2.10.
+- **Status** Done. **Zależności** S2.10.
 - **Zadanie** Dodaj monotoniczne dopasowanie z ograniczonym zakresem, oparte na tych samych poprawnych cechach i jawnej regule obsługi braków.
 - **Wynik** Ścieżka DTW, pary klatek i diagnostyka dopasowania.
 - **Sprawdzenie** Zweryfikuj identyczne i zmienione czasowo sekwencje syntetyczne. Niemożliwa ścieżka lub zbyt mało poprawnych obserwacji daje jawny błąd.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Ograniczone DTW](../alignment.md#ograniczone-dtw): `align-dtw` przetworzył parę rozwojową dla promieni 5, 10 i 15, zapisując monotoniczne ścieżki, mapowania klatek i diagnostykę w `data/poc/runs/s2-11/`. Stały koszt kolan pomija niedostępne dane tułowia; luki dają jawny błąd. Przeszło wszystkich 95 testów, w tym nieliniowe odkształcenie czasu, deterministyczne remisy i luki źródłowe ukryte przez próbkowanie.
 
 ### S2.12. Import pierwszego gotowego modelu biomechanicznego
 
