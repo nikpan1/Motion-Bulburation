@@ -135,3 +135,9 @@ This log records key project findings shared by AI with the user.
 - With linear alignment, the model-guided generator selected changes in 29 P4 cases and the five-frame rule selected changes in two cases under the frozen checks.
 - The compatibility run retained normalized P2 units, and the S3 evaluation verified 3,764 links from explanation claims to evidence.
 - Both the controlled comparison and the spatial demonstration describe modeled effects, while independent feedback quality remains unevaluated.
+
+## [2026-11-14 22:16] S3 explanation and replay findings
+
+- Both original demonstration clips decode at 30 frames per second, and phase synchronization changed the apparent playback speed.
+- The P4 content audit passed 13,422 checks on regenerated bilingual explanations, while the qualitative review surfaced sensitivity to alignment and pose estimation.
+- The replacement demonstration compares distinct repetitions with 90 and 71 native model frames, including observation-constrained arm motion.

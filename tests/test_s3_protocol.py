@@ -6,6 +6,17 @@ from motion_bulbulation.s3_protocol import (
 )
 
 
+def test_full_body_protocol_is_separate_from_original_evaluation(tmp_path):
+    full_body = load_s3_protocol(CONFIG_ROOT / "full-body.json")
+    assert full_body["parameters"]["full_body_fit"] == "s3-full-body-ik-1"
+    evaluation = load_s3_protocol(CONFIG_ROOT / "evaluation.json", evaluation=True)
+    evaluation["parameters"] = full_body["parameters"]
+    path = tmp_path / "evaluation.json"
+    write_json(path, evaluation)
+    with pytest.raises(ValueError, match="original S3 fit"):
+        load_s3_protocol(path, evaluation=True)
+
+
 def test_s3_protocol_isolated_and_pending(tmp_path):
     protocol = load_s3_protocol(CONFIG_ROOT / "draft.json")
     with pytest.raises(ValueError, match="requires a frozen"):

@@ -6,7 +6,7 @@ import numpy as np
 
 from .experiment_manifest import semantic_hash
 from .interpretation import load_interpretation_model
-from .s3_protocol import CONFIG_ROOT, read_json
+from .s3_protocol import CONFIG_ROOT, FULL_BODY_FIT, read_json
 from .validation import POLICY, replay_coordinates
 
 SCENE_REVISION = "native-model-scene-1"
@@ -145,7 +145,14 @@ def export_scene(interpretation: dict, person_directory: Path, definitions: dict
     """Reproduce each saved native frame, including evaluated correction frames."""
     payload = interpretation['payload']
     source = interpretation['identities']['input']
-    person, adapter = load_interpretation_model(person_directory, source['route'])
+    full_body = payload.get('full_body_fit')
+    if full_body is not None:
+        from .full_body_ik import load_full_body_model
+        if full_body['revision'] != FULL_BODY_FIT:
+            raise ValueError("Unsupported full-body scene model revision")
+        person, adapter = load_full_body_model(person_directory, source['route'])
+    else:
+        person, adapter = load_interpretation_model(person_directory, source['route'])
     if (person['semantic_sha256'] != source['model_sha256']
             or person['model_sha256'] != interpretation['sources']['scaled_model']
             or person['descriptor']['person_id'] != source['person_id']
@@ -154,6 +161,14 @@ def export_scene(interpretation: dict, person_directory: Path, definitions: dict
     segments, length = _geometry(adapter, definitions)
     original = interpretation['timing']['input']
     timing = dict(zip(original['frame_indices'], original['timestamps_s'], strict=True))
+    if full_body is not None:
+        for name, segment in segments.items():
+            supported = full_body['segment_support'][name]
+            known_states = {'unavailable', 'assumed', 'observation_constrained', 'partially_constrained'}
+            if len(supported) != len(timing) or any(value not in known_states for value in supported):
+                raise ValueError(f"Invalid full-body support mask for {name}")
+            segment['supported_frames'] = [index for index, state in zip(timing, supported)
+                                           if state in {'observation_constrained', 'partially_constrained'}]
     frames = {}
     track = zip(timing.items(), payload['native_coordinates'], payload['positions'], strict=True)
     for (index, timestamp), coordinates, positions in track:
@@ -174,6 +189,7 @@ def export_scene(interpretation: dict, person_directory: Path, definitions: dict
         'thigh_length': length, 'joint_radius': definitions['joint_radius_thigh'] * length,
         'native_replay_tolerance': REPLAY_TOLERANCE, 'attachment_tolerance': ATTACHMENT_TOLERANCE,
         'parameters': payload['parameters'],
+        **({'full_body_fit': full_body} if full_body is not None else {}),
         'neutral': {'bodies': {b.getName(): affine(b.getTransformInGround(adapter.initial_state)).tolist()
                                for b in adapter.model.getBodySet()},
                     'landmarks': adapter.landmarks(adapter.initial_state).tolist()},

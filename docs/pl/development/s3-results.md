@@ -10,7 +10,7 @@ Polecenia korzystają z oryginalnych nagrań i sprawdzonych artefaktów pozy, ka
 
 ```powershell
 .venv/Scripts/python.exe -m motion_bulbulation.s3_benchmark
-.venv/Scripts/python.exe -m motion_bulbulation run-s3 --case PM_038-r015-c18 --case PM_038-r002-c17 --method dtw --method linear --output data/poc/runs/s3/local-demo
+.venv/Scripts/python.exe -m motion_bulbulation run-s3 --protocol configs/s3/draft.json --case PM_038-r015-c18 --case PM_038-r002-c17 --method dtw --method linear --output data/poc/runs/s3/local-demo
 .venv/Scripts/python.exe -m motion_bulbulation.s3_evaluation compare --workers 6
 .venv/Scripts/python.exe -m motion_bulbulation.s3_evaluation compatibility --case PM_038-r002-c17 --case PM_038-r015-c18 --workers 3
 .venv/Scripts/python.exe -m motion_bulbulation export-viewer --run-dir data/poc/runs/s3/local-demo --output-dir data/poc/viewer
@@ -69,4 +69,23 @@ Testy Pythona przeszły po wczytaniu OpenSim przed pytest, co pozwoliło ominą�
 ```powershell
 .venv/Scripts/python.exe -c 'import opensim, pytest; raise SystemExit(pytest.main(["--basetemp", "data/poc/s3-final-preload"]))'
 node --test tests/viewer.test.cjs
+```
+
+## Dopasowanie całego ciała i podgląd
+
+Nowe analizy S3 używają `configs/s3/full-body.json`. Pierwotne porównanie P4 zachowuje `configs/s3/evaluation.json` z pierwotnym dopasowaniem modelu. Rekonstrukcja całego ciała korzysta z oryginalnych obserwacji pozy i tych samych stałych kalibracji osoby.
+
+Odtwarzacz domyślnie zachowuje źródłową prędkość obu nagrań. Opcja **Wspólna faza ruchu** synchronizuje je według zapisanego dopasowania. W **Wyjaśnieniach** tekst, wybrany przedział i odsyłacze do danych są widoczne nad klipami. Przycisk **Pokaż porównaną chwilę** zatrzymuje oba filmy i przechodzi do zapisanej pary chwil.
+
+Nowy lokalny przykład pokazuje nienakładające się powtórzenia PM_038-r018-c18 i PM_038-r011-c18. Oba odczytano z częstotliwością 30 kl./s. Dane zawierają odmienną adnotację dla każdej próby. Adnotacja dotyczy całego powtórzenia. [Instrukcja podglądu](../interactive-viewer.md)
+
+Dopasowanie całego ciała korzysta z obserwacji barków, łokci i nadgarstków po obu stronach oraz punktów dłoni i stóp w P1, obok dotychczasowych punktów tułowia i nóg. W parze P1/K1 dopasowano i odtworzono 90 klatek próby i 71 wzorca. Oba łokcie w próbie miały podstawy do oceny odpowiednio w 88/90 i 90/90 klatkach. We wzorcu prawy łokieć miał wsparcie w 64/71 klatkach, a prawy nadgarstek w 49/71. Podgląd rozróżnia dopasowane, częściowo uzasadnione i założone ustawienia. K1/K2 nie mają osobnego stawu głowy ani palców. Obrót osiowy przedramion, kąty dłoni i stóp bez danych P2 oraz nieskalibrowana trajektoria bezwzględna pozostają założone lub niedostępne. Odtwarzacz i dane obejmują dopasowaną górę ciała. Dotychczasowe reguły wyznaczają korekty kolan. [Dowody dopasowania](../../../data/poc/runs/s3/full-body-fit-evidence.json)
+
+Poprawione komunikaty podają czas od początku powtórzenia, stronę, kierunek, największą zmianę w modelu i przewidywaną średnią. Audyt odtworzył tekst na podstawie zamrożonych propozycji P4 i przeszedł 13 422 kontrole w 66 warunkach. Osobno sprawdzono zapisane komunikaty po dopasowaniu całego ciała. Przegląd jakościowy sześciu przykładów P4 i dwóch z dopasowaniem całego ciała wykazał, że dopasowanie czasowe może zdecydować o pojawieniu się wskazówki, a estymator pozy może zmienić stronę wybranego kolana. Niezależna ocena przydatności pozostaje otwarta. [Audyt P4](../../../data/poc/runs/s3/explanation-content-audit.json) · [Ocena przykładów](../../../data/poc/runs/s3/explanation-editorial-review.json)
+
+```powershell
+.venv/Scripts/python.exe -m motion_bulbulation run-s3 --case PM_038-r018-c18 --method linear --method dtw --output data/poc/runs/s3/full-body-replay
+.venv/Scripts/python.exe -m motion_bulbulation export-viewer --run-dir data/poc/runs/s3/full-body-replay --case PM_038-r018-c18 --output-dir data/poc/viewer
+.venv/Scripts/python.exe -m motion_bulbulation serve-viewer --output-dir data/poc/viewer --port 8769
+.venv/Scripts/python.exe -m motion_bulbulation.s3_explanation_audit --rerender
 ```

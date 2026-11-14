@@ -11,7 +11,7 @@ from .movement import MovementRecord
 from .s3_alignment import align_observations, cached_observation_features
 from .s3_benchmark import checked_observation
 from .s3_protocol import (
-    CONFIG_ROOT, REPOSITORY, RUN_ROOT, checkpoint_key, load_s3_protocol, output_directory, read_json,
+    CONFIG_ROOT, FULL_BODY_FIT, REPOSITORY, RUN_ROOT, checkpoint_key, load_s3_protocol, output_directory, read_json,
     verify_baseline, write_json,
 )
 from .s3_records import load_record, save_record
@@ -19,7 +19,8 @@ from .s3_records import load_record, save_record
 BASELINE = RUN_ROOT.parent / "s2-26"
 STAGE_REVISION = "s3-alignment-checkpoint-1"
 INTERPRETATION_REVISION = "s3-interpretation-checkpoint-1"
-ANALYSIS_REVISION = "s3-analysis-checkpoint-2"
+FULL_BODY_CHECKPOINT_REVISION = "full-body-interpretation-1"
+ANALYSIS_REVISION = "s3-analysis-checkpoint-4"
 
 
 def baseline_cases(baseline: Path, selected: list[str] | None) -> list[dict]:
@@ -119,6 +120,8 @@ def fit_interpretation(output, baseline, report, role, protocol):
 
     route, model = report["route"], report["model"]
     original = MovementRecord.load(Path(report["inputs"][role]["world"]))
+    if protocol["parameters"].get("full_body_fit") == FULL_BODY_FIT:
+        return fit_full_body_interpretation(output, baseline, report, role, protocol, original)
     case = report["case_id"]
     outcome = read_json(baseline / "cases" / case / "outcome.json")
     fit = outcome["fits"][f"{route}-{model}-{role}"]
@@ -157,6 +160,40 @@ def fit_interpretation(output, baseline, report, role, protocol):
     return interpretation
 
 
+def fit_full_body_interpretation(output, baseline, report, role, protocol, original):
+    from .comparison import person_model_identity
+    from .full_body_ik import fit_full_body, interpret_full_body
+
+    route, model = report["route"], report["model"]
+    expected = report["_expected_models"][role]
+    calibration = read_json(baseline / "calibration.json")
+    person = Path(calibration[str(expected["person_id"])][route]["models"][model]["directory"]).resolve()
+    if (not person.is_relative_to(REPOSITORY / "data" / "poc" / "person-models")
+            or person_model_identity(person) != expected):
+        raise ValueError(f"{role} full-body fit does not use the recorded person calibration")
+    files = {str(person / name): digest(person / name) for name in ("person.json", "scaled.osim")}
+    frozen = report["_expected_fit_hashes"]
+    if frozen and any(frozen.get(path) != checksum for path, checksum in files.items()):
+        raise ValueError(f"{role} full-body calibration differs from the frozen S2 checksums")
+    report["inputs"][role]["person_model"] = str(person)
+    report["inputs"][role]["fit_provenance"] = FULL_BODY_FIT
+    report["checksums"].update(files)
+    key = checkpoint_key(protocol, FULL_BODY_CHECKPOINT_REVISION,
+                         {"solver": FULL_BODY_FIT, "observations": semantic_hash(original.to_dict()),
+                          "calibration": files})
+    cached = output / "interpretation-cache" / key / "checkpoint.json"
+    if cached.is_file():
+        value = read_json(cached)
+        interpretation = value["record"]
+        if semantic_hash(interpretation) != value["sha256"]:
+            raise ValueError("Full-body interpretation checkpoint checksum differs")
+        return interpretation
+    reconstruction, diagnostics = fit_full_body(original, person, protocol)
+    interpretation = interpret_full_body(original, reconstruction, diagnostics, person, protocol)
+    write_json(cached, {"record": interpretation, "sha256": semantic_hash(interpretation)})
+    return interpretation
+
+
 def run_downstream(output, baseline, report, alignment, protocol):
     from .correspondence import pair_parameters
     from .deviations import identify_deviations
@@ -174,7 +211,11 @@ def run_downstream(output, baseline, report, alignment, protocol):
     deviations = identify_deviations(paired, protocol)
     write_artifact(report, directory, "deviations", deviations)
     person = Path(report["inputs"]["query"]["person_model"])
-    _, adapter = load_interpretation_model(person, report["route"])
+    if protocol["parameters"].get("full_body_fit") == FULL_BODY_FIT:
+        from .full_body_ik import load_full_body_model
+        _, adapter = load_full_body_model(person, report["route"])
+    else:
+        _, adapter = load_interpretation_model(person, report["route"])
     started = perf_counter()
     proposals = generate_proposals(adapter, query, deviations, protocol)
     report["model_generation_elapsed_s"] = perf_counter() - started
@@ -265,8 +306,8 @@ def run_s3(output, protocol, *, selected=None, route="P1", model="K1", methods=(
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="motion-bulbulation run-s3", description=__doc__)
-    parser.add_argument("--output", type=Path, default=RUN_ROOT / "local")
-    parser.add_argument("--protocol", type=Path, default=CONFIG_ROOT / "draft.json")
+    parser.add_argument("--output", type=Path, default=RUN_ROOT / "full-body-local")
+    parser.add_argument("--protocol", type=Path, default=CONFIG_ROOT / "full-body.json")
     parser.add_argument("--case", action="append", dest="cases")
     parser.add_argument("--route", choices=["P1", "P2"], default="P1")
     parser.add_argument("--model", choices=["K1", "K2"], default="K1")

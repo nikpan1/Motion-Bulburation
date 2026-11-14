@@ -219,3 +219,8 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 21:47] S3 spatial demonstration
 
 - Added native segment replay, a local WebGL presentation mode and a verified demonstration with saved scenes, correction effects and playback measurements.
+
+## [2026-11-14 22:16] S3 feedback and full-body replay
+
+- Made explanation text and phase navigation visible beside the recordings and enabled default playback at original clip speed.
+- Added full-body observation fitting and segment support masks, published a clearer pair of recordings and verified the new scene and explanation in Chrome.

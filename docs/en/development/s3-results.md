@@ -10,7 +10,7 @@ The commands use the original video sample and verified S2.26 pose, calibration 
 
 ```powershell
 .venv/Scripts/python.exe -m motion_bulbulation.s3_benchmark
-.venv/Scripts/python.exe -m motion_bulbulation run-s3 --case PM_038-r015-c18 --case PM_038-r002-c17 --method dtw --method linear --output data/poc/runs/s3/local-demo
+.venv/Scripts/python.exe -m motion_bulbulation run-s3 --protocol configs/s3/draft.json --case PM_038-r015-c18 --case PM_038-r002-c17 --method dtw --method linear --output data/poc/runs/s3/local-demo
 .venv/Scripts/python.exe -m motion_bulbulation.s3_evaluation compare --workers 6
 .venv/Scripts/python.exe -m motion_bulbulation.s3_evaluation compatibility --case PM_038-r002-c17 --case PM_038-r015-c18 --workers 3
 .venv/Scripts/python.exe -m motion_bulbulation export-viewer --run-dir data/poc/runs/s3/local-demo --output-dir data/poc/viewer
@@ -69,4 +69,23 @@ The Python suite passed with OpenSim loaded before pytest to avoid an intermitte
 ```powershell
 .venv/Scripts/python.exe -c 'import opensim, pytest; raise SystemExit(pytest.main(["--basetemp", "data/poc/s3-final-preload"]))'
 node --test tests/viewer.test.cjs
+```
+
+## Full-body follow-up and playback
+
+New S3 analyses use `configs/s3/full-body.json`. The original P4 factorial comparison retains `configs/s3/evaluation.json` and its original model fit. Full-body reconstruction uses original video pose observations and the same fixed person calibrations.
+
+The updated player uses the original playback rate of both recordings by default. Choose **Wspólna faza ruchu** to synchronize the recordings by the saved alignment. In **Wyjaśnienia**, the text, selected interval and source links appear above the clips. **Pokaż porównaną chwilę** pauses both videos and seeks to the saved correspondence.
+
+The new local example uses non-overlapping repetitions PM_038-r018-c18 and PM_038-r011-c18. Both clips were decoded at 30 frames/s. The dataset marks the complete repetitions differently. That annotation describes each whole repetition. [Interactive replay guide](../interactive-viewer.md)
+
+The full-body fit uses bilateral shoulder, elbow and wrist observations, and P1 hand and foot landmarks, in addition to the original torso and leg points. In this P1/K1 pair, 90 query and 71 reference frames were fit and replayed. The two elbows in the query had support in 88/90 and 90/90 frames. The reference right elbow had support in 64/71 frames and the right wrist in 49/71. The renderer distinguishes fitted, partially supported and assumed articulation. K1/K2 lack independent head and finger joints. Forearm roll, the missing P2 hand and foot angles, and the uncalibrated absolute trajectory remain assumptions or unavailable. The fitted upper body is displayed and reported. The existing proposal policy generates knee corrections. [Full-body fit evidence](../../../data/poc/runs/s3/full-body-fit-evidence.json)
+
+The updated bilingual text gives time relative to the repetition, side, direction, the largest modeled adjustment and the predicted mean. An automated audit regenerated the text from the frozen P4 proposal evidence and passed 13,422 checks across 66 conditions. Separate checks read the actual full-body explanation files. A qualitative review of six P4 examples and two full-body examples found that alignment can change whether a suggestion appears and pose estimation can change which knee is selected. Independent evaluation of usefulness remains open. [P4 content audit](../../../data/poc/runs/s3/explanation-content-audit.json) · [Example review](../../../data/poc/runs/s3/explanation-editorial-review.json)
+
+```powershell
+.venv/Scripts/python.exe -m motion_bulbulation run-s3 --case PM_038-r018-c18 --method linear --method dtw --output data/poc/runs/s3/full-body-replay
+.venv/Scripts/python.exe -m motion_bulbulation export-viewer --run-dir data/poc/runs/s3/full-body-replay --case PM_038-r018-c18 --output-dir data/poc/viewer
+.venv/Scripts/python.exe -m motion_bulbulation serve-viewer --output-dir data/poc/viewer --port 8769
+.venv/Scripts/python.exe -m motion_bulbulation.s3_explanation_audit --rerender
 ```

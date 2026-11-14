@@ -15,6 +15,7 @@ RUN_ROOT = REPOSITORY / "data" / "poc" / "runs" / "s3"
 REVISION = "model-guided-1"
 SECTIONS = {"alignment", "parameters", "quality", "criterion", "search", "evaluation"}
 ROUTES = {"P1/K1", "P1/K2", "P2/K1", "P2/K2"}
+FULL_BODY_FIT = "s3-full-body-ik-1"
 
 
 def read_json(path: Path) -> dict:
@@ -101,7 +102,12 @@ def _validate_alignment(policy: dict, *, frozen: bool) -> None:
 def _validate_parameters(policy: dict) -> None:
     from .parameter_registry import REVISION as REGISTRY_REVISION
 
-    _require_fields(policy, ("registry", "supported_routes"), "parameter registry")
+    fields = {"registry", "supported_routes"}
+    if isinstance(policy, dict) and "full_body_fit" in policy:
+        fields.add("full_body_fit")
+        if policy["full_body_fit"] != FULL_BODY_FIT:
+            raise ValueError("Unsupported S3 full-body fit revision")
+    _require_fields(policy, fields, "parameter registry")
     if policy["registry"] != REGISTRY_REVISION:
         raise ValueError("Unsupported S3 parameter registry revision")
     _list_of(policy["supported_routes"], ROUTES, "parameter routes")
@@ -175,6 +181,8 @@ def load_s3_protocol(path: Path, *, evaluation: bool = False) -> dict:
     if protocol["search"] is not None:
         validate_search(protocol["search"])
     if protocol["evaluation"] is not None:
+        if "full_body_fit" in protocol["parameters"]:
+            raise ValueError("The frozen P4 factorial evaluation uses the original S3 fit")
         _validate_evaluation(protocol["evaluation"], routes)
     return protocol
 
