@@ -106,7 +106,7 @@ class OpenSimModel:
         stations = {}
         for name, frame in self.frames.items():
             transform = frame.findTransformInBaseFrame()  # Retain SWIG owner while reading its Vec3.
-            stations[name] = {**OBSERVATIONS[name], "frame_path": frame.getAbsolutePathString(),
+            stations[name] = {**OBSERVATIONS.get(name, {}), "frame_path": frame.getAbsolutePathString(),
                               "body": frame.findBaseFrame().getName(),
                               "body_local_position_m": _vec(transform.p())}
         coords = []
@@ -120,7 +120,7 @@ class OpenSimModel:
             "software": {"opensim": version("opensim"), "build": self.osim.GetVersionAndDate()},
             "bodies": [{"name": b.getName(), "mass_kg": b.getMass()} for b in self.model.getBodySet()],
             "coordinates": coords, "constraints": self.couplings,
-            "observation_mapping": stations, "mapping_revision": MAPPING_REVISION,
+            "observation_mapping": stations, "mapping_revision": getattr(self, "full_body_fit_revision", MAPPING_REVISION),
             "gravity_m_s2": _vec(self.model.getGravity()),
             "geometry_dependencies": "External display meshes are not required for headless position evaluation; visualization is disabled.",
             "mapping_limitations": "Parent joint-frame origins approximate visual joint centers, not skin markers. Native knee translations can change knee-to-ankle center distance while attached body stations remain rigid.",
