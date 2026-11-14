@@ -151,11 +151,11 @@ Wszystkie zadania poniżej zaczynają ze statusem **Planned** i **Dowodem wykona
 
 ### S3.10. Zastosuj jedno dopasowanie do parametrów interpretacji
 
-- **Status** Planned. **Zależności** S3.9.
+- **Status** Implemented. **Zależności** S3.9.
 - **Zadanie** Przenieś ścieżkę DTW z obserwacji na oryginalne rekordy interpretacji próby i wzorca, zachowując pełne dopasowania i jawną zasadę interpolacji lub agregacji.
 - **Wynik** `correspondence.py` i sparowane rekordy parametrów z sumami kontrolnymi źródeł dopasowania oraz interpretacji.
 - **Sprawdzenie** Różne długości i dopasowania wiele-do-jednego prowadzą do zapisanych oryginalnych klatek; luki pozostają niepoprawne; zmiana B0/B1 lub generatora nie może po cichu przeliczać wspólnej ścieżki.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** `correspondence.py` zachowuje wszystkie pary siatki, stosuje medianę w oryginalnym czasie zapytania i wymaga wiarygodnych klatek odniesienia. Test potwierdził różne czasy trwania, powiązania źródeł i niedostępne przedziały.
 
 ### S3.11. Wykryj przedziały odchyleń mających podstawy do oceny
 

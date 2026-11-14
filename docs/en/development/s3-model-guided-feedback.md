@@ -151,11 +151,11 @@ Every task below starts as **Planned**, with **Evidence: Pending**. Dependencies
 
 ### S3.10. Apply one correspondence to interpreted parameters
 
-- **Status** Planned. **Depends on** S3.9.
+- **Status** Implemented. **Depends on** S3.9.
 - **Task** Map the observation-derived DTW path onto the original query/reference interpretation records, preserving full matches and an explicit interpolation/aggregation policy.
 - **Output** `correspondence.py` and paired semantic-parameter records with both alignment-source and interpretation-source hashes.
 - **Check** Unequal durations and many-to-one matches resolve to the recorded original frames; gaps remain invalid; B0/B1 or generator changes cannot silently recompute the shared path.
-- **Evidence** Pending.
+- **Evidence** `correspondence.py` keeps all grid matches, applies their median at each original query time and requires supported reference brackets. The focused test verified unequal durations, source links and unsupported intervals.
 
 ### S3.11. Identify supported deviation episodes
 
