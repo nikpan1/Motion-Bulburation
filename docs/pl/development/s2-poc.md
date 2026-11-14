@@ -164,15 +164,15 @@ Stosuj [audyt samodzielności i zasady wykonania](autonomous-execution.md) dotyc
 
 ### S2.17. Tworzenie komunikatów z zapisanych przesłanek
 
-- **Status** In progress. **Zależności** S2.15.
+- **Status** Done. **Zależności** S2.15.
 - **Zadanie** Utwórz krótkie deterministyczne szablony tekstowe dla sugestii B0/B1, wyników walidacji B2 i przypadków z niewystarczającymi przesłankami. Sprawdź formatowanie na jawnie syntetycznych rekordach propozycji przed udostępnieniem rzeczywistej walidacji.
 - **Wynik** Komunikat powiązany z propozycją, regułą, pomiarami i wynikiem walidacji.
 - **Sprawdzenie** Wszystkie wartości i powody w tekście odpowiadają rekordom źródłowym. Odrzucona propozycja nie może pojawić się jako przyjęta wskazówka.
-- **Dowód wykonania** Oczekuje.
+- **Dowód wykonania** [Deterministyczne wskazówki](../feedback.md): `render-feedback` zapisał dwujęzyczne rekordy i tekst B0/B1/B2 w `data/poc/runs/s2-17/`, z dokładnymi powiązaniami kandydata/walidacji i przemieszczeniami punktów modelu. Odrzucone lub niejednoznaczne wyniki nie mogą być pokazane jako zaakceptowane sugestie. Przeszło wszystkich 162 testów na hoście, w tym 14 kontroli wartości, pochodzenia, filtrowania statusów i języków eksportu.
 
 ### S2.18. Eksport raportu jednego przypadku
 
-- **Status** Planned. **Zależności** S2.5, S2.8, S2.10, S2.17.
+- **Status** In progress. **Zależności** S2.5, S2.8, S2.10, S2.17.
 - **Zadanie** Wygeneruj statyczny raport HTML z klatkami wzorca i wejścia, wykresami cech, dopasowanymi momentami, wskazówkami i ich zapisanymi podstawami. Najpierw sprawdź rzeczywisty przypadek B0 i jawnie pokaż niedostępne wyniki biomechaniki; rzeczywiste rekordy B1/B2 zintegruj w S2.19.
 - **Wynik** Lokalny raport przypadku w `data/poc/runs/`.
 - **Sprawdzenie** Otwórz raport i sprawdź wykresy, obrazy, odnośniki do przesłanek oraz zgodność oznaczeń klatek z manifestem.

@@ -158,3 +158,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-14 16:12] S2.16 biomechanical candidate validation
 
 - Added exact R1 replay and bounded realization of five-frame corrections, preserving B1 identities and recording constraints, ambiguity and coupled effects.
+
+## [2026-11-14 16:23] S2.17 evidence-based bilingual feedback
+
+- Added deterministic Polish and English feedback that validates recorded numbers and preserves proposed, accepted, rejected, withheld and within-tolerance outcomes.

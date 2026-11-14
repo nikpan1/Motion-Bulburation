@@ -164,15 +164,15 @@ Use the [autonomy audit and execution rules](autonomous-execution.md) for delega
 
 ### S2.17. Render feedback from recorded evidence
 
-- **Status** In progress. **Depends on** S2.15.
+- **Status** Done. **Depends on** S2.15.
 - **Task** Create short deterministic text templates for B0/B1 suggestions, B2 validation outcomes and cases with insufficient evidence. Verify the formatting against explicitly synthetic candidate records before real validation is available.
 - **Output** Feedback text linked to the candidate, rule, measurements, and validation result.
 - **Check** All values and reasons in the text match their source records. A rejected candidate cannot appear as an accepted suggestion.
-- **Evidence** Pending.
+- **Evidence** [Deterministic feedback](../feedback.md): `render-feedback` exported bilingual B0/B1/B2 records and text under `data/poc/runs/s2-17/`, with exact candidate/validation links and modeled landmark shifts. Rejected or ambiguous results cannot be displayed as accepted suggestions. All 162 host tests passed, including 14 checks of values, provenance, status filtering and language exports.
 
 ### S2.18. Export a report for one case
 
-- **Status** Planned. **Depends on** S2.5, S2.8, S2.10, S2.17.
+- **Status** In progress. **Depends on** S2.5, S2.8, S2.10, S2.17.
 - **Task** Generate a static HTML report with reference and input frames, feature plots, aligned moments, suggestions and recorded evidence. Verify a real B0 case first and show unavailable biomechanical results explicitly; integrate real B1/B2 records in S2.19.
 - **Output** A local case report under `data/poc/runs/`.
 - **Check** Open the report and verify that plots, images, and evidence links resolve and frame labels match the manifest.
