@@ -29,6 +29,30 @@ def test_frozen_protocol_validates_without_mutating_policy():
     assert semantic_hash(load_s3_protocol(path, evaluation=True)) == semantic_hash(saved)
 
 
+@pytest.mark.parametrize("redirect", ["cases", "s3", "runs"])
+def test_s3_json_writes_reject_redirects(tmp_path, monkeypatch, redirect):
+    from motion_bulbulation import s3_protocol
+
+    runs, outside = tmp_path / "runs", tmp_path / "outside"
+    outside.mkdir()
+    root = runs / "s3"
+    link = {"runs": runs, "s3": root, "cases": root / "cases"}[redirect]
+    link.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        link.symlink_to(outside, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory links are not permitted on this test host")
+    monkeypatch.setattr(s3_protocol, "RUN_ROOT", root)
+    destination = root / "cases" / "unexpected.json"
+    resolved = destination.resolve()
+    assert resolved.is_relative_to(outside)
+    with pytest.raises(ValueError, match="must stay under"):
+        write_json(destination, {"test": True})
+    assert not resolved.exists()
+    write_json(outside / "explicit.json", {"test": True})
+    assert (outside / "explicit.json").is_file()
+
+
 @pytest.mark.parametrize("keys, invalid, reason", [
     (("alignment", "samples"), True, "alignment samples"),
     (("alignment", "radii"), [10, 5], "alignment radii"),

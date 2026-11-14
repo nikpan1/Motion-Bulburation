@@ -2,6 +2,7 @@
 
 import json
 from math import isfinite
+from os.path import abspath
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -21,6 +22,8 @@ def read_json(path: Path) -> dict:
 
 
 def write_json(path: Path, value: dict) -> None:
+    if Path(abspath(path)).is_relative_to(RUN_ROOT):
+        path = output_directory(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     content = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=path.parent,
@@ -178,7 +181,8 @@ def load_s3_protocol(path: Path, *, evaluation: bool = False) -> dict:
 
 def output_directory(path: Path) -> Path:
     path = path.resolve()
-    if not path.is_relative_to(RUN_ROOT.resolve()):
+    # Keep the S3 directory name fixed even if it was replaced by a link.
+    if not path.is_relative_to(RUN_ROOT):
         raise ValueError("S3 artifacts must stay under data/poc/runs/s3")
     return path
 
