@@ -95,11 +95,11 @@ Every task below starts as **Planned**, with **Evidence: Pending**. Dependencies
 
 ### S3.3. Extract alignment features from observations
 
-- **Status** Planned. **Depends on** S3.2, S2.9.
+- **Status** Implemented. **Depends on** S3.2, S2.9.
 - **Task** Expose the existing observation-derived knee features independently of IK and feedback parameters.
 - **Output** Source-linked alignment feature artifacts and cache keys.
 - **Check** Extraction requires no fitted model; changing the body-model route leaves these features unchanged; amplitude differences and missing observations survive.
-- **Evidence** Pending.
+- **Evidence** Added `s3_alignment.py` observation-only bilateral knee extraction and a content-addressed cache. `tests/test_s3_alignment.py` verified amplitude, gaps and model independence.
 
 ### S3.4. Add DTW path-quality diagnostics
 

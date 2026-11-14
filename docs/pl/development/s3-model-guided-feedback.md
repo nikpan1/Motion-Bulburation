@@ -95,11 +95,11 @@ Wszystkie zadania poniżej zaczynają ze statusem **Planned** i **Dowodem wykona
 
 ### S3.3. Oblicz cechy dopasowania z obserwacji
 
-- **Status** Planned. **Zależności** S3.2, S2.9.
+- **Status** Implemented. **Zależności** S3.2, S2.9.
 - **Zadanie** Udostępnij istniejące cechy kolan z obserwacji niezależnie od IK i parametrów wskazówek.
 - **Wynik** Artefakty cech dopasowania z powiązaniem do źródła i kluczami cache.
 - **Sprawdzenie** Obliczenie nie wymaga dopasowanego modelu; zmiana modelu ciała nie zmienia tych cech; różnice amplitudy i braki obserwacji pozostają zachowane.
-- **Dowód wykonania** Pending.
+- **Dowód wykonania** Dodano ekstrakcję cech kolan wyłącznie z obserwacji i cache oparty na zawartości w `s3_alignment.py`. Test `tests/test_s3_alignment.py` potwierdził zachowanie amplitudy i braków oraz niezależność od modelu.
 
 ### S3.4. Dodaj diagnostykę jakości ścieżki DTW
 
