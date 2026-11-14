@@ -231,6 +231,10 @@ def run_s3(output, protocol, *, selected=None, route="P1", model="K1", methods=(
     output = output_directory(output)
     if route not in ("P1", "P2") or model not in ("K1", "K2"):
         raise ValueError("Unknown S3 pose route or body model")
+    if f"{route}/{model}" not in protocol["parameters"]["supported_routes"]:
+        raise ValueError("S3 pose and model route is unavailable under the selected protocol")
+    if not alignment_only and any(protocol[section] is None for section in ("quality", "criterion", "search")):
+        raise ValueError("Complete S3 analysis requires explicit quality, criterion and search policies")
     if not methods or set(methods) - {"dtw", "linear"}:
         raise ValueError("S3 requires explicit dtw or linear methods")
     summary = {"schema_version": 1, "kind": "s3-run", "protocol_sha256": semantic_hash(protocol),

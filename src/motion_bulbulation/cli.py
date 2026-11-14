@@ -14,6 +14,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="motion-bulbulation",
         description="Local movement-comparison experiment tools.",
+        epilog="Use 'motion-bulbulation run-s3 --help' for the model-guided S3 runner.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
