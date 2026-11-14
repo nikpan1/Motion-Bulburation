@@ -1,5 +1,7 @@
-from pathlib import Path
 from copy import deepcopy
+from pathlib import Path
+import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -44,12 +46,17 @@ def test_reference_criterion_is_unit_invariant():
 
 
 def test_native_forward_replay_coupling_and_constraints():
-    from motion_bulbulation.model_proposals import evaluate_change
-    from motion_bulbulation.opensim_ik import load_person_model
-
     person = Path("data/poc/person-models/p4-k1-native")
     if not (person / "scaled.osim").is_file():
         pytest.skip("Local P4 person model unavailable")
+    # OpenSim's Windows DLL initialization can fail after prior pytest temp-file activity.
+    subprocess.run([sys.executable, __file__, str(person.resolve())], check=True)
+
+
+def _check_native_proposal(person):
+    from motion_bulbulation.model_proposals import evaluate_change
+    from motion_bulbulation.opensim_ik import load_person_model
+
     _, adapter = load_person_model(person)
     neutral = adapter.evaluate({"knee_angle_l": 0.6})
     native = neutral["realized_coordinates"]
@@ -267,3 +274,7 @@ def test_bilingual_feedback_preserves_direction_interval_and_disposition():
     assert "evaluation limit" in render_explanation(episode, "en")
     assert "limit ocen" in render_explanation(episode, "pl")
     assert "Zmniejsz" not in render_explanation(episode, "pl")
+
+
+if __name__ == "__main__":
+    _check_native_proposal(Path(sys.argv[1]))
