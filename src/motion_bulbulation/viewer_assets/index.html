@@ -40,6 +40,12 @@
   <span id="s3PhaseDescription"></span>
 </div>
 <p id="s3PoseDiagnostics" class="notice" hidden></p>
+<div id="poseStabilityControls" class="spatial-controls pose-stability-controls" hidden>
+  <label>Punkt ciała <select id="poseStabilityJoint"></select></label>
+  <span><i class="pose-swatch raw"></i> Surowy punkt</span>
+  <span><i class="pose-swatch stable"></i> Ustabilizowany punkt</span>
+  <span><i class="pose-swatch filled"></i> Punkt uzupełniony</span>
+</div>
 <div id="s3Camera" class="spatial-controls" hidden>
   <button id="s3Front">Przód</button><button id="s3Side">Bok</button><button id="s3Neutral" aria-pressed="false">Pozycja neutralna</button>
   <label>Staw <select id="s3Joint"><option value="">Wybierz staw</option></select></label>
@@ -79,6 +85,14 @@
       <label><span id="demoAnimationTime"></span><input id="demoAnimationFrame" type="range" min="0" max="0" value="0"></label>
       <span id="demoAnimationAngle"></span>
     </div>
+  </details>
+  <details id="demoDiffusion" hidden>
+    <summary id="demoDiffusionSummary"></summary>
+    <p id="demoDiffusionStatus" class="coaching-reason"></p>
+    <p id="demoDiffusionMetrics" class="feedback-reason" hidden></p>
+    <p id="demoDnoExampleNote" class="feedback-reason"></p>
+    <video id="demoDnoVideo" controls muted playsinline preload="none" hidden></video>
+    <a id="demoDnoSource" rel="noopener noreferrer" target="_blank"></a>
   </details>
 </section>
 <section id="coachingPanel" class="feedback-panel" aria-labelledby="coachingTitle" hidden>
@@ -122,6 +136,13 @@
 </div>
 <section class="transport" aria-label="Odtwarzanie porównania"><div class="play-controls"><button id="backFrame" title="Poprzednia klatka" aria-label="Poprzednia klatka">−1</button><button id="play" class="primary">▶ Odtwórz</button><button id="forwardFrame" title="Następna klatka" aria-label="Następna klatka">+1</button><select id="speed" aria-label="Prędkość odtwarzania"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select><label class="check"><input id="loop" type="checkbox" checked>Pętla</label></div><div class="scrubber"><input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Postęp powtórzenia"><div><span>Początek</span><b id="progressLabel">0%</b><span>Koniec</span></div></div><div class="transport-options"><label class="check"><input id="overlay" type="checkbox" checked>Punkty 2D</label><label class="check"><input id="ghost" type="checkbox" checked>Przed / po</label><button id="resetView">Reset widoku</button></div></section>
 <p id="syncNote" class="sync-note"></p>
+<section id="poseStabilityTracks" class="analysis" aria-labelledby="poseStabilityTitle" hidden>
+  <h3 id="poseStabilityTitle">Ślad punktu w ostatnich 0,33 s</h3>
+  <div class="pose-stability-grid">
+    <figure><figcaption>Próba</figcaption><canvas id="queryPoseTrail" role="img" aria-label="Powiększony ślad surowego i ustabilizowanego punktu próby"></canvas><p id="queryPoseTrailNote"></p></figure>
+    <figure><figcaption>Wzorzec</figcaption><canvas id="referencePoseTrail" role="img" aria-label="Powiększony ślad surowego i ustabilizowanego punktu wzorca"></canvas><p id="referencePoseTrailNote"></p></figure>
+  </div>
+</section>
 <section id="s3PathPanel" class="analysis" hidden>
   <h3>Ścieżka dopasowania czasu</h3>
   <canvas id="s3Path" aria-label="Zapisane pary próby i wzorca. Kliknięcie przewija próbę."></canvas>
@@ -131,4 +152,4 @@
 <section id="corrections" class="corrections" hidden><div class="analysis-top"><div><p class="eyebrow">PROPOZYCJE I ICH KONTROLA</p><h3>Co zmienia model?</h3></div><button id="jumpPhase">Przejdź do ocenianej fazy</button></div><div id="candidateCards" class="candidate-cards"></div><p id="correctionNote" class="notice"></p></section>
 <section class="inspector"><div class="analysis-top"><div><p class="eyebrow">INSPEKTOR ETAPU</p><h3>Dane, diagnoza i pochodzenie wyniku</h3></div><div id="inspectorTabs" class="tabs"><button data-tab="values" class="active">Bieżąca klatka</button><button data-tab="diagnosis">Diagnoza</button><button data-tab="sources">Źródła i konfiguracja</button></div></div><div id="inspectorBody"></div></section>
 <footer>Odtwarzanie zapisanych wyników. Wskazówki opisują różnice względem wzorca; kontrole modelu nie potwierdzają zasadności korekty. Spacja: odtwarzanie · ← / →: klatki.</footer>
-</main><script src="s3_spatial.js"></script><script src="coaching.js"></script><script src="demo.js"></script><script src="s3_replay.js"></script><script src="app.js"></script></body></html>
+</main><script src="s3_spatial.js"></script><script src="coaching.js"></script><script src="pose_replay.js"></script><script src="demo.js"></script><script src="s3_replay.js"></script><script src="app.js"></script></body></html>

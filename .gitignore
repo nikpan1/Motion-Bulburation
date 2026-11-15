@@ -28,6 +28,7 @@ aidlc/diagnostics/
 # BEGIN JETBRAINS:gitignore
 /.idea/inspectionProfiles/profiles_settings.xml
 /.idea/.gitignore
+/.idea/*.iml
 # END JETBRAINS:gitignore
 
 # Local Python environments, tooling caches and package outputs

@@ -2,7 +2,7 @@
 
 [English](../../en/development/s5-results.md)
 
-Otwórz [Motion Lab](http://127.0.0.1:8772/?step=0) na komputerze z projektem. Dostępne są cztery zapisane pary nagrań i dziewięć warunków obejmujących MediaPipe i YOLO + MotionBERT, modele K1 i K2 oraz dopasowanie liniowe lub DTW.
+Otwórz [Motion Lab](http://127.0.0.1:8772/) na komputerze z projektem i wybierz archiwalny przebieg **Przysiad · przebieg analizy**, aby przejrzeć pierwotne wyniki opisane poniżej. Obejmuje cztery pary nagrań i dziewięć warunków. [Najnowsza wizualizacja w Motion Lab](stabilized-phase-replay.md) dodaje etap stabilizacji pozy i status eksperymentu dyfuzyjnego.
 
 ## Jak przejrzeć demonstrację
 
@@ -27,6 +27,10 @@ Przykład edycji pozy z publicznego DNO uruchomiono na lokalnej karcie RTX 4070 
 Przysiad z projektu nie przeszedł kontroli konwersji przed inferencją. Przekształcenie zapisanego ruchu do 20 Hz w formacie HumanML3D i z powrotem zmieniło kąt lewego kolana maksymalnie o 6,98° przy zamrożonym limicie 2°. Ponowne dopasowanie przeliczonych punktów do pierwotnego modelu OpenSim zwiększyło błąd maksymalny lewego kolana do 10,66°. Natywne odtworzenie odtworzyło dokładnie wszystkie zapisane punkty w 90 klatkach. Kontrolne dopasowanie ograniczonego zestawu punktów dało maksymalnie 3,10° błędu lewego kolana, więc sprawdzona konwersja nie daje podstaw do animacji dyfuzyjnej tej wskazówki. [Konwersja](../../../data/poc/runs/s5/dno/r018-conversion/conversion.json) · [Dopasowanie OpenSim](../../../data/poc/runs/s5/dno/r018-conversion/native-refit.json)
 
 W osobnej próbie przeniesiono tylko różnicę między deterministycznymi ruchami. Zmianę kąta lewego kolana odtworzono w przedziale z błędem do 1,24°, a poza przedziałem pojawiła się zmiana do 1,34°. Próba odbyła się bez dyfuzji. Demonstracja pokazuje ocenioną zmianę z OpenSim we wszystkich pięciu warunkach ze wskazówką. [Próba przeniesienia różnicy](../../../data/poc/runs/s5/dno/r018-conversion/residual-probe.json)
+
+Ponownie sprawdzono ustabilizowaną propozycję P1/K1 z fazowym DTW dla `r018-c18`. Bezpośredni pomiar geometrii kolan zmieścił się w progach. Przesunięcie punktów po konwersji wyniosło jednak 3,99 cm dla p95 przy limicie 2 cm. Po ponownym dopasowaniu w OpenSim błąd zgięcia prawego kolana wskazanego we wskazówce wyniósł maksymalnie 4,91° przy limicie 2°. Animacja dyfuzyjna tego przysiadu pozostaje wstrzymana. Sekcja **Animacja dyfuzyjna (DNO)** odtwarza osobny test skoku przed edycją i po niej oraz pokazuje status bieżącej propozycji. [Zapis kontroli](../../../configs/s5/diffusion.json) · [Dopasowanie po stabilizacji](../../../data/poc/runs/s5/dno/r018-stabilized-conversion/native-refit.json)
+
+Lokalny plik wag to `data/poc/runs/s5/dno/checkpoint/DNO/model000500000_avg.pt`. Eksport dołącza klip testowy, jeśli lokalny plik odpowiada zapisanej sumie SHA-256. Repozytorium zawiera metadane eksperymentu i kod eksportu. Wagi, wygenerowane klipy i nagrania pozostają danymi lokalnymi.
 
 ## Jak odtworzyć lokalnie
 

@@ -73,7 +73,17 @@ async function main() {
     await capture('01-raw-observation');
     await select('s3PoseView','stable');
     await capture('02-stable-observation');
-    await js('setStep(3)');
+    assert.equal(await js('data.stages.length'),10);
+    await js("setStep(data.stages.indexOf('pose_stabilization'))");
+    assert.equal(await js("$('poseStabilityControls').hidden"),false);
+    assert.equal(await js("document.querySelector('#steps [aria-current=step]').textContent"),'Stabilizacja pozy');
+    await select('poseStabilityJoint','right_knee');
+    await until("$('queryPoseTrailNote').textContent.includes('px')");
+    assert.equal(await js("$('poseStabilityJoint').value"),'right_knee');
+    assert.ok(await js("(() => {const c=$('queryPoseTrail');return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(n=>n>0);})()"));
+    await js("$('poseStabilityTracks').scrollIntoView({block:'end'})");
+    await capture('04-pose-stabilization');
+    await js("setStep(data.stages.indexOf('alignment'));scrollTo(0,0)");
     assert.equal(await js('S3Replay.playbackMode()'),'mapped');
     assert.equal(await js("$('s3Bottom').hidden"),false);
     await js("$('s3Bottom').click()");
@@ -106,6 +116,16 @@ async function main() {
     assert.equal(await js('S3Replay.playbackMode()'),'natural');
     assert.match(await js("$('syncNote').textContent"),/Źródłowe tempo/);
     await select('s3Playback','auto');
+    await js("setStep(data.stages.indexOf('result'));$('demoDiffusion').open=true");
+    assert.match(await js("$('demoDiffusionSummary').textContent"),/DNO.*wstrzymana/);
+    assert.match(await js("$('demoDiffusionMetrics').textContent"),/4,91°/);
+    await js("$('demoDnoVideo').load()");
+    await until("$('demoDnoVideo').readyState>=2 && $('demoDnoVideo').duration>0");
+    await js("void $('demoDnoVideo').play()");
+    await until("$('demoDnoVideo').currentTime>.1");
+    await js("$('demoDnoVideo').pause();$('demoDiffusion').scrollIntoView({block:'end'})");
+    await capture('05-dno-test-and-status');
+    await js("setStep(data.stages.indexOf('alignment'));scrollTo(0,0)");
     await select('s3Variant','P2-K2-phase-dtw');
     await until(stableVideos);
     assert.equal(await js('Boolean(S3Replay.phaseClock())'),true);
@@ -122,8 +142,12 @@ async function main() {
       assert.ok(result.error_s<=result.reference_frame_s*.51);
       pairChecks.push({case:c.id,...result});
     }
+    await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await js("setStep(data.stages.indexOf('pose_stabilization'))");
+    assert.ok(await js('document.documentElement.scrollWidth<=window.innerWidth'));
     assert.deepEqual(errors,[]);
-    const report={run:run.id,bottom,samples,paused,stepped,pairChecks,checked_raw_and_stable:true,checked_p2:true};
+    const report={run:run.id,bottom,samples,paused,stepped,pairChecks,checked_raw_and_stable:true,
+      checked_p2:true,checked_stabilization_stage:true,checked_dno_status_and_demo:true};
     fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify(report,null,2)+'\n');
     console.log(`Verified raw and stabilized overlays, phase replay, and ${pairChecks.length} recording pairs.`);
   } finally {socket.close();}

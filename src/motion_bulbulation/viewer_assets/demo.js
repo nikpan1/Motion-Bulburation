@@ -6,6 +6,8 @@ const MotionDemo = (() => {
     image_pose:['Klatki próby i wzorca','Estymacja punktów ciała w obrazie','Punkty 2D i maska ich dostępności'],
     spatial_pose:['Obserwacje osoby w każdej klatce','Estymacja położenia stawów w przestrzeni',
       'Trajektorie 3D w układzie estymatora'],
+    pose_stabilization:['Surowe pozycje stawów z estymatora','Wygładzanie z wagami pewności i oznaczona interpolacja krótkich luk',
+      'Trajektorie wykorzystane w dopasowaniu i modelu biomechanicznym'],
     alignment:['Przebiegi zgięcia kolan z obserwacji','Przypisanie chwil próby do chwil wzorca',
       'Mapa czasu używana do porównania'],
     interpretation:['Natywne klatki pozy 3D i model danej osoby','Niezależne dopasowanie OpenSim do obu ruchów',
@@ -34,6 +36,17 @@ const MotionDemo = (() => {
       before:'Przed zmianą', after:'Po zmianie', angle:'Zgięcie według modelu',
       compare:'Wyniki dla tego samego nagrania',
       varies:'Warianty mogą wskazać różną stronę albo zwrócić różne wyniki. Poniższe porównanie zachowuje wyniki oddzielnie.',
+      dno:'Animacja dyfuzyjna (DNO)',
+      dnoStates:{
+        conversion_failed:['wstrzymana','Konwersja przysiadu do formatu modelu przekroczyła limity jeszcze przed edycją dyfuzyjną.'],
+        not_validated:['brak zweryfikowanej animacji','Dla tej propozycji brakuje zapisanego wyniku walidacji DNO.'],
+        no_cue:['brak wskazówki','Animacja korekty wymaga wybranej wskazówki ruchowej.'],
+      },
+      dnoAngle:'Błąd zgięcia wskazanego kolana po dopasowaniu w OpenSim',
+      dnoPosition:'Przesunięcie punktów po konwersji (p95)',
+      dnoLimit:'limit', dnoSource:'Kod i wagi DNO',
+      dnoExample:'Niezależny test modelu na skoku · po lewej ruch wejściowy, po prawej wynik edycji.',
+      dnoNoVideo:'Podgląd wymaga pliku MP4 z lokalnego uruchomienia eksperymentu.',
     },
     en: {
       result:'Result for this recording', language:'Result language', explain:'See the reasoning',
@@ -45,6 +58,17 @@ const MotionDemo = (() => {
       before:'Before', after:'After', angle:'Model-estimated bend',
       compare:'Results for the same recording',
       varies:'Variants may point to different sides or return different outcomes. Each result appears separately below.',
+      dno:'Diffusion animation (DNO)',
+      dnoStates:{
+        conversion_failed:['withheld','The squat exceeded the conversion limits before the diffusion edit.'],
+        not_validated:['no validated animation','There is no recorded DNO validation for this proposal.'],
+        no_cue:['no cue','A correction animation requires a selected motion cue.'],
+      },
+      dnoAngle:'Error in the selected knee bend after refitting in OpenSim',
+      dnoPosition:'Joint displacement after conversion (p95)',
+      dnoLimit:'limit', dnoSource:'DNO code and weights',
+      dnoExample:'Separate jumping test · input motion on the left, diffusion edit on the right.',
+      dnoNoVideo:'The preview requires the MP4 from the local experiment run.',
     },
   };
   const routeNames={P1:'MediaPipe',P2:'YOLO + MotionBERT'};
@@ -99,7 +123,7 @@ const MotionDemo = (() => {
       renderedVariant=selected();
     }
     if (activeStage==='result') renderResult();
-    else stopAnimation();
+    else {stopAnimation();$('demoDnoVideo').pause();}
   }
 
   function renderResult() {
@@ -152,6 +176,7 @@ const MotionDemo = (() => {
       }
       panel.append(disclosure);
     }
+    renderDiffusion(result, t, language);
     const preview=shown();
     $('demoAnimation').hidden=!preview;
     if (!preview) return;
@@ -161,6 +186,33 @@ const MotionDemo = (() => {
     $('demoAnimationFrame').setAttribute('aria-label',t.frame);
     $('demoAnimationPlay').textContent=animationFrame ? t.pause : t.play;
     if ($('demoAnimation').open) drawAnimation();
+  }
+
+  function renderDiffusion(result, t, language) {
+    const check=result.diffusion, experiment=data.diffusion;
+    const section=$('demoDiffusion'), video=$('demoDnoVideo');
+    section.hidden=!(check && experiment);
+    if (section.hidden) {video.pause();return;}
+    const [status, explanation]=t.dnoStates[check.status];
+    $('demoDiffusionSummary').textContent=t.dno+' · '+status;
+    $('demoDiffusionStatus').textContent=explanation;
+    $('demoDiffusionMetrics').hidden=check.status!=='conversion_failed';
+    if (check.status==='conversion_failed') {
+      const f=new Intl.NumberFormat(language,{maximumFractionDigits:2});
+      const angle=t.dnoAngle+' '+f.format(check.refit_peak_error_deg)+'° ('+t.dnoLimit+' '+f.format(check.refit_peak_limit_deg)+'°)';
+      const displacement=t.dnoPosition+' '+f.format(check.position_p95_m*100)+' cm ('+t.dnoLimit+' '+f.format(check.position_p95_limit_m*100)+' cm)';
+      $('demoDiffusionMetrics').textContent=angle+'. '+displacement+'.';
+    }
+    const clip=experiment.official_demo.video_url;
+    video.hidden=!clip;
+    if (clip) {
+      const url=new URL(clip,location.href).href;
+      if (video.src!==url) video.src=url;
+      video.setAttribute('aria-label',t.dnoExample);
+    } else video.pause();
+    $('demoDnoExampleNote').textContent=clip ? t.dnoExample : t.dnoNoVideo;
+    $('demoDnoSource').textContent=t.dnoSource;
+    $('demoDnoSource').href=experiment.source;
   }
 
   function paintDifference() {
@@ -276,6 +328,9 @@ const MotionDemo = (() => {
   }
 
   function init() {
+    $('demoDiffusion').addEventListener('toggle',()=>{
+      if (!$('demoDiffusion').open) $('demoDnoVideo').pause();
+    });
     $('demoLanguage').addEventListener('change',()=>{
       Coaching.setLanguage($('demoLanguage').value);renderResult();remember();
     });

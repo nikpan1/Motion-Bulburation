@@ -18,6 +18,8 @@ The [complete variant matrix](docs/en/variant-matrix.md) ([Polski](docs/pl/varia
 
 For replaying implemented results, use the [interactive experiment viewer](docs/en/interactive-viewer.md) ([Polski](docs/pl/interactive-viewer.md)): synchronized videos, animated 2D/3D representations, biomechanical reconstruction, alignment and traceable correction outcomes.
 
+The [latest Motion Lab walkthrough](docs/en/development/stabilized-phase-replay.md) ([Polski](docs/pl/development/stabilized-phase-replay.md)) shows pose stabilization, synchronized phase replay, bilingual feedback and the recorded diffusion experiment status. It uses local clips and saved analysis artifacts.
+
 ### How it works
 
 ![Concept illustration of exercise video comparison and corrective feedback](papers/concept/images/dzialanie.png)

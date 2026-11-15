@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "model": "DNO / MDM (EMA)",
+  "source": "https://github.com/korrawe/Diffusion-Noise-Optimization/tree/8f84dc832d3057063c5adaa3c283c0b0a0d3a2bc",
+  "official_demo": {
+    "motion": "jumping",
+    "video_path": "demo-04/pose_editing_dno/samples_00_to_01.mp4",
+    "video_sha256": "95082510b8cd880e8875e1cca173f3e09bbe8644b6164258806e426d4db2eddc",
+    "source_record_sha256": "8d58f5f57c6fb844c1dd39dcd0f610077d28c6983c931913732751a9ad346d18",
+    "checkpoint_file": "checkpoint/DNO/model000500000_avg.pt",
+    "checkpoint_sha256": "866fa158b870fe06943c14bb1bde43a911936f86f371db1b0b16b7b89736d862",
+    "elapsed_s": 252.48
+  },
+  "checks": [
+    {
+      "case_id": "PM_038-r018-c18",
+      "variant": "P1-K1-linear",
+      "proposal_id": "3931c23fe9c076496078c9e0",
+      "proposals_sha256": "dd5d9a4df7beac0f7b36abb15cb4ed7f35065f80873f6cb1aa440d92e716c781",
+      "interpretation_sha256": "e19ad3d80a00257bfd30d5e665b36bc56b4b3799ed320445877f5f6bb68402ef",
+      "status": "conversion_failed",
+      "target_parameter": "left_knee_shape_angle",
+      "refit_peak_error_deg": 10.66396,
+      "refit_peak_limit_deg": 2.0,
+      "position_p95_m": 0.044143,
+      "position_p95_limit_m": 0.02,
+      "failed_checks": [
+        "landmark_displacement",
+        "knee_angle",
+        "opensim_refit"
+      ]
+    },
+    {
+      "case_id": "PM_038-r018-c18",
+      "variant": "P1-K1-phase-dtw",
+      "proposal_id": "25b026e9e5e16c2da9368120",
+      "proposals_sha256": "e14881b596d6bd2e588b1f1cd7536c12eea26b4a760728de3253d892c3b596a0",
+      "interpretation_sha256": "43d2a2f568d1ec805f269053c1fbef82e77cebe240c5bc10e0fad455b547c831",
+      "status": "conversion_failed",
+      "target_parameter": "right_knee_flexion",
+      "refit_peak_error_deg": 4.91261,
+      "refit_peak_limit_deg": 2.0,
+      "position_p95_m": 0.039929,
+      "position_p95_limit_m": 0.02,
+      "failed_checks": [
+        "landmark_displacement",
+        "opensim_refit"
+      ]
+    }
+  ]
+}

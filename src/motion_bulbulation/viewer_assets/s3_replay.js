@@ -4,6 +4,7 @@ const S3Replay = (() => {
     video: ['Nagrania', 'Próba i wzorzec', 'Odtwarzaj oryginalne powtórzenia.'],
     image_pose: ['Punkty 2D', 'Punkty na nagraniu', 'Zapisane obserwacje estymatora.'],
     spatial_pose: ['Poza 3D', 'Przestrzenna poza estymatora', 'Przeciągnij, aby obrócić szkielet.'],
+    pose_stabilization: ['Stabilizacja pozy', 'Jak zmieniła się trajektoria punktu?', 'Wybierz punkt i odtwórz nagrania, żeby porównać oba ślady w tych samych klatkach.'],
     alignment: ['Dopasowanie', 'Które chwile porównano?', 'Wykres pokazuje wszystkie zapisane pary. Kliknij, aby przejść do chwili w próbie.'],
     interpretation: ['Biomechanika', 'Parametry modelu', 'Wyniki modelu w oryginalnych klatkach obu nagrań.'],
     deviations: ['Różnice', 'Gdzie wykonania się różnią?', 'Sprawdź zapisane przedziały odchylenia.'],
@@ -91,6 +92,7 @@ const S3Replay = (() => {
     for (const id of ['route','model','scope']) $(id).parentElement.hidden = enabled;
     if (!enabled) {
       MotionDemo.render(null);
+      PoseReplay.configure(null);
       $('s3PathPanel').hidden = true;
       $('s3Camera').hidden = true;
       $('s3EffectValue').hidden = true;
@@ -170,6 +172,7 @@ const S3Replay = (() => {
     previousStage=stage();
     configurePresentation();
     MotionDemo.render(stage());
+    PoseReplay.configure(stage(),variant());
   }
 
   function configurePresentation() {
@@ -231,6 +234,7 @@ const S3Replay = (() => {
     if (!$('s3Camera').hidden) renderJointValue();
     renderEffect();
     MotionDemo.paint();
+    PoseReplay.paint();
     if ($('s3PathPanel').hidden) return;
     const canvas = setupCanvas('s3Path');
     if (!canvas) return;

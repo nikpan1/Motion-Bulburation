@@ -2,7 +2,7 @@
 
 [Polski](../../pl/development/s5-results.md)
 
-Open [Motion Lab](http://127.0.0.1:8772/?step=0) on the project machine. It opens four saved recording pairs and nine available conditions across MediaPipe and YOLO + MotionBERT, the K1 and K2 models, and linear or DTW alignment.
+Open [Motion Lab](http://127.0.0.1:8772/) on the project machine and select the archived **Przysiad · przebieg analizy** run to review the original results below. It contains four recording pairs and nine conditions. The [latest Motion Lab walkthrough](stabilized-phase-replay.md) adds the pose stabilization step and the diffusion test status.
 
 ## Walkthrough
 
@@ -27,6 +27,10 @@ The published DNO pose-edit example ran on the local RTX 4070 Ti SUPER. The pinn
 The project squat failed conversion checks before inference. Converting the original track to HumanML3D's 20 Hz representation and back changed the left-knee angle by up to 6.98° against a frozen 2° bound. Refitting the converted points to the original OpenSim model increased the maximum left-knee error to 10.66°. The original 90-frame native replay reproduced the saved landmarks exactly, and the control refit with the reduced set of stations already introduced up to 3.10° of left-knee error. The tested conversion therefore cannot support a diffusion animation of this cue. [Conversion](../../../data/poc/runs/s5/dno/r018-conversion/conversion.json) · [OpenSim refit](../../../data/poc/runs/s5/dno/r018-conversion/native-refit.json)
 
 A separate deterministic residual transfer matched the saved left-knee change inside the interval within 1.24° but carried up to 1.34° of change outside it. It was run without diffusion. The demonstration shows the already evaluated OpenSim effect for all five selected conditions. [Residual transfer probe](../../../data/poc/runs/s5/dno/r018-conversion/residual-probe.json)
+
+The stabilized P1/K1 phase DTW proposal for `r018-c18` was checked again. The raw geometric knee-angle test met its thresholds. The p95 displacement after conversion reached 3.99 cm against a 2 cm limit, and the selected right-knee flexion error after refitting in OpenSim reached 4.91° against a 2° limit. The result withholds a diffusion edit for this squat. The **Animacja dyfuzyjna (DNO)** section can play the separate jumping demo before and after the edit, alongside the status for the current proposal. [Recorded checks](../../../configs/s5/diffusion.json) · [Stabilized refit](../../../data/poc/runs/s5/dno/r018-stabilized-conversion/native-refit.json)
+
+The local checkpoint is `data/poc/runs/s5/dno/checkpoint/DNO/model000500000_avg.pt`. The export includes the test video when its local copy matches the recorded SHA-256. The repository tracks the experiment metadata and export code. Weight files, generated videos and recordings are local data.
 
 ## Reproduce locally
 

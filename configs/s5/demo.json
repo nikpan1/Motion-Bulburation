@@ -2,6 +2,7 @@
   "schema_version": 1,
   "title": "Przysiad · przebieg analizy",
   "baseline": "configs/s4/baseline.json",
+  "diffusion_report": "configs/s5/diffusion.json",
   "cases": {
     "PM_038-r018-c18": {
       "title": "Dół przysiadu i rozbieżność wariantów",

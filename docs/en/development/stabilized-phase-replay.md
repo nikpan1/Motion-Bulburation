@@ -2,9 +2,9 @@
 
 [Polski](../../pl/development/stabilized-phase-replay.md)
 
-Open [Motion Lab at the alignment step](http://127.0.0.1:8772/?step=3&case=PM_038-r018-c18&variant=P1-K1-phase-dtw&playback=auto) and select **Przysiad · stabilizacja i wyrównanie faz**. It contains four MediaPipe recording pairs, a linear control on the main pair, and a YOLO + MotionBERT variant on that same pair. The archived S5 run is available in the run selector.
+Open [Motion Lab](http://127.0.0.1:8772/) and select the latest **Przysiad · stabilizacja i wyrównanie faz** run. It contains four MediaPipe recording pairs, a linear control on the main pair, and a YOLO + MotionBERT variant on that same pair. The archived S5 run is available in the run selector.
 
-1. At **Punkty 2D** or **Poza 3D**, switch between **Surowe** and **Stabilizowane** to inspect the same original frames.
+1. At **Stabilizacja pozy**, select a joint and play the clips or move by frame. The video overlays and magnified traces compare the raw and stabilized trajectory over the latest 0.33 s. A diamond marks an interpolated sample. The per-frame displacement is shown in source pixels. **Punkty 2D** and **Poza 3D** also offer separate raw and stabilized views.
 2. At **Dopasowanie**, choose **DTW fazowe** and press **Pokaż dół obu przysiadów**. The shared scrubber shows elapsed source time for each clip. Automatic playback uses the alignment from this step onward. **Źródłowe tempo** plays each clip at its recorded rate.
 3. **Różnice** and **Wyjaśnienia** use the same saved time map. A failed alignment stays visible with its diagnostic state and no actionable cue.
 

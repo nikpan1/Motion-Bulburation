@@ -17,7 +17,8 @@ from .video_reader import load_manifest
 
 SCHEMA = 1
 S3_SCHEMA = 2
-ASSETS = ('index.html', 'app.js', 's3_replay.js', 's3_spatial.js', 'coaching.js', 'demo.js', 'style.css')
+ASSETS = ('index.html', 'app.js', 's3_replay.js', 's3_spatial.js', 'coaching.js',
+          'pose_replay.js', 'demo.js', 'style.css')
 S3_STAGES = ('video', 'image_pose', 'spatial_pose', 'alignment', 'interpretation',
              'deviations', 'proposals', 'explanation')
 S3_RECORDS = {'observations-query': 'observations', 'observations-reference': 'observations',
@@ -398,7 +399,7 @@ def export_s3_viewer(dataset_root, manifest_path, run_directory, output, *, case
     if demo is None:
         outcomes = [c for c in summary['cases'] if not case_ids or c['case_id'] in case_ids]
     else:
-        from .s5_demo import collect_demo_outcomes, prepare_demo_variant
+        from .s5_demo import collect_demo_outcomes, prepare_demo_variant, prepare_diffusion_replay
         outcomes, sources = collect_demo_outcomes(demo, protocol_hash)
         for case_id, clip in demo['clips'].items():
             if any(cases[case_id][key] != value for key, value in clip.items()):
@@ -431,6 +432,13 @@ def export_s3_viewer(dataset_root, manifest_path, run_directory, output, *, case
     protocol, protocol_link = evidence.read(protocol_path)
     if semantic_hash(protocol) != protocol_hash:
         raise ValueError('S3 run protocol changed during export')
+    stages = list(S3_STAGES)
+    if 'stabilization' in protocol:
+        stages.insert(stages.index('alignment'), 'pose_stabilization')
+        run_id = semantic_hash({'base': run_id, 'stages': stages})[:20]
+    if demo:
+        stages.append('result')
+        diffusion = prepare_diffusion_replay(demo, output)
     payloads, media = {}, {}
     for outcome in outcomes:
         case_id = outcome['case_id']
@@ -444,7 +452,7 @@ def export_s3_viewer(dataset_root, manifest_path, run_directory, output, *, case
         if case_id not in payloads:
             payloads[case_id] = {
                 'schema_version': S3_SCHEMA, 'case': case, 'reference': reference,
-                'stages': [*S3_STAGES, 'result'] if demo else list(S3_STAGES),
+                'stages': stages,
                 'evidence': {'protocol': protocol_link},
                 'videos': {role: export_video(c, dataset_root, output, media) for role, c in pair.items()},
                 'variants': {},
@@ -475,6 +483,8 @@ def export_s3_viewer(dataset_root, manifest_path, run_directory, output, *, case
     for case_id, payload in payloads.items():
         if demo is not None:
             payload['demo'] = demo['cases'][case_id]
+            if diffusion:
+                payload['diffusion'] = diffusion
         path = output / 'runs' / run_id / 'cases' / (case_id + '.json')
         write_json(path, payload)
         case = payload['case']

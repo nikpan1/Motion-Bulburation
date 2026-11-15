@@ -178,3 +178,8 @@ This log records key project findings shared by AI with the user.
 - Phase DTW reduced the main pair's modeled peak timing error from 209 ms to 8 ms on the same stabilized input.
 - On a retimed copy of a real squat, phase DTW reduced p95 time error from 506 ms to 75 ms after re-estimating pose.
 - Across the four MediaPipe attempts, stabilization reduced median 2D frame-to-frame second differences by 74 to 77% on comparable observations.
+
+## [2026-11-15 10:35] Stabilized squat diffusion check
+
+- The stabilized squat still exceeded the diffusion conversion limits, with 3.99 cm of p95 landmark displacement and a 4.91-degree peak error at the selected knee after refitting.
+- Motion Lab now reports the conversion outcome for the screened proposal and replays the separate diffusion test on a jump.

@@ -262,8 +262,20 @@ function overlay(role) {
   const canvas=setupCanvas(role+'Overlay');if(!canvas)return;const {ctx,w,h}=canvas;
   const pose=routeData()?.pose[role], record=isS3() ? S3Replay.poseRecord(role,'image') : pose?.image;
   const i=row(record,role),video=$(role+'Video');
-  if(state.step===0||!$('overlay').checked||i<0||!video.videoWidth)return;
+  if(state.step===0||!$('overlay').checked||!video.videoWidth)return;
   const scale=Math.min(w/video.videoWidth,h/video.videoHeight),left=(w-video.videoWidth*scale)/2,top=(h-video.videoHeight*scale)/2;
+  if (isS3() && PoseReplay.active()) {
+    if (i>=0) {
+      const normalized=record.units==='normalized';
+      ctx.globalAlpha=.20;
+      skeleton(ctx,record.positions[i],record.joint_names,record.valid[i],
+        ([x,y])=>[left+x*(normalized?video.videoWidth:1)*scale,top+y*(normalized?video.videoHeight:1)*scale],colors[role]);
+      ctx.globalAlpha=1;
+    }
+    PoseReplay.overlay(role,ctx,([x,y])=>[left+x*scale,top+y*scale]);
+    return;
+  }
+  if (i<0) return;
   const normalized=record.units==='normalized';
   const project=p=>[left+p[0]*(normalized?video.videoWidth:1)*scale,top+p[1]*(normalized?video.videoHeight:1)*scale];
   const points=record.positions[i],valid=record.valid[i];
@@ -511,5 +523,6 @@ $('bookmark').addEventListener('click',()=>{if(!data)return;pause();remember();c
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName))return;if(e.code==='Space'){e.preventDefault();play();}if(e.code==='ArrowLeft'){e.preventDefault();stepFrame(-1);}if(e.code==='ArrowRight'){e.preventDefault();stepFrame(1);}});
 if (typeof S3Replay!=='undefined') S3Replay.init();
 Coaching.init();
+if (typeof PoseReplay!=='undefined') PoseReplay.init();
 if (typeof MotionDemo!=='undefined') MotionDemo.init();
 loadCatalog();requestAnimationFrame(tick);

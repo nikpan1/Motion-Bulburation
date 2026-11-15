@@ -2,9 +2,9 @@
 
 [English](../../en/development/stabilized-phase-replay.md)
 
-Otwórz [Motion Lab na etapie dopasowania](http://127.0.0.1:8772/?step=3&case=PM_038-r018-c18&variant=P1-K1-phase-dtw&playback=auto) i wybierz **Przysiad · stabilizacja i wyrównanie faz**. Przebieg zawiera cztery pary nagrań MediaPipe, kontrolę liniową dla głównej pary i wariant YOLO + MotionBERT dla tej samej pary. Archiwalny przebieg S5 jest dostępny z listy przebiegów.
+Otwórz [Motion Lab](http://127.0.0.1:8772/) i wybierz najnowszy przebieg **Przysiad · stabilizacja i wyrównanie faz**. Zawiera cztery pary nagrań MediaPipe, kontrolę liniową dla głównej pary i wariant YOLO + MotionBERT dla tej samej pary. Archiwalny przebieg S5 jest dostępny z listy przebiegów.
 
-1. W **Punktach 2D** lub **Pozie 3D** przełącz **Surowe** i **Stabilizowane**, żeby porównać punkty w tych samych oryginalnych klatkach.
+1. W etapie **Stabilizacja pozy** wybierz punkt ciała i odtwórz klipy lub przechodź po klatkach. Nakładki i powiększone ślady pokazują równocześnie surową i ustabilizowaną trajektorię z ostatnich 0,33 s. Romb oznacza punkt uzupełniony przez interpolację. Przesunięcie dla bieżącej klatki podano w pikselach źródłowych. **Punkty 2D** i **Poza 3D** nadal udostępniają osobne widoki surowe i stabilizowane.
 2. W **Dopasowaniu** wybierz **DTW fazowe** i kliknij **Pokaż dół obu przysiadów**. Wspólny suwak pokazuje czas od początku każdego nagrania. Domyślny tryb automatyczny korzysta z dopasowania od tego etapu. **Źródłowe tempo** odtwarza każdy klip z jego zapisaną prędkością.
 3. **Różnice** i **Wyjaśnienia** korzystają z tej samej mapy czasu. Gdy dopasowanie się nie uda, interfejs pokazuje jego stan i wstrzymuje wskazówkę ruchową.
 

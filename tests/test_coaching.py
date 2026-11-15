@@ -4,7 +4,7 @@ import re
 from motion_bulbulation.coaching import SOURCE_CHAIN, build_coaching
 from motion_bulbulation.experiment_manifest import semantic_hash
 from motion_bulbulation.explanation_evidence import pointer_value
-from motion_bulbulation.s5_demo import descriptive_result
+from motion_bulbulation.s5_demo import descriptive_result, diffusion_outcome
 
 from test_s3_explanation_audit import fixture
 
@@ -102,3 +102,17 @@ def test_standalone_text_avoids_inventing_phase_and_objective_only_action():
     assert "overall model score" in coaching["episodes"][0]["text"]["en"]["reason"]
     withheld = descriptive_result(coaching)
     assert withheld["episode_id"] is None and withheld["proposal_id"] is None
+
+
+def test_diffusion_status_requires_the_screened_proposal_and_source_records():
+    variant = {"evidence": {"proposals": {"sha256": "a" * 64},
+                            "interpretation-query": {"sha256": "b" * 64}}}
+    result = descriptive_result(build_coaching(OUTCOME, coaching_records(), "a" * 64))
+    check = {"case_id": result["case_id"], "variant": "P1-K1-linear",
+             "proposal_id": result["proposal_id"], "proposals_sha256": "a" * 64,
+             "interpretation_sha256": "b" * 64, "status": "conversion_failed"}
+    report = {"checks": [check]}
+    assert diffusion_outcome(report, result, variant) == check
+    variant["evidence"]["interpretation-query"]["sha256"] = "c" * 64
+    assert diffusion_outcome(report, result, variant) == {"status": "not_validated"}
+    assert diffusion_outcome(report, {**result, "status": "withheld"}, variant) == {"status": "no_cue"}

@@ -244,3 +244,9 @@ This log tracks significant changes made to the project over time.
 - Added confidence-weighted stabilization to P1 and P2 and regenerated the OpenSim analysis for four recording pairs.
 - Added phase-aware DTW and a shared time map for biomechanical comparison, synchronized video transport and matched bottom navigation.
 - Published the stabilized Motion Lab run and recorded browser, timing and trajectory checks in both languages.
+
+## [2026-11-15 10:35] Stabilization and diffusion views
+
+- Added an interactive stabilization step with original-time joint traces and per-frame displacement.
+- Added proposal-specific diffusion validation status and playback of the separate DNO test in the result view.
+- Prepared the working tree for publication with local editor files and generated assets excluded from Git.
