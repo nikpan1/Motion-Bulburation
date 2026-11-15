@@ -4,7 +4,7 @@
 
 Update both language versions when the plan changes. Keep stage and step IDs identical.
 
-The plan progresses from research framing in S1 through a minimal implementation in S2 to model-guided correction generation in S3. Use the [functional concept](../concept.md) as a starting point. Research documents and specifications belong in `docs/`; implementation and generated outputs follow the locations specified in each stage.
+The plan progresses from research framing in S1 through a minimal implementation in S2 and model-guided correction generation in S3 to user explanations in S4 and optional outputs in S5. Use the [functional concept](../concept.md) as a starting point. Research documents and specifications belong in `docs/`; implementation and generated outputs follow the locations specified in each stage.
 
 ## Execution mode for S2
 
@@ -50,3 +50,19 @@ The [S3 specification and task evidence](s3-model-guided-feedback.md) track the 
 | S3.25–S3.29 | Animated solid body model, spatial inspection, presentation mode and a verified local demonstration. |
 
 S3 uses existing P1/P2 and K1/K2 components. The numerical policy for the P4 comparison is frozen in `configs/s3/evaluation.json`. P2 uses normalized diagnostics with physical scale unavailable. P5 was inspected in S2 and is outside the controlled S3 evaluation.
+
+## S4. Explanations users can understand and act on
+
+[S4 results](s4-results.md) document the implemented feedback panel and qualitative review. The participant comparison and independent cue assessment remain open. S4 is enabled in the demonstration and opt-in for ordinary S3 exports.
+
+| Tasks | Deliverable |
+| --- | --- |
+| S4.1–S4.2 | Frozen S3 baseline, evaluation cases, bilingual message contract and scoring rubric. |
+| S4.3–S4.4 | Evidence-linked explanations and Motion Lab integration. |
+| S4.5–S4.6 | User pilot, independent cue review, results and rollout decision. |
+
+## S5. Descriptive feedback and optional motion animation
+
+[S5 results](s5-results.md) link the interactive walkthrough with four recording pairs and nine analysis conditions. The preview replays the OpenSim result. The published DNO demo ran locally, and the squat conversion failed the validation checks.
+
+[Pose stabilization and phase replay](stabilized-phase-replay.md) describe the follow-up with a raw and stabilized comparison, phase DTW and synchronized playback.

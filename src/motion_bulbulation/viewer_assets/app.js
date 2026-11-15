@@ -59,15 +59,20 @@ async function loadCatalog() {
 async function chooseRun() {
   state.run=$('run').value;
   const run=catalog.runs.find(r=>r.id===state.run);
+  const singleDemo=run.demo && catalog.runs.length===1;
+  $('run').parentElement.hidden=Boolean(singleDemo);
+  $('run').closest('.selectors').classList.toggle('single-demo-run',Boolean(singleDemo));
   $('case').replaceChildren();
-  run.cases.forEach(c=>option($('case'),c.id,`${c.id} · ${c.partition==='development'?'DEV':'odłożone'}${c.failed_cells?' · ⚠ braki':''}`));
+  run.cases.forEach(c=>option($('case'),c.id,c.title ? `${c.title} · ${c.id}` :
+    `${c.id} · ${c.partition==='development'?'DEV':'odłożone'}${c.failed_cells?' · ⚠ braki':''}`));
   if (!run.cases.some(c=>c.id===state.case)) {state.case=run.cases[0].id;state.progress=0;}
   $('case').value=state.case;
-  $('runBadge').textContent=`${run.cases.length} przypadków · zapis ${run.exported_at.slice(0,10)}`;
+  $('runBadge').textContent=run.demo ? `${run.cases.length} pary nagrań` : `${run.cases.length} przypadków · zapis ${run.exported_at.slice(0,10)}`;
   await loadCase();
 }
 async function loadCase() {
-  pause(); const request=++loading; error('');
+  pause(); if (typeof MotionDemo!=='undefined') MotionDemo.stopAnimation();
+  const request=++loading; error('');
   if(state.case!==$('case').value)state.candidate=0;
   state.case=$('case').value;
   const run=catalog.runs.find(r=>r.id===state.run), item=run.cases.find(c=>c.id===state.case);
@@ -126,6 +131,8 @@ function interpolate(xs,ys,x) {
   return ys.at(-1);
 }
 function referenceTime(qtime) {
+  const clock=phaseClock();
+  if (clock) return interpolate(clock.query_s,clock.reference_s,qtime);
   const a=alignment(),q=data.videos.query,r=data.videos.reference;
   if(a?.pairs?.length){
     const groups=new Map();for(const [qi,ri] of a.pairs){if(!groups.has(qi))groups.set(qi,[]);groups.get(qi).push(a.reference.mapping.timestamps_s[ri]);}
@@ -137,7 +144,10 @@ function referenceTime(qtime) {
   const p=(qtime*q.fps-q.first_frame)/(q.last_frame-q.first_frame);
   return (r.first_frame+Math.max(0,Math.min(1,p))*(r.last_frame-r.first_frame))/r.fps;
 }
-function naturalPlayback() {return isS3() && S3Replay.playbackMode()==='natural';}
+function phaseClock() {return isS3() ? S3Replay.phaseClock?.() : null;}
+function naturalPlayback() {
+  return isS3() && (S3Replay.playbackMode()==='natural' || (Coaching.windowActive() && !phaseClock()));
+}
 function clipTime(role, frame) {return frame/data.videos[role].fps+.001;}
 function naturalReferenceTime(queryTime) {
   const q=data.videos.query, r=data.videos.reference;
@@ -148,21 +158,37 @@ function seekProgress(p, {match=false,referenceOverride=null}={}) {
   if(!data)return;
   state.progress=Math.max(0,Math.min(1,p));
   decoded.query=null;decoded.reference=null;
-  const q=data.videos.query, time=clipTime('query',q.first_frame+state.progress*(q.last_frame-q.first_frame));
-  $('queryVideo').currentTime=time;
   const mapped = !naturalPlayback() || match;
+  const clock=mapped && phaseClock();
+  const q=data.videos.query;
+  const span=q.last_frame-q.first_frame;
+  const frame=q.first_frame+state.progress*span;
+  const queryFrame=clock ? Math.round(frame) : frame;
+  if (clock && span>0) state.progress=(queryFrame-q.first_frame)/span;
+  const time=clipTime('query',queryFrame);
+  $('queryVideo').currentTime=time;
   const reference=data.videos.reference;
-  const restored=naturalPlayback() && Number.isFinite(referenceOverride)
+  const restored=(naturalPlayback() || match) && Number.isFinite(referenceOverride)
     && referenceOverride>=clipTime('reference',reference.first_frame)-.005
     && referenceOverride<=clipTime('reference',reference.last_frame)+.005;
-  const target = restored ? referenceOverride : mapped ? referenceTime(time) : naturalReferenceTime(time);
+  const target = restored ? referenceOverride : mapped ? referenceTime(clock ? time-.001 : time) : naturalReferenceTime(time);
   if (target !== null) {
-    positionedReferenceTime=target+(mapped && !restored ? .001 : 0);
+    positionedReferenceTime=clock && !restored ? clipTime('reference',Math.round(target*reference.fps))
+      : target+(mapped && !restored ? .001 : 0);
     $('referenceVideo').currentTime=positionedReferenceTime;
   }
   paint();renderInspector();remember();
 }
-function pause() {playbackRequest++;state.playing=false;['query','reference'].forEach(r=>$(r+'Video').pause());$('play').textContent='▶ Odtwórz';if(data){remember();renderInspector();}}
+function pause() {
+  const snap=state.playing && phaseClock() && !naturalPlayback();
+  playbackRequest++;state.playing=false;Coaching.clearWindow();
+  ['query','reference'].forEach(r=>$(r+'Video').pause());
+  $('play').textContent='▶ Odtwórz';
+  if (snap) {
+    const q=data.videos.query;
+    seekProgress((actualFrame('query')-q.first_frame)/Math.max(1,q.last_frame-q.first_frame),{match:true});
+  } else if(data){remember();renderInspector();}
+}
 async function play() {
   if(!data)return;
   if(state.playing){pause();return;}
@@ -218,7 +244,12 @@ function configure() {
   $('stageFailure').textContent=active&&active.status!=='complete'?`${statusLabel(active.status)}: ${failureText(active)} Nagrania i wcześniejsze etapy pozostają dostępne.`:'';
   renderCandidates();renderInspector();paint();remember();
 }
-function setStep(step){state.step=step;configure();if(!naturalPlayback())seekProgress(state.progress);}
+function setStep(step){
+  const phase=isS3() && S3Replay.phaseReplay?.();
+  if (phase) pause();
+  state.step=step;configure();
+  if(phase || !naturalPlayback())seekProgress(state.progress);
+}
 function failureText(value) {return value.reason==='independent_metric_calibration_missing'?'Brakuje niezależnej skali fizycznej. Dostępny jest osobny zakres „Znormalizowany P2”.':value.failure?.message||value.reason||'Brak zapisanego wyniku tego etapu.';}
 function setupCanvas(id) {const c=$(id),rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!rect.width||!rect.height)return null;const w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);return {ctx,w:rect.width,h:rect.height};}
 function skeleton(ctx,points,names,valid,project,color,dashed=false) {
@@ -229,11 +260,20 @@ function skeleton(ctx,points,names,valid,project,color,dashed=false) {
 }
 function overlay(role) {
   const canvas=setupCanvas(role+'Overlay');if(!canvas)return;const {ctx,w,h}=canvas;
-  const pose=routeData()?.pose[role], record=pose?.image, i=row(record,role),video=$(role+'Video');
+  const pose=routeData()?.pose[role], record=isS3() ? S3Replay.poseRecord(role,'image') : pose?.image;
+  const i=row(record,role),video=$(role+'Video');
   if(state.step===0||!$('overlay').checked||i<0||!video.videoWidth)return;
   const scale=Math.min(w/video.videoWidth,h/video.videoHeight),left=(w-video.videoWidth*scale)/2,top=(h-video.videoHeight*scale)/2;
   const normalized=record.units==='normalized';
-  skeleton(ctx,record.positions[i],record.joint_names,record.valid[i],p=>[left+p[0]*(normalized?video.videoWidth:1)*scale,top+p[1]*(normalized?video.videoHeight:1)*scale],colors[role]);
+  const project=p=>[left+p[0]*(normalized?video.videoWidth:1)*scale,top+p[1]*(normalized?video.videoHeight:1)*scale];
+  const points=record.positions[i],valid=record.valid[i];
+  skeleton(ctx,points,record.joint_names,valid,project,colors[role]);
+  const knee=record.joint_names.indexOf(Coaching.focusedKnee(role,video.currentTime));
+  if (valid[knee] && finitePoint(points[knee])) {
+    ctx.beginPath();ctx.arc(...project(points[knee]),8,0,Math.PI*2);
+    ctx.strokeStyle='#142934';ctx.lineWidth=4;ctx.stroke();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  }
 }
 function correctionFrame() {
   const validation=cell('B2')?.data?.validation;
@@ -246,7 +286,8 @@ function geometry(role) {
   const canvas=setupCanvas(role+'3d');if(!canvas)return;const {ctx,w,h}=canvas;
   let names,points,valid,before,beforeValid,unit,note,extra;
   if(state.step===2){
-    const record=routeData()?.pose[role]?.world,i=row(record,role);
+    const record=isS3() ? S3Replay.poseRecord(role,'world') : routeData()?.pose[role]?.world;
+    const i=row(record,role);
     if(i>=0){names=record.joint_names;points=record.positions[i];valid=record.valid[i];unit=record.units;}
     note='Natywna poza estymatora. Układ osi i skala nie są kamerą 3D.';
   } else {
@@ -385,7 +426,7 @@ function paint() {
   if(!data)return;
   $('timeline').value=String(Math.round(state.progress*1000));$('progressLabel').textContent=Math.round(state.progress*100)+'%';
   for(const role of ['query','reference']){
-    const frame=actualFrame(role),p=routeData()?.pose[role]?.image,i=row(p,role);
+    const frame=actualFrame(role),p=isS3() ? S3Replay.poseRecord(role,'image') : routeData()?.pose[role]?.image,i=row(p,role);
     $(role+'Frame').textContent=`Klatka ${frame} · ${fmt(frame/data.videos[role].fps,3)} s`;
     $(role+'Coverage').textContent=i>=0?`${p.valid[i].filter(Boolean).length}/${p.joint_names.length} punktów 2D`:'Brak punktów';overlay(role);geometry(role);
   }
@@ -398,6 +439,7 @@ function updatePlayback() {
   if(!data || !state.playing)return;
   const q=data.videos.query,v=$('queryVideo');
   state.progress=Math.max(0,Math.min(1,(v.currentTime*q.fps-q.first_frame)/Math.max(1,q.last_frame-q.first_frame)));
+  if(Coaching.windowActive() && Coaching.updateWindow(naturalPlayback())) return;
   if(naturalPlayback()){
     let finished=true;
     for(const role of ['query','reference']){
@@ -419,7 +461,8 @@ function updatePlayback() {
     }
     const target=referenceTime(v.currentTime),r=$('referenceVideo');
     if(target!==null){
-      if(!r.seeking&&Math.abs(r.currentTime-target)>.075)r.currentTime=target+.001;
+      const tolerance=phaseClock() ? Math.max(.042,1.2/data.videos.reference.fps) : .075;
+      if(!r.seeking&&Math.abs(r.currentTime-target)>tolerance)r.currentTime=target+.001;
       const slope=(referenceTime(v.currentTime+.04)-target)/.04;
       r.playbackRate=Math.max(.1,Math.min(4,Number($('speed').value)*Math.max(.1,slope)));
     }
@@ -467,4 +510,6 @@ $('inspectorTabs').addEventListener('click',e=>{const b=e.target.closest('[data-
 $('bookmark').addEventListener('click',()=>{if(!data)return;pause();remember();const point={schema_version:isS3()?2:1,url:location.href,run_id:state.run,case_id:state.case,route:state.route,model:state.model,scope:state.scope,stage:state.step+1,progress:state.progress,query:frameValues('query'),reference:frameValues('reference')};if(isS3())Object.assign(point,S3Replay.snapshot());const url=URL.createObjectURL(new Blob([JSON.stringify(point,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=`debug-${state.case}-stage${state.step+1}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName))return;if(e.code==='Space'){e.preventDefault();play();}if(e.code==='ArrowLeft'){e.preventDefault();stepFrame(-1);}if(e.code==='ArrowRight'){e.preventDefault();stepFrame(1);}});
 if (typeof S3Replay!=='undefined') S3Replay.init();
+Coaching.init();
+if (typeof MotionDemo!=='undefined') MotionDemo.init();
 loadCatalog();requestAnimationFrame(tick);

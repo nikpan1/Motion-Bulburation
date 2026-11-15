@@ -113,6 +113,33 @@ def _validate_parameters(policy: dict) -> None:
     _list_of(policy["supported_routes"], ROUTES, "parameter routes")
 
 
+def _validate_phase_options(protocol):
+    if "stabilization" in protocol:
+        smoothing = protocol["stabilization"]
+        _require_fields(smoothing, ("radius_2d_s", "radius_3d_s", "maximum_gap_frames",
+                                    "maximum_gap_s", "segment_change"), "stabilization")
+        if (not all(_number(smoothing[key], maximum=.5) for key in (
+                "radius_2d_s", "radius_3d_s", "maximum_gap_s", "segment_change"))
+                or type(smoothing["maximum_gap_frames"]) is not int
+                or not 0 <= smoothing["maximum_gap_frames"] <= 4):
+            raise ValueError("Invalid S3 stabilization limits")
+        if protocol["parameters"].get("full_body_fit") != FULL_BODY_FIT:
+            raise ValueError("Stabilized input requires refitting the full-body model")
+    if "phase_matching" in protocol:
+        phase = protocol["phase_matching"]
+        fractions = ("bottom_depth_fraction", "maximum_bottom_error_fraction", "maximum_mean_cost")
+        _require_fields(phase, (*fractions, "minimum_knee_excursion_deg", "pelvis_weight", "trend_weight",
+                                "bottom_weight", "shape_window_samples", "radius"), "phase matching")
+        if (not all(_number(phase[key], maximum=1) for key in fractions)
+                or not _number(phase["minimum_knee_excursion_deg"], maximum=180)
+                or not all(_number(phase[key], maximum=10) for key in ("pelvis_weight", "trend_weight", "bottom_weight"))
+                or type(phase["shape_window_samples"]) is not int
+                or not 1 <= phase["shape_window_samples"] < protocol["alignment"]["samples"] // 4
+                or type(phase["radius"]) is not int
+                or not 1 <= phase["radius"] < protocol["alignment"]["samples"]):
+            raise ValueError("Invalid S3 phase matching limits")
+
+
 def _validate_quality(policy: dict, routes: set) -> None:
     _require_fields(policy, ("replay_tolerance", "routes"), "quality")
     tolerances = policy["replay_tolerance"]
@@ -156,7 +183,9 @@ def load_s3_protocol(path: Path, *, evaluation: bool = False) -> dict:
 
     protocol = read_json(path)
     fields = SECTIONS | {"schema_version", "revision", "status", "baseline_protocol_sha256"}
-    if (not isinstance(protocol, dict) or protocol.keys() != fields or type(protocol["schema_version"]) is not int
+    optional = {"stabilization", "phase_matching"}
+    if (not isinstance(protocol, dict) or not fields.issubset(protocol) or protocol.keys() - (fields | optional)
+            or type(protocol["schema_version"]) is not int
             or protocol["schema_version"] != 1 or protocol["revision"] != REVISION
             or protocol["status"] not in ("draft", "frozen")):
         raise ValueError("Unsupported S3 protocol schema, revision or status")
@@ -173,6 +202,7 @@ def load_s3_protocol(path: Path, *, evaluation: bool = False) -> dict:
         raise ValueError("Frozen S3 protocol has incomplete policies")
     _validate_alignment(protocol["alignment"], frozen=frozen)
     _validate_parameters(protocol["parameters"])
+    _validate_phase_options(protocol)
     routes = set(protocol["parameters"]["supported_routes"])
     if protocol["quality"] is not None:
         _validate_quality(protocol["quality"], routes)

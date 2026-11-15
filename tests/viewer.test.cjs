@@ -15,7 +15,9 @@ function runtime(){
     localStorage:{getItem(){return null},setItem(){}},location:{search:''},
     URLSearchParams,history:{replaceState(){}},requestAnimationFrame(){},
     fetch:async()=>({ok:true,json:async()=>({runs:[]})})});
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/motion_bulbulation/viewer_assets/app.js'),'utf8'),ctx);
+  for (const file of ['coaching.js','app.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/motion_bulbulation/viewer_assets',file),'utf8'),ctx);
+  }
   const run=js=>vm.runInContext(js,ctx);
   run(`data={videos:{query:{fps:30,first_frame:200,last_frame:300},reference:{fps:30,first_frame:100,last_frame:200}},
     routes:{P2:{models:{K1:{query:{status:'complete'}}}}},cells:{'P1-B0':{data:{alignment:{pairs:[[0,0],[0,1],[1,2]],

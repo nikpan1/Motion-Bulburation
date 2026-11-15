@@ -8,7 +8,8 @@ from time import perf_counter
 from .data_audit import digest
 from .experiment_manifest import semantic_hash
 from .movement import MovementRecord
-from .s3_alignment import align_observations, cached_observation_features
+from .phase_alignment import METHOD
+from .s3_alignment import METHODS, align_observations, cached_observation_features
 from .s3_benchmark import checked_observation
 from .s3_protocol import (
     CONFIG_ROOT, FULL_BODY_FIT, REPOSITORY, RUN_ROOT, checkpoint_key, load_s3_protocol, output_directory, read_json,
@@ -68,7 +69,7 @@ def write_artifact(report, directory, name, record):
     report["checksums"][str(path)] = digest(path)
 
 
-def run_alignment(case, baseline, output, protocol, route, model, method):
+def run_alignment(case, baseline, output, protocol, route, model, method, *, p2_python=None):
     case_id = case["case_id"]
     report = {"case_id": case_id, "reference_case_id": case.get("reference_case_id"),
               "performance_id": case.get("performance_id"), "route": route, "model": model,
@@ -78,17 +79,24 @@ def run_alignment(case, baseline, output, protocol, route, model, method):
         report["reasons"] = [case["failure"]]
         return report, None
     try:
-        report["inputs"] = verified_inputs(baseline, case, route)
+        inputs = verified_inputs(baseline, case, route)
+        if "stabilization" in protocol:
+            from .stabilized_inputs import stable_observations
+            inputs = {role: stable_observations(output, source, route, protocol["stabilization"], p2_python=p2_python)
+                      for role, source in inputs.items()}
+        report["inputs"] = inputs
         source_hashes = {}
         observations = {}
         for role, source in report["inputs"].items():
-            for path in (source["world"], source["image"]):
+            for path in (source.get(name) for name in ("world", "image", "raw_world", "raw_image")):
                 if path:
                     report["checksums"][path] = digest(Path(path))
-            _, record = cached_observation_features(Path(source["world"]), protocol, output)
+            _, record = cached_observation_features(Path(source["world"]), protocol, output,
+                                                     image_path=Path(source["image"]) if source["image"] else None)
             observations[role] = record
             source_hashes[role] = semantic_hash(record)
-        key = checkpoint_key(protocol, STAGE_REVISION, {**source_hashes, "method": method})
+        revision = STAGE_REVISION + "-time-map" if "phase_matching" in protocol else STAGE_REVISION
+        key = checkpoint_key(protocol, revision, {**source_hashes, "method": method})
         # Both model routes reuse the same observation alignment.
         cached = output / "alignment-cache" / key / "checkpoint.json"
         if cached.is_file():
@@ -268,7 +276,7 @@ def analyze_case(output, baseline, case, report, alignment, protocol):
 
 
 def run_s3(output, protocol, *, selected=None, route="P1", model="K1", methods=("dtw",),
-           baseline=BASELINE, alignment_only=False):
+           baseline=BASELINE, alignment_only=False, p2_python=None):
     output = output_directory(output)
     if route not in ("P1", "P2") or model not in ("K1", "K2"):
         raise ValueError("Unknown S3 pose route or body model")
@@ -276,8 +284,10 @@ def run_s3(output, protocol, *, selected=None, route="P1", model="K1", methods=(
         raise ValueError("S3 pose and model route is unavailable under the selected protocol")
     if not alignment_only and any(protocol[section] is None for section in ("quality", "criterion", "search")):
         raise ValueError("Complete S3 analysis requires explicit quality, criterion and search policies")
-    if not methods or set(methods) - {"dtw", "linear"}:
-        raise ValueError("S3 requires explicit dtw or linear methods")
+    if not methods or set(methods) - set(METHODS):
+        raise ValueError("S3 requires explicit dtw, phase-dtw or linear methods")
+    if METHOD in methods and "phase_matching" not in protocol:
+        raise ValueError("Phase DTW requires a phase matching policy")
     summary = {"schema_version": 1, "kind": "s3-run", "protocol_sha256": semantic_hash(protocol),
                "baseline_protocol_sha256": protocol["baseline_protocol_sha256"],
                "analytical_stages": ["alignment"] if alignment_only else
@@ -291,7 +301,8 @@ def run_s3(output, protocol, *, selected=None, route="P1", model="K1", methods=(
     for case in cases:
         for method in dict.fromkeys(methods):
             started = perf_counter()
-            report, alignment = run_alignment(case, baseline, output, protocol, route, model, method)
+            report, alignment = run_alignment(case, baseline, output, protocol, route, model, method,
+                                              p2_python=p2_python)
             if not alignment_only and report["status"] == "ok":
                 try:
                     report = analyze_case(output, baseline, case, report, alignment, protocol)
@@ -311,14 +322,16 @@ def main(argv=None):
     parser.add_argument("--case", action="append", dest="cases")
     parser.add_argument("--route", choices=["P1", "P2"], default="P1")
     parser.add_argument("--model", choices=["K1", "K2"], default="K1")
-    parser.add_argument("--method", action="append", choices=["dtw", "linear"])
+    parser.add_argument("--method", action="append", choices=METHODS)
+    parser.add_argument("--p2-python", type=Path, help="Isolated MotionBERT runtime for stabilized P2 input")
     parser.add_argument("--alignment-only", action="store_true")
     parser.add_argument("--evaluation", action="store_true", help="Require the frozen evaluation protocol")
     args = parser.parse_args(argv)
     try:
         protocol = load_s3_protocol(args.protocol, evaluation=args.evaluation)
         summary = run_s3(args.output, protocol, selected=args.cases, route=args.route, model=args.model,
-                         methods=args.method or ("dtw",), alignment_only=args.alignment_only)
+                         methods=args.method or (METHOD if "phase_matching" in protocol else "dtw",),
+                         alignment_only=args.alignment_only, p2_python=args.p2_python)
     except (OSError, ValueError) as exc:
         parser.exit(2, f"{exc}\n")
     for case in summary["cases"]:

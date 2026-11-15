@@ -2,7 +2,7 @@
 
 [English](../en/future-extensions.md)
 
-Te pomysły zapisujemy do późniejszego rozważenia. Pozostają poza obecnym MVP i [planem S2](development/s2-poc.md), bez zobowiązania do implementacji, harmonogramu ani wybranych modeli. Możemy do nich wrócić po ocenie podstawowego pipeline'u.
+Te pomysły rozszerzają [proof of concept z S2](development/s2-poc.md). EXT1 pozostaje pomysłem na później, a EXT2 ma [plan w S5](development/s5-descriptive-feedback-and-diffusion.md).
 
 ## EXT1. Nagranie wzorcowe uzupełnione wskazówkami trenera
 
@@ -18,6 +18,6 @@ Obok sugestii tekstowej system mógłby pokazać krótką animację stickmana po
 
 Jednym z możliwych podejść jest model dyfuzyjny warunkowany odtworzonym ruchem i wybraną korektą. Proponowałby zmodyfikowaną sekwencję ruchu, następnie renderowaną jako stickman. Zamierzona zmiana powinna być widoczna, a niezwiązane z nią części ruchu powinny pozostać możliwie podobne.
 
-Rozszerzenie działałoby po wyborze korekty. Przed prezentacją wygenerowana sekwencja byłaby sprawdzana względem wybranej korekty i tego samego modelu biomechanicznego oraz oznaczana jako wygenerowana propozycja. Samo wygenerowanie ruchu nie potwierdzałoby jego poprawności. Wybór modelu i szczegóły warunkowania pozostają otwarte; istniejący [przegląd literatury](literature-review.md) stanowi punkt wyjścia do późniejszego rozpoznania.
+[Plan S5](development/s5-descriptive-feedback-and-diffusion.md) wskazuje DNO z opublikowanymi wagami MDM. Cele edycji wynikają z wybranej korekty. Wygenerowaną sekwencję plan sprawdza względem tej korekty i tego samego modelu biomechanicznego oraz oznacza jako wygenerowany przykład.
 
-Późniejszy eksperyment mógłby porównać taką prezentację z prostszą wizualizacją tej samej korekty, sprawdzając wierność proponowanej zmianie i to, czy animacja wnosi użyteczną informację. Obecne MVP nie wymaga modelu generatywnego.
+S5 porównuje wygenerowaną animację z dotychczasowym odtwarzaniem korekty wyliczonej przez model, żeby sprawdzić, jak wiernie pokazuje proponowaną zmianę.

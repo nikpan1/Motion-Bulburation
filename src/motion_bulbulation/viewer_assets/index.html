@@ -4,14 +4,14 @@
 <body>
 <header><div class="brand"><span class="mark">M</span><div><b>Motion Lab</b><small>Interaktywny przegląd analizy ruchu</small></div></div><div class="header-actions"><span class="local">● lokalny zapis eksperymentu</span><button id="reload">Odśwież przebiegi</button><button id="bookmark">Zapisz punkt diagnostyczny</button></div></header>
 <main>
-<section class="intro"><div><p class="eyebrow">OD NAGRANIA DO WSKAZÓWKI</p><h1>Zobacz, co dzieje się na każdym etapie.</h1><p>Próba i wzorzec na wspólnej osi czasu. Przełączaj reprezentacje, sprawdzaj dane i wracaj do miejsc, w których analiza się zatrzymała.</p></div><span id="runBadge" class="badge">Wczytywanie</span></section>
+<section class="intro"><div><p class="eyebrow">OD NAGRANIA DO WSKAZÓWKI</p><h1 id="introTitle">Zobacz, co dzieje się na każdym etapie.</h1><p id="introDescription">Próba i wzorzec na wspólnej osi czasu. Przełączaj reprezentacje, sprawdzaj dane i wracaj do miejsc, w których analiza się zatrzymała.</p></div><span id="runBadge" class="badge">Wczytywanie</span></section>
 <div id="error" class="error" role="alert" hidden></div>
 <section class="selectors" aria-label="Wybór analizy">
 <label>Przebieg<select id="run"></select></label><label class="case-select">Przypadek<select id="case"></select></label>
 <label>Estymator<select id="route"><option value="P1">P1 · MediaPipe Full</option><option value="P2">P2 · YOLO + MotionBERT</option></select></label>
 <label>Model ciała<select id="model"><option value="K1">K1 · Rajagopal2016</option><option value="K2">K2 · RajagopalLaiUhlrich2023</option></select></label>
 <label>Zakres<select id="scope"><option value="primary">Podstawowy</option><option value="normalized">Znormalizowany P2</option></select></label>
-<label id="s3VariantLabel" hidden>Wariant S3<select id="s3Variant"></select></label>
+<label id="s3VariantLabel" hidden><span id="s3VariantCaption">Wariant S3</span><select id="s3Variant"></select></label>
 </section>
 <div id="s3PresentationBar" class="spatial-controls" hidden>
   <button id="s3Presentation" aria-pressed="false">Tryb prezentacji</button>
@@ -23,19 +23,89 @@
   <label id="s3EffectsLabel" hidden>Efekt <select id="s3Effects">
     <option value="before">Przed</option><option value="after">Po</option><option value="both" selected>Przed i po</option>
   </select></label>
-  <label>Tempo <select id="s3Playback"><option value="natural">Źródłowe tempo</option><option value="mapped">Wspólna faza ruchu</option></select></label>
+  <label>Odtwarzanie <select id="s3Playback"><option value="auto">Automatycznie według etapu</option><option value="natural">Źródłowe tempo</option><option value="mapped">Wyrównany ruch</option></select></label>
+  <label id="s3PoseViewLabel" hidden>Punkty pozy <select id="s3PoseView"><option value="stable">Stabilizowane</option><option value="raw">Surowe</option></select></label>
   <span id="s3PresentationVariant" hidden></span>
 </div>
 <nav id="steps" aria-label="Etapy analizy"></nav>
 <section class="stage-heading"><div><p id="stageKicker" class="eyebrow"></p><h2 id="stageTitle"></h2><p id="stageDescription"></p></div><div class="step-arrows"><button id="previous">← Poprzedni etap</button><button id="next">Następny etap →</button></div></section>
+<dl id="demoFlow" class="demo-flow" hidden>
+  <div><dt>Wejście</dt><dd id="demoInput"></dd></div>
+  <div><dt>Operacja</dt><dd id="demoOperation"></dd></div>
+  <div><dt>Wynik</dt><dd id="demoOutput"></dd></div>
+</dl>
 <p id="scopeNotice" class="notice"></p><div id="stageFailure" class="error" hidden></div>
+<div id="s3PhaseControls" class="spatial-controls" hidden>
+  <button id="s3Bottom" type="button">Pokaż dół obu przysiadów</button>
+  <span id="s3PhaseDescription"></span>
+</div>
+<p id="s3PoseDiagnostics" class="notice" hidden></p>
 <div id="s3Camera" class="spatial-controls" hidden>
   <button id="s3Front">Przód</button><button id="s3Side">Bok</button><button id="s3Neutral" aria-pressed="false">Pozycja neutralna</button>
   <label>Staw <select id="s3Joint"><option value="">Wybierz staw</option></select></label>
   <p id="s3JointValue" aria-live="polite"></p>
 </div>
 <p id="s3EffectValue" class="notice" hidden></p>
+<section id="demoDifference" class="analysis" hidden>
+  <div class="analysis-top">
+    <div><h3>Zgięcie kolana w dopasowanym czasie</h3><p id="demoDifferenceNote"></p></div>
+    <label>Strona <select id="demoDifferenceSide"><option value="left">Lewe kolano</option><option value="right">Prawe kolano</option></select></label>
+  </div>
+  <canvas id="demoDifferenceChart" role="img" aria-label="Krzywe zgięcia kolana w próbie i wzorcu, z zaznaczeniem przedziałów różnic."></canvas>
+  <div class="chart-footer"><span><i class="swatch q"></i>Próba <i class="swatch r"></i>Wzorzec dopasowany</span><span id="demoDifferenceReadout"></span><span>Zacienienie oznacza przedział różnicy.</span></div>
+</section>
 <div id="reviewLayout">
+<section id="demoResult" class="feedback-panel demo-result" aria-labelledby="demoResultTitle" hidden>
+  <div class="feedback-heading">
+    <div><p id="demoResultVariant" class="feedback-status"></p><h3 id="demoResultTitle"></h3></div>
+    <label><span id="demoLanguageLabel"></span><select id="demoLanguage"><option value="pl">Polski</option><option value="en">English</option></select></label>
+  </div>
+  <p id="demoResultText" class="coaching-cue" aria-live="polite"></p>
+  <p id="demoResultReason" class="coaching-reason" aria-live="polite"></p>
+  <p id="demoResultNote" class="feedback-reason"></p>
+  <div id="demoVariantComparison" class="demo-variant-comparison" hidden></div>
+  <div class="feedback-actions">
+    <button id="demoExplain" type="button"></button>
+    <button id="demoCopy" type="button"></button>
+    <a id="demoResultSource"></a>
+    <span id="demoCopyStatus" role="status"></span>
+  </div>
+  <details id="demoAnimation">
+    <summary id="demoAnimationSummary"></summary>
+    <p id="demoAnimationNote" class="feedback-reason"></p>
+    <canvas id="demoSkeletons" role="img" aria-label="Porównanie pozycji modelu przed zmianą i po zmianie"></canvas>
+    <div class="demo-animation-controls">
+      <button id="demoAnimationPlay" type="button"></button>
+      <label><span id="demoAnimationTime"></span><input id="demoAnimationFrame" type="range" min="0" max="0" value="0"></label>
+      <span id="demoAnimationAngle"></span>
+    </div>
+  </details>
+</section>
+<section id="coachingPanel" class="feedback-panel" aria-labelledby="coachingTitle" hidden>
+  <div class="feedback-heading">
+    <div><p id="coachingVariant" class="feedback-status"></p><h3 id="coachingTitle"></h3></div>
+    <label><span id="coachingLanguageLabel">Język wskazówki</span><select id="coachingLanguage"><option value="pl">Polski</option><option value="en">English</option></select></label>
+  </div>
+  <div id="coachingMessage" aria-live="polite">
+    <p id="coachingCue" class="coaching-cue"></p><p id="coachingReason" class="coaching-reason"></p>
+  </div>
+  <div class="feedback-actions">
+    <button id="coachingStill" type="button"></button>
+    <button id="coachingReplay" type="button"></button>
+  </div>
+  <p id="coachingReviewHint" class="feedback-reason" hidden></p>
+  <details id="coachingOther">
+    <summary id="coachingOtherSummary"></summary>
+    <label><span id="coachingEpisodeLabel"></span><select id="coachingEpisode"></select></label>
+    <p id="coachingIndependent" class="feedback-reason"></p>
+  </details>
+  <p id="coachingDisagreement" class="coaching-disagreement" hidden></p>
+  <details id="coachingDetails">
+    <summary id="coachingDetailsSummary"></summary>
+    <div id="coachingNumbers"></div><p id="coachingScope" class="feedback-reason"></p>
+    <div id="coachingSources"></div>
+  </details>
+</section>
 <section id="s3Explanation" class="feedback-panel" aria-labelledby="s3FeedbackTitle" hidden>
   <div class="feedback-heading">
     <div><p id="s3FeedbackStatus" class="feedback-status"></p><h3 id="s3FeedbackTitle">Wskazówka ruchowa</h3></div>
@@ -61,4 +131,4 @@
 <section id="corrections" class="corrections" hidden><div class="analysis-top"><div><p class="eyebrow">PROPOZYCJE I ICH KONTROLA</p><h3>Co zmienia model?</h3></div><button id="jumpPhase">Przejdź do ocenianej fazy</button></div><div id="candidateCards" class="candidate-cards"></div><p id="correctionNote" class="notice"></p></section>
 <section class="inspector"><div class="analysis-top"><div><p class="eyebrow">INSPEKTOR ETAPU</p><h3>Dane, diagnoza i pochodzenie wyniku</h3></div><div id="inspectorTabs" class="tabs"><button data-tab="values" class="active">Bieżąca klatka</button><button data-tab="diagnosis">Diagnoza</button><button data-tab="sources">Źródła i konfiguracja</button></div></div><div id="inspectorBody"></div></section>
 <footer>Odtwarzanie zapisanych wyników. Wskazówki opisują różnice względem wzorca; kontrole modelu nie potwierdzają zasadności korekty. Spacja: odtwarzanie · ← / →: klatki.</footer>
-</main><script src="s3_spatial.js"></script><script src="s3_replay.js"></script><script src="app.js"></script></body></html>
+</main><script src="s3_spatial.js"></script><script src="coaching.js"></script><script src="demo.js"></script><script src="s3_replay.js"></script><script src="app.js"></script></body></html>

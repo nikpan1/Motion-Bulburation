@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "title": "Przysiad · przebieg analizy",
+  "baseline": "configs/s4/baseline.json",
+  "cases": {
+    "PM_038-r018-c18": {
+      "title": "Dół przysiadu i rozbieżność wariantów",
+      "preferred_variant": "P1-K1-linear"
+    },
+    "PM_038-r019-c17": {
+      "title": "Różnica przy opuszczaniu",
+      "preferred_variant": "P1-K1-linear"
+    },
+    "PM_038-r002-c17": {
+      "title": "Różnica przy dole i krótki fragment",
+      "preferred_variant": "P1-K1-linear"
+    },
+    "PM_038-r015-c18": {
+      "title": "Wstawanie lub brak wskazówki",
+      "preferred_variant": "P1-K1-linear"
+    }
+  }
+}

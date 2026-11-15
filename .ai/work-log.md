@@ -224,3 +224,23 @@ This log tracks significant changes made to the project over time.
 
 - Made explanation text and phase navigation visible beside the recordings and enabled default playback at original clip speed.
 - Added full-body observation fitting and segment support masks, published a clearer pair of recordings and verified the new scene and explanation in Chrome.
+
+## [2026-11-14 22:36] User explanation plan
+
+- Added the bilingual S4 plan for a primary cue, replay linked evidence, clear outcomes when no cue is available and a controlled comprehension pilot against S3.
+
+## [2026-11-14 23:45] S5 optional outputs plan
+
+- Added the bilingual S5 plan for standalone descriptive feedback and an optional DNO animation that illustrates the same saved correction.
+
+## [2026-11-15 00:59] Evidence-backed feedback and interactive walkthrough
+
+- Implemented bilingual S4 cues with verified paired playback, source links and separate messages for unavailable or withheld feedback.
+- Built the S5 Motion Lab walkthrough with selectable recording pairs and variants, standalone text and synchronized OpenSim replay.
+- Reproduced the public DNO example on the local GPU and recorded the failed conversion checks for the project squat.
+
+## [2026-11-15 10:20] Stabilization and phase alignment
+
+- Added confidence-weighted stabilization to P1 and P2 and regenerated the OpenSim analysis for four recording pairs.
+- Added phase-aware DTW and a shared time map for biomechanical comparison, synchronized video transport and matched bottom navigation.
+- Published the stabilized Motion Lab run and recorded browser, timing and trajectory checks in both languages.

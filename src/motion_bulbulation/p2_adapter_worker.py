@@ -1,5 +1,6 @@
 """Isolated CUDA execution for the P2 record adapter."""
 
+from dataclasses import replace
 import json
 from pathlib import Path
 import sys
@@ -9,6 +10,7 @@ import cv2
 import numpy as np
 
 from .experiment_manifest import semantic_hash
+from .movement import MovementRecord
 from .p2_adapter import (COCO_NAMES, CONTRIBUTORS, H36M_NAMES, build_records, coco_to_h36m,
                          normalize_sequence, select_person, temporal_windows, write_json)
 from .p2_smoke import sha256
@@ -43,6 +45,53 @@ def lift(normalized: np.ndarray, windows: list, vendor: Path, config: Path, chec
     if not np.isfinite(result[np.isfinite(normalized).all(axis=(1, 2))]).all():
         raise ValueError("MotionBERT produced nonfinite predictions")
     return result, elapsed
+
+
+def refine_cached_pose(job):
+    """Lift stabilized 2D points with the same pinned MotionBERT assets and pose selection."""
+    from .s3_protocol import REPOSITORY
+
+    def local_asset(path):
+        path = Path(path).resolve()
+        if not path.is_relative_to(REPOSITORY / "data" / "poc") or "papers" in map(str.lower, path.parts):
+            raise ValueError("MotionBERT refinement requires local verified experiment paths")
+        return path
+
+    image = MovementRecord.load(local_asset(job["image"]))
+    previous = MovementRecord.load(local_asset(job["original_world"]))
+    request = json.loads(local_asset(job["upstream_request"]).read_text(encoding="utf-8"))
+    descriptor = request["descriptor"]
+    config, vendor = local_asset(request["config"]), local_asset(request["vendor"])
+    checkpoint = local_asset(request["assets"]["checkpoint"]["path"])
+    if (image.source != previous.source or image.source["provenance"] != descriptor
+            or sha256(config) != descriptor["config_sha256"]
+            or sha256(checkpoint) != descriptor["asset_sha256"]["checkpoint"]
+            or tuple(image.joint_names) != tuple(COCO_NAMES)):
+        raise ValueError("Stabilized P2 image and model provenance differ")
+    left, right = image.joint_names.index("left_hip"), image.joint_names.index("right_hip")
+    selected = image.valid[:, [left, right]].all(axis=1)
+    centers = image.positions[selected][:, [left, right]].mean(axis=1)
+    points = np.where(image.valid[selected, :, None], image.positions[selected], centers[:, None])
+    confidence = np.where(image.valid[selected], np.clip(image.confidence[selected], 0, 1), 0)
+    normalized = np.full(previous.positions.shape, np.nan, dtype=np.float32)
+    support = np.full(previous.valid.shape, np.nan)
+    transforms = {"available": False}
+    if selected.any():
+        coco = np.concatenate((points, confidence[..., None]), axis=2)
+        mapped, support[selected] = coco_to_h36m(coco)
+        normalized[selected], transforms = normalize_sequence(mapped)
+    windows = temporal_windows(selected, image.frame_indices, descriptor["options"]["window_length"])
+    native, seconds = lift(normalized, windows, vendor, config, checkpoint) if windows else (normalized, 0.)
+    interpolated = np.asarray(image.extras["stabilization_interpolated"])
+    contributors = np.column_stack([interpolated[:, indices].any(axis=1) for indices in CONTRIBUTORS])
+    output = replace(previous, positions=native, valid=np.isfinite(native).all(axis=2) & (support > 0),
+                     confidence=support, metadata={**previous.metadata, "lifted_image_sha256": semantic_hash(image.to_dict()),
+                        "validity_rule": "Finite MotionBERT output with supported contributing stable 2D joints",
+                        "transforms": {**previous.metadata["transforms"], "normalization": transforms,
+                                       "windows": [{"first_row": first, "end_row_exclusive": end} for first, end in windows]}},
+                     extras={**previous.extras, "interpolated_2d_contributors": contributors.tolist()})
+    write_json(local_asset(job["output"]), output.to_dict())
+    print(f"MotionBERT refinement used {int(selected.sum())} frames in {seconds:.3f} s")
 
 
 def run(request: dict) -> None:
@@ -145,4 +194,7 @@ def run(request: dict) -> None:
 
 
 if __name__ == "__main__":
-    run(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))
+    if sys.argv[1] == "--refine":
+        refine_cached_pose(json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")))
+    else:
+        run(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))

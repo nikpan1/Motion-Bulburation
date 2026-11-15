@@ -2,7 +2,7 @@
 
 [Polski](../pl/future-extensions.md)
 
-These ideas are recorded for later consideration. They are outside the current MVP and [S2 plan](development/s2-poc.md), with no implementation commitment, schedule or selected models. We can revisit them after evaluating the basic pipeline.
+These ideas extend the [S2 proof of concept](development/s2-poc.md). EXT1 is a future idea and EXT2 has a [plan in S5](development/s5-descriptive-feedback-and-diffusion.md).
 
 ## EXT1. Reference video supplemented with coach instructions
 
@@ -18,6 +18,6 @@ Alongside a textual suggestion, the system could show a short stick-figure anima
 
 One possible approach is a diffusion model conditioned on the reconstructed movement and the selected correction. It would propose a modified motion sequence, which would then be rendered as a stick figure. The intended change should be visible while unrelated parts of the movement remain as similar as possible.
 
-This extension would follow correction selection. The generated sequence would be checked against the selected correction and the same biomechanical model before presentation, and labeled as a generated proposal. Generation alone would not establish that the movement is correct. Model selection and conditioning details remain open; the existing [literature review](literature-review.md) provides a starting point for later investigation.
+The [S5 plan](development/s5-descriptive-feedback-and-diffusion.md) selects DNO with published MDM weights. It derives edit targets from the selected correction, checks the generated sequence against that correction and the same biomechanical model, and labels it as a generated example.
 
-A later experiment could compare this presentation with simpler visualization of the same correction, checking faithfulness to the proposed change and whether the animation adds useful information. No generative model is required for the current MVP.
+S5 compares the generated animation with the existing model replay to check how faithfully it shows the proposed correction.

@@ -3,7 +3,7 @@
 import numpy as np
 
 from .experiment_manifest import semantic_hash
-from .s3_alignment import path_quality
+from .s3_alignment import path_quality, time_map
 from .s3_records import make_record, validate_record, verify_role
 
 
@@ -54,6 +54,12 @@ def pair_parameters(alignment, query, reference, protocol):
     medians = [float(np.median(group)) for group in matches]
     mapped = np.interp(progress, np.arange(samples), medians)
     ref_times = r_times[0] + mapped / (samples - 1) * (r_times[-1] - r_times[0])
+    clock = alignment["payload"].get("time_map")
+    if clock is not None:
+        if clock != time_map(path):
+            raise ValueError("Saved phase clock differs from the accepted DTW path")
+        ref_times = np.interp(q_times, clock["query_s"], clock["reference_s"])
+        mapped = (ref_times - r_times[0]) / (r_times[-1] - r_times[0]) * (samples - 1)
     mapping = []
     for row, (position, reference_position, time) in enumerate(zip(progress, mapped, ref_times)):
         lower, upper = int(np.floor(position)), int(np.ceil(position))
@@ -96,4 +102,6 @@ def pair_parameters(alignment, query, reference, protocol):
                                 "reference_interpretation": semantic_hash(reference)},
                        timing=alignment["timing"], units={"angles": "deg", "time": "s"},
                        payload={"mapping": mapping, "parameters": parameters,
-                                "policy": "Median full-grid matches then linear interpolation of medians at original query times; reference interpolation requires consecutive supported frames."})
+                                "policy": ("Interpolate the saved phase clock at original query times; "
+                                           "reference interpolation requires consecutive supported frames." if clock else
+                                           "Median full-grid matches then linear interpolation of medians at original query times; reference interpolation requires consecutive supported frames.")})

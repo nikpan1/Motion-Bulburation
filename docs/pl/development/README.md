@@ -4,7 +4,7 @@
 
 Aktualizuj obie wersje językowe przy każdej zmianie planu. Zachowuj te same identyfikatory etapów i kroków.
 
-Plan prowadzi od opracowania podstaw badania w S1, przez minimalną implementację w S2, do wyznaczania korekt z pomocą modelu w S3. Punktem wyjścia jest [koncepcja funkcjonalna](../concept.md). Dokumenty badawcze i specyfikacje znajdują się w `docs/`, a implementacja i generowane wyniki w miejscach wskazanych dla danego etapu.
+Plan prowadzi od opracowania podstaw badania w S1, przez minimalną implementację w S2 i wyznaczanie korekt z pomocą modelu w S3, do wyjaśnień dla użytkownika w S4 i opcjonalnych form wyniku w S5. Punktem wyjścia jest [koncepcja funkcjonalna](../concept.md). Dokumenty badawcze i specyfikacje znajdują się w `docs/`, a implementacja i generowane wyniki w miejscach wskazanych dla danego etapu.
 
 ## Tryb wykonania S2
 
@@ -50,3 +50,19 @@ Lokalny eksperyment od nagrania do wskazówek porównuje analizę geometryczną,
 | S3.25–S3.29 | Animowany bryłowy model ciała, inspekcja przestrzenna, tryb prezentacji i sprawdzona lokalna demonstracja. |
 
 S3 wykorzystuje istniejące komponenty P1/P2 i K1/K2. Polityka numeryczna porównania na P4 jest zamrożona w `configs/s3/evaluation.json`. Dla P2 dostępna jest diagnostyka znormalizowana, a skala fizyczna pozostaje niedostępna. P5 sprawdzono już w S2 i nie uwzględniono w kontrolowanej ocenie S3.
+
+## S4. Wyjaśnienia zrozumiałe i użyteczne dla ćwiczących
+
+[Wyniki S4](s4-results.md) opisują działający panel i przegląd jakościowy. Porównanie z uczestnikami i niezależna ocena wskazówek pozostają otwarte. S4 jest włączone w demonstracji i opcjonalne w zwykłych eksportach S3.
+
+| Zadania | Rezultat |
+| --- | --- |
+| S4.1–S4.2 | Zamrożony wariant bazowy S3, przypadki do oceny, dwujęzyczny format komunikatów i zasady punktowania. |
+| S4.3–S4.4 | Wyjaśnienia powiązane z danymi oraz integracja z Motion Lab. |
+| S4.5–S4.6 | Pilotaż z użytkownikami, niezależna ocena wskazówek, wyniki i decyzja o wdrożeniu. |
+
+## S5. Opisowy feedback i opcjonalna animacja ruchu
+
+[Wyniki S5](s5-results.md) prowadzą do interaktywnej demonstracji z czterema parami nagrań i dziewięcioma warunkami analizy. Podgląd odtwarza zmianę z OpenSim. Konwersja przysiadu dla DNO nie przeszła kontroli, choć oficjalne demo DNO działa lokalnie.
+
+[Stabilizacja pozy i wyrównanie faz](stabilized-phase-replay.md) opisują porównanie surowych i ustabilizowanych punktów, fazowe DTW oraz zsynchronizowane odtwarzanie.

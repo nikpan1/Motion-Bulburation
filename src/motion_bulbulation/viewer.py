@@ -17,7 +17,7 @@ from .video_reader import load_manifest
 
 SCHEMA = 1
 S3_SCHEMA = 2
-ASSETS = ('index.html', 'app.js', 's3_replay.js', 's3_spatial.js', 'style.css')
+ASSETS = ('index.html', 'app.js', 's3_replay.js', 's3_spatial.js', 'coaching.js', 'demo.js', 'style.css')
 S3_STAGES = ('video', 'image_pose', 'spatial_pose', 'alignment', 'interpretation',
              'deviations', 'proposals', 'explanation')
 S3_RECORDS = {'observations-query': 'observations', 'observations-reference': 'observations',
@@ -160,7 +160,7 @@ def export_video(case, dataset_root, output, media):
             'last_frame': case['last_frame'], 'fps': case['fps'], 'case_id': case['case_id']}
 
 
-def export_viewer(dataset_root, manifest_path, run_directory, output, *, case_ids=None):
+def export_viewer(dataset_root, manifest_path, run_directory, output, *, case_ids=None, coaching_directory=None):
     dataset_root, manifest_path, run_directory, output = viewer_paths(
         dataset_root, manifest_path, run_directory, output)
     catalog = viewer_catalog(output)
@@ -169,7 +169,10 @@ def export_viewer(dataset_root, manifest_path, run_directory, output, *, case_id
     summary_path = safe_path(run_directory / 'summary.json', roots)
     summary = json.loads(summary_path.read_text(encoding='utf-8'))
     if summary.get('kind') == 's3-run':
-        return export_s3_viewer(dataset_root, manifest_path, run_directory, output, case_ids=case_ids)
+        return export_s3_viewer(dataset_root, manifest_path, run_directory, output, case_ids=case_ids,
+                                coaching_directory=coaching_directory)
+    if coaching_directory is not None:
+        raise ValueError('Coaching requires a saved S3 run')
     protocol = json.loads(safe_path(run_directory / 'protocol.json', roots).read_text(encoding='utf-8'))
     if not summary.get('finished') or summary.get('protocol_sha256') != protocol.get('semantic_sha256'):
         raise ValueError('Export requires a finished matrix with its frozen protocol')
@@ -310,7 +313,7 @@ def s3_variant(outcome, protocol_hash, evidence, cases):
     for role, case in cases.items():
         item = outcome['inputs'].get(role, {})
         pose[role] = {'status': 'unavailable'}
-        paths = {name: item.get(name) for name in ('world', 'image')}
+        paths = {name: item.get(name) for name in ('world', 'image', 'raw_world', 'raw_image')}
         for name, path in paths.items():
             if path is None:
                 continue
@@ -324,6 +327,16 @@ def s3_variant(outcome, protocol_hash, evidence, cases):
         world, image = pose[role].get('world'), pose[role].get('image')
         if world and image and any(world[k] != image[k] for k in ('frame_indices', 'timestamps_s')):
             raise ValueError('S3 image and world pose timing differs')
+        for name in ('world', 'image'):
+            raw = pose[role].get(f'raw_{name}')
+            stable = pose[role].get(name)
+            if raw and (not stable or any(raw[k] != stable[k] for k in ('frame_indices', 'timestamps_s', 'joint_names'))):
+                raise ValueError('Stabilization changed original observation timing or joints')
+        observations = records.get(f'observations-{role}')
+        if observations and observations['sources'].get('image'):
+            raw_image, _ = source_json(item['image'])
+            if semantic_hash(raw_image) != observations['sources']['image']:
+                raise ValueError('Phase image differs from the observation provenance')
         for key, entry in records.items():
             source_role = role if role in entry['identities'] else 'input' if key.endswith('-' + role) else None
             if source_role not in entry['identities']:
@@ -353,24 +366,44 @@ def s3_variant(outcome, protocol_hash, evidence, cases):
             'pose': pose, 'records': records, 'evidence': links, 'scenes': scenes}
 
 
-def export_s3_viewer(dataset_root, manifest_path, run_directory, output, *, case_ids=None):
+def read_s3_run(run_directory):
     from .s3_records import validate_hash
-    from .s3_scene import SCENE_REVISION, geometry_manifest
 
-    dataset_root, manifest_path, run_directory, output = viewer_paths(
-        dataset_root, manifest_path, run_directory, output)
-    roots = (manifest_path.parent, run_directory)
+    roots = (run_directory,)
     summary = json.loads(safe_path(run_directory / 'summary.json', roots).read_text(encoding='utf-8'))
     if summary.get('schema_version') != 1 or summary.get('kind') != 's3-run':
         raise ValueError('Unsupported S3 run schema')
     protocol_hash = summary['protocol_sha256']
     validate_hash(protocol_hash)
-    protocol = json.loads(safe_path(run_directory / 'protocol.json', roots).read_text(encoding='utf-8'))
+    path = safe_path(run_directory / 'protocol.json', roots)
+    protocol = json.loads(path.read_text(encoding='utf-8'))
     if protocol_hash != semantic_hash(protocol):
         raise ValueError('S3 run protocol identity mismatch')
+    return summary, path
+
+
+def export_s3_viewer(dataset_root, manifest_path, run_directory, output, *, case_ids=None,
+                     coaching_directory=None, demo=None):
+    from .coaching import build_coaching, feedback_path
+    from .s3_alignment import METHODS
+    from .s3_scene import SCENE_REVISION, geometry_manifest
+
+    dataset_root, manifest_path, run_directory, output = viewer_paths(
+        dataset_root, manifest_path, run_directory, output)
+    roots = (manifest_path.parent, run_directory)
+    summary, protocol_path = read_s3_run(run_directory)
+    protocol_hash = summary['protocol_sha256']
     manifest = load_manifest(manifest_path)
     cases = {c['case_id']: c for c in manifest['cases']}
-    outcomes = [c for c in summary['cases'] if not case_ids or c['case_id'] in case_ids]
+    if demo is None:
+        outcomes = [c for c in summary['cases'] if not case_ids or c['case_id'] in case_ids]
+    else:
+        from .s5_demo import collect_demo_outcomes, prepare_demo_variant
+        outcomes, sources = collect_demo_outcomes(demo, protocol_hash)
+        for case_id, clip in demo['clips'].items():
+            if any(cases[case_id][key] != value for key, value in clip.items()):
+                raise ValueError(f'Frozen demo clip changed: {case_id}')
+        roots += tuple(sources)
     names = {c['case_id'] for c in outcomes}
     if not outcomes or (case_ids and names != set(case_ids)):
         raise ValueError('No S3 outcomes for one or more requested cases')
@@ -382,8 +415,20 @@ def export_s3_viewer(dataset_root, manifest_path, run_directory, output, *, case
                             'outcomes': stable_outcomes, 'status': summary.get('status'),
                             'scene_revision': SCENE_REVISION, 'geometry': geometry_manifest()['asset_sha256'],
                             'cases': sorted(names)})[:20]
+    if coaching_directory is not None:
+        coaching_directory = Path(coaching_directory).resolve()
+        if coaching_directory == output or coaching_directory.is_relative_to(output):
+            raise ValueError('Saved feedback must be outside the viewer export')
+        roots += (coaching_directory,)
+    if demo is not None:
+        results_directory = Path(demo['results_directory'])
+        if (results_directory == output or results_directory.is_relative_to(output)
+                or any(results_directory.is_relative_to(source) for source in sources)
+                or 'papers' in (part.lower() for part in results_directory.parts)):
+            raise ValueError('Descriptive results must be separate from source and viewer directories')
+        roots += (results_directory,)
     evidence = Evidence(roots, output)
-    protocol, protocol_link = evidence.read(run_directory / 'protocol.json')
+    protocol, protocol_link = evidence.read(protocol_path)
     if semantic_hash(protocol) != protocol_hash:
         raise ValueError('S3 run protocol changed during export')
     payloads, media = {}, {}
@@ -399,28 +444,50 @@ def export_s3_viewer(dataset_root, manifest_path, run_directory, output, *, case
         if case_id not in payloads:
             payloads[case_id] = {
                 'schema_version': S3_SCHEMA, 'case': case, 'reference': reference,
-                'stages': list(S3_STAGES), 'evidence': {'protocol': protocol_link},
+                'stages': [*S3_STAGES, 'result'] if demo else list(S3_STAGES),
+                'evidence': {'protocol': protocol_link},
                 'videos': {role: export_video(c, dataset_root, output, media) for role, c in pair.items()},
                 'variants': {},
             }
         key = '-'.join(outcome[name] for name in ('route', 'model', 'method'))
         variants = payloads[case_id]['variants']
         if (outcome['route'] not in ('P1', 'P2') or outcome['model'] not in ('K1', 'K2')
-                or outcome['method'] not in ('linear', 'dtw') or key in variants):
+                or outcome['method'] not in METHODS or key in variants):
             raise ValueError(f'Unknown or duplicate S3 replay variant: {key}')
-        variants[key] = s3_variant(outcome, protocol_hash, evidence, pair)
+        variant = s3_variant(outcome, protocol_hash, evidence, pair)
+        if coaching_directory is not None:
+            saved, link = evidence.read(feedback_path(coaching_directory, outcome))
+            if saved != build_coaching(outcome, variant['records'], protocol_hash):
+                raise ValueError(f'Saved coaching differs from verified records for {case_id}/{key}')
+            variant['coaching'] = saved
+            variant['evidence']['coaching'] = link
+        if demo is not None:
+            prepare_demo_variant(demo, variant, outcome, evidence)
+        variants[key] = variant
 
+    if coaching_directory is not None:
+        run_id = semantic_hash({'base': run_id, 'coaching': {
+            case_id: {key: v['evidence']['coaching']['sha256'] for key, v in payload['variants'].items()}
+            for case_id, payload in payloads.items()}})[:20]
+    if demo is not None:
+        run_id = semantic_hash({'base': run_id, 'demo': demo})[:20]
     catalog_cases = []
     for case_id, payload in payloads.items():
+        if demo is not None:
+            payload['demo'] = demo['cases'][case_id]
         path = output / 'runs' / run_id / 'cases' / (case_id + '.json')
         write_json(path, payload)
         case = payload['case']
         catalog_cases.append({'id': case_id, 'partition': case['partition'], 'person_id': case['person_id'],
                               'camera': case['camera'], 'reference': payload['reference']['case_id'],
                               'url': path.relative_to(output).as_posix(), 'sha256': digest(path),
-                              'failed_cells': sum(v['status'] != 'ok' for v in payload['variants'].values())})
-    run = {'id': run_id, 'label': run_directory.name, 'replay_schema': S3_SCHEMA,
+                              'failed_cells': sum(v['status'] != 'ok' for v in payload['variants'].values()),
+                              **({'title': demo['cases'][case_id]['title']} if demo else {})})
+    run = {'id': run_id, 'label': run_directory.name + (' · S4' if coaching_directory else ''),
+           'replay_schema': S3_SCHEMA,
            'source_directory': str(run_directory), 'protocol_sha256': protocol_hash, 'cases': catalog_cases,
            'exported_at': datetime.now(timezone.utc).isoformat(),
            'acceptance': summary.get('status', 'recorded')}
+    if demo is not None:
+        run.update({'label': demo['title'], 'demo': True})
     return publish_viewer(output, viewer_catalog(output), run)

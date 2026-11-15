@@ -14,7 +14,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="motion-bulbulation",
         description="Local movement-comparison experiment tools.",
-        epilog="Use 'motion-bulbulation run-s3 --help' for the model-guided S3 runner.",
+        epilog="Additional commands: run-s3, build-coaching, build-demo. Use --help after any of them.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, default=Path("configs/poc.toml"), help="TOML configuration file")
@@ -22,6 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("command", nargs="?", choices=["check-config", "pose-smoke", "p2-smoke", "estimate-p2", "compare-pose-routes", "compare-body-models", "run-matrix", "audit-data", "freeze-manifest", "inspect-repetition", "import-reference", "estimate-pose", "extract-features", "align-linear", "align-dtw", "model-smoke", "model-forward", "create-person-model", "fit-ik", "ik-recovery", "compare-variants", "generate-candidates", "validate-candidates", "render-feedback", "export-report", "run-batch", "summarize-results", "export-viewer", "serve-viewer"], default="check-config")
     parser.add_argument("--p2-python", type=Path, default=Path(".venv-p2/Scripts/python.exe"), help="Isolated P2 interpreter")
     parser.add_argument("--run-dir", type=Path, default=Path("data/poc/runs/s2-26"), help="Completed matrix to export")
+    parser.add_argument("--coaching-dir", type=Path, help="Include verified bilingual S4 feedback from this directory")
     parser.add_argument("--viewer-dir", type=Path, help="Automatically export the completed matrix to this interactive viewer")
     parser.add_argument("--port", type=int, default=8765, help="Loopback viewer HTTP port")
     parser.add_argument("--batch-dir", type=Path, help="Completed development batch with preserved first-run summary")
@@ -70,6 +71,12 @@ def main(argv: list[str] | None = None) -> int:
     if argv and argv[0] == "run-s3":
         from .s3_pipeline import main as run_s3
         return run_s3(argv[1:])
+    if argv and argv[0] == "build-coaching":
+        from .coaching import main as build_coaching
+        return build_coaching(argv[1:])
+    if argv and argv[0] == "build-demo":
+        from .s5_demo import main as build_demo
+        return build_demo(argv[1:])
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
@@ -85,7 +92,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "export-viewer":
             from .viewer import export_viewer
             print(json.dumps(export_viewer(config.dataset_root, args.manifest, args.run_dir,
-                args.output_dir or Path("data/poc/viewer"), case_ids=[args.case] if args.case else None)))
+                args.output_dir or Path("data/poc/viewer"), case_ids=[args.case] if args.case else None,
+                coaching_directory=args.coaching_dir)))
             return 0
         if args.command == "run-matrix":
             from .matrix import run_matrix

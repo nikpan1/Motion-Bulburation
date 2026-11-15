@@ -9,10 +9,12 @@ from .dtw import DEFAULT_COST_FEATURES, DtwFailure, align_dtw
 from .experiment_manifest import semantic_hash
 from .features import FeatureRecord, extract_features
 from .movement import MovementRecord
+from .phase_alignment import METHOD, REVISION as PHASE_REVISION, align_phases, phase_signals
 from .s3_protocol import checkpoint_key, output_directory, read_json, write_json
 from .s3_records import identity, make_record, validate_record
 
 OBSERVATION_REVISION = "observation-knees-2"
+METHODS = ("linear", "dtw", METHOD)
 
 
 def observation_identity(movement: MovementRecord) -> dict:
@@ -29,7 +31,7 @@ def observation_identity(movement: MovementRecord) -> dict:
     return identity(source["id"], case["person_id"], route, semantic_hash(movement.to_dict()))
 
 
-def observation_features(movement: MovementRecord, protocol: dict) -> dict:
+def observation_features(movement: MovementRecord, protocol: dict, *, image=None) -> dict:
     source = observation_identity(movement)
     raw = extract_features(movement)
     indices = [raw.feature_index(name) for name in DEFAULT_COST_FEATURES]
@@ -40,17 +42,28 @@ def observation_features(movement: MovementRecord, protocol: dict) -> dict:
                                        "definitions": {name: raw.metadata["definitions"][name]
                                                        for name in DEFAULT_COST_FEATURES}})
     timing = {"frame_indices": raw.frame_indices.tolist(), "timestamps_s": raw.timestamps_s.tolist()}
+    payload, sources = {"features": features.to_dict()}, {"movement": source["observation_sha256"]}
+    if "phase_matching" in protocol:
+        payload["phase_signals"] = phase_signals(movement, image)
+        if image is not None:
+            sources["image"] = semantic_hash(image.to_dict())
     return make_record("observations", protocol, identities={"input": source},
-                       sources={"movement": source["observation_sha256"]}, timing={"input": timing},
-                       units={"angles": "deg"}, payload={"features": features.to_dict()})
+                       sources=sources, timing={"input": timing}, units={"angles": "deg"}, payload=payload)
 
 
-def cached_observation_features(path: Path, protocol: dict, output: Path) -> tuple[Path, dict]:
+def cached_observation_features(path: Path, protocol: dict, output: Path, *, image_path=None) -> tuple[Path, dict]:
     movement = MovementRecord.load(path)
     source = observation_identity(movement)
     # Geometry settings and models do not enter the extraction identity.
     extraction = {"revision": OBSERVATION_REVISION}
-    key = checkpoint_key(extraction, OBSERVATION_REVISION, source)
+    inputs = source
+    image = None
+    if "phase_matching" in protocol:
+        extraction["phase_matching"] = PHASE_REVISION
+        if image_path is not None:
+            image = MovementRecord.load(image_path)
+            inputs = {**source, "image_sha256": semantic_hash(image.to_dict())}
+    key = checkpoint_key(extraction, OBSERVATION_REVISION, inputs)
     path = output_directory(output) / "observation-cache" / key / "checkpoint.json"
     if path.is_file():
         checkpoint = read_json(path)
@@ -59,10 +72,11 @@ def cached_observation_features(path: Path, protocol: dict, output: Path) -> tup
         features = FeatureRecord.from_dict(record["payload"]["features"])
         if (record["identities"] != {"input": source}
                 or features.metadata.get("movement_record_sha256") != source["observation_sha256"]
+                or record["sources"].get("image") != inputs.get("image_sha256")
                 or semantic_hash(record) != checkpoint["sha256"]):
             raise ValueError("Observation cache identity or checksum mismatch")
     else:
-        record = observation_features(movement, extraction)
+        record = observation_features(movement, extraction, image=image)
         write_json(path, {"record": record, "sha256": semantic_hash(record)})
     return path, {**record, "protocol_sha256": semantic_hash(protocol)}
 
@@ -89,6 +103,19 @@ def path_quality(pairs: list, samples: int, radius: int) -> dict:
             "max_local_stretch_deviation": max(strains), "stretch_window_samples": window}
 
 
+def time_map(path):
+    """Convert grid matches into the single query-to-reference clock used by consumers."""
+    samples = path["samples"]
+    pairs_by_query = [[] for _ in range(samples)]
+    for i, j in path["pairs"]:
+        pairs_by_query[i].append(j)
+    native = path["reference"]["mapping"]["timestamps_s"]
+    medians = [float(np.median(group)) for group in pairs_by_query]
+    medians[0], medians[-1] = 0, samples - 1
+    return {"query_s": path["query"]["mapping"]["timestamps_s"],
+            "reference_s": np.interp(medians, np.arange(samples), native).tolist()}
+
+
 def align_observations(query: dict, reference: dict, protocol: dict, *,
                        method: str = "dtw", radius: int | None = None) -> dict:
     protocol_hash = semantic_hash(protocol)
@@ -111,8 +138,15 @@ def align_observations(query: dict, reference: dict, protocol: dict, *,
     policy = protocol["alignment"]
     samples = policy["samples"]
     radius = policy["selected_radius"] if radius is None else radius
+    phase_policy = protocol.get("phase_matching")
+    if method == METHOD:
+        if not phase_policy:
+            raise ValueError("Phase DTW requires an explicit phase matching policy")
+        radius = phase_policy["radius"]
     payload = {"method": method, "radius": radius if method == "dtw" else 0,
                "active_limits": policy["limits"], "path": None}
+    if method == METHOD:
+        payload.update(radius=radius, active_limits=phase_policy)
     reasons = []
     try:
         if min(len(q.frame_indices), len(r.frame_indices)) < 2:
@@ -124,6 +158,9 @@ def align_observations(query: dict, reference: dict, protocol: dict, *,
                              min_coverage=policy["minimum_coverage"])
         elif method == "linear":
             path = align_linear(q, r, samples)
+        elif method == METHOD:
+            path = align_phases(q, r, query["payload"].get("phase_signals", {}),
+                                reference["payload"].get("phase_signals", {}), samples, radius, phase_policy)
         else:
             raise ValueError(f"Unsupported alignment: {method}")
         payload["path"] = path
@@ -131,6 +168,8 @@ def align_observations(query: dict, reference: dict, protocol: dict, *,
         payload["diagnostics"] = metrics
         if method == "dtw":
             reasons = [key for key, limit in policy["limits"].items() if metrics[key] > limit]
+        if "phase_matching" in protocol and not reasons:
+            payload["time_map"] = time_map(path)
     except DtwFailure as exc:
         code = "missing_observations" if "native_gaps" in exc.details else exc.code
         payload["failure"] = {"code": code, "cause": exc.code, "details": exc.details,

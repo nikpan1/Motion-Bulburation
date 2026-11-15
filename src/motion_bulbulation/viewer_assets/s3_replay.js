@@ -9,6 +9,7 @@ const S3Replay = (() => {
     deviations: ['Różnice', 'Gdzie wykonania się różnią?', 'Sprawdź zapisane przedziały odchylenia.'],
     proposals: ['Propozycje', 'Jak model ocenił zmianę?', 'Wybierz propozycję, a następnie zapisaną alternatywę.'],
     explanation: ['Wyjaśnienia', 'Na czym opiera się wskazówka?', 'Przejdź do dowodu dla zapisanego twierdzenia.'],
+    result: ['Wynik', 'Co otrzymuje ćwiczący?', 'Przeczytaj samodzielny wynik lub obejrzyj symulację tej samej zmiany.'],
   };
   const stageRecords = {alignment:['alignment'], interpretation:['interpretation-query','interpretation-reference'],
     deviations:['paired','deviations'], proposals:['proposals'], explanation:['explanation']};
@@ -16,7 +17,7 @@ const S3Replay = (() => {
     left_hip_flexion:'Zgięcie lewego biodra', right_hip_flexion:'Zgięcie prawego biodra'};
   const statuses = {ok:'Dostępny', unavailable:'Niedostępny', failed:'Błąd', withheld:'Wstrzymano',
     no_change:'Bez zmiany', selected:'Wybrano', alternative:'Alternatywa', rejected:'Odrzucono'};
-  let variantKey, alternativeId = null, shownCase, previousStage;
+  let variantKey, alternativeId = null, shownCase, shownRun, previousStage;
   const restore = (name,fallback) => {
     const fromUrl = new URLSearchParams(location.search).get(name);
     try {return fromUrl ?? JSON.parse(localStorage.getItem('motion-debug-v1'))?.[name] ?? fallback;}
@@ -27,7 +28,9 @@ const S3Replay = (() => {
   let selectedJoint = restore('joint',''), neutral = false;
   let presentation=String(restore('presentation','0'))==='1';
   let compare=restore('compare','pair'), effectMode=restore('effect','both');
-  let playback=restore('playback','natural') === 'mapped' ? 'mapped' : 'natural';
+  let playback=restore('playback','auto');
+  if (!['auto','mapped','natural'].includes(playback)) playback='auto';
+  let poseView=restore('poseView','stable')==='raw' ? 'raw' : 'stable';
   let explanationIndex = Math.max(0, Math.floor(Number(restore('explanation',0))) || 0);
   const layers = {image:String(restore('imagePoints','1'))!=='0', corrected:String(restore('correctionLayer','1'))!=='0'};
   if (!['pair','query','reference','overlap'].includes(compare)) compare='pair';
@@ -41,24 +44,39 @@ const S3Replay = (() => {
   const alternative = () => proposal()?.alternatives?.find(a => a.alternative_id === alternativeId);
   const status = value => statuses[value] || value || 'Brak zapisu';
   const nearest = (times, target) => times.reduce((best,t,i) => Math.abs(t-target) < Math.abs(times[best]-target) ? i : best, 0);
+  const phaseClock = () => record('alignment')?.status==='ok' ? record('alignment').payload.time_map : null;
+  const phaseReplay = () => Boolean(data?.demo?.phase_replay || phaseClock());
+  const alignedStage = () => state.step >= data.stages.indexOf('alignment');
+  const playbackMode = () => playback==='auto' ? (phaseReplay() && alignedStage() ? 'mapped' : 'natural') : playback;
+  const methodName = () => ({'phase-dtw':'DTW fazowe',linear:'Dopasowanie liniowe',dtw:'DTW'})[variant()?.method];
+  const poseRecord = (role, name) => {
+    const pose=variant()?.pose?.[role];
+    return (poseView==='raw' && ['image_pose','spatial_pose'].includes(stage()) && pose?.['raw_'+name]) || pose?.[name];
+  };
 
   function load() {
-    if (shownCase !== data.case.case_id) {
+    if (shownCase !== data.case.case_id || shownRun!==state.run) {
       if (shownCase === undefined) {
-        variantKey = params.get('variant') || saved.variant;
+        variantKey = params.get('variant') || (saved.run===state.run ? saved.variant : null);
         alternativeId = params.get('alternative') || saved.alternative;
+        if (data.demo?.phase_replay && !params.has('playback') && saved.run!==state.run) playback='auto';
       } else {
+        if (shownRun!==state.run) {variantKey=null;playback='auto';}
         alternativeId = null;
         explanationIndex = 0;
+        Coaching.resetEpisode();
       }
       shownCase = data.case.case_id;
+      shownRun = state.run;
     }
     const keys = Object.keys(data.variants);
-    if (!keys.includes(variantKey)) variantKey = keys.find(key => key.endsWith('-dtw')) || keys[0];
+    if (!keys.includes(variantKey)) variantKey = data.demo?.preferred_variant || keys.find(key => key.endsWith('-dtw')) || keys[0];
     $('s3Variant').replaceChildren();
-    keys.forEach(key => option($('s3Variant'), key, key.split('-').join(' · ')));
+    keys.forEach(key => option($('s3Variant'), key,
+      data.demo ? MotionDemo.variantLabel(data.variants[key]) : key.split('-').join(' · ')));
     $('s3Variant').value = variantKey;
     $('s3Playback').value=playback;
+    $('s3PoseView').value=poseView;
     $('overlay').checked=layers.image;
     $('ghost').checked=layers.corrected;
     neutral=false;
@@ -72,10 +90,15 @@ const S3Replay = (() => {
     document.body.classList.toggle('presentation',enabled && presentation);
     for (const id of ['route','model','scope']) $(id).parentElement.hidden = enabled;
     if (!enabled) {
+      MotionDemo.render(null);
       $('s3PathPanel').hidden = true;
       $('s3Camera').hidden = true;
       $('s3EffectValue').hidden = true;
       $('s3Explanation').hidden = true;
+      $('s3PhaseControls').hidden=true;
+      $('s3PoseDiagnostics').hidden=true;
+      $('s3PoseViewLabel').hidden=true;
+      Coaching.hide();
       document.querySelectorAll('.player').forEach(el=>el.hidden=false);
       for (const role of ['query','reference']) {
         $(role+'Solid').hidden = true;
@@ -91,6 +114,7 @@ const S3Replay = (() => {
     data.stages.forEach((key,i) => {
       const button = document.createElement('button');
       button.textContent = stageInfo[key][0];
+      if (data.demo) button.dataset.sequence=String(i+1).padStart(2,'0');
       button.classList.toggle('active', i === state.step);
       button.setAttribute('aria-current', i === state.step ? 'step' : 'false');
       button.classList.toggle('problem', (stageRecords[key] || []).some(key => record(key)?.status !== 'ok'));
@@ -115,11 +139,27 @@ const S3Replay = (() => {
       $(role+'3d').hidden = false;
     }
     $('s3PathPanel').hidden = stage() !== 'alignment';
+    const bottom=record('alignment')?.payload.path?.phase?.query;
+    $('s3PhaseControls').hidden=stage()!=='alignment' || !phaseReplay();
+    $('s3Bottom').hidden=!bottom || !phaseClock();
+    const comparisons=phaseClock() ? 'Klatki, wykres i porównanie korzystają z tej samej mapy czasu.'
+      : 'Dla wybranego wariantu brak wiarygodnej mapy faz.';
+    $('s3PhaseDescription').textContent=comparisons;
+    const canCompare=['image_pose','spatial_pose'].includes(stage()) && variant().pose?.query?.raw_world;
+    $('s3PoseViewLabel').hidden=!canCompare;
+    $('s3PoseDiagnostics').hidden=!canCompare;
+    if (canCompare) {
+      $('stageDescription').textContent=poseView==='raw' ? 'Surowe obserwacje z estymatora.'
+        : 'Obserwacje po stabilizacji w czasie. Zmień widok punktów, aby porównać ze ścieżką surową.';
+    }
     $('analysis').hidden = true;
     $('corrections').hidden = stage() !== 'proposals';
     if (stage() === 'proposals') renderProposals();
-    $('s3Explanation').hidden=stage()!=='explanation';
-    if(stage()==='explanation'){
+    const coaching = stage()==='explanation' && variant().coaching;
+    $('s3Explanation').hidden=stage()!=='explanation' || Boolean(coaching);
+    if (coaching) Coaching.render();
+    else Coaching.hide();
+    if(stage()==='explanation' && !coaching){
       if(previousStage==='proposals'){
         const entries=record('explanation')?.payload.episodes || [];
         const selected=entries.findIndex(entry=>entry.episode_id===proposal()?.episode_id);
@@ -129,6 +169,7 @@ const S3Replay = (() => {
     }
     previousStage=stage();
     configurePresentation();
+    MotionDemo.render(stage());
   }
 
   function configurePresentation() {
@@ -139,7 +180,7 @@ const S3Replay = (() => {
     $('s3CompareLabel').hidden=!presentation;
     $('s3EffectsLabel').hidden=!presentation || stage()!=='proposals';
     $('s3PresentationVariant').hidden=!presentation;
-    $('s3PresentationVariant').textContent=variantKey.split('-').join(' · ');
+    $('s3PresentationVariant').textContent=data.demo ? MotionDemo.variantLabel(variant()) : variantKey.split('-').join(' · ');
     const stacked=compare==='overlap' && ['interpretation','deviations','proposals'].includes(stage());
     document.querySelector('.player.query').hidden = presentation && compare==='reference';
     document.querySelector('.player.reference').hidden = presentation && (compare==='query' || stacked);
@@ -160,15 +201,36 @@ const S3Replay = (() => {
   function paint() {
     const target = referenceTime($('queryVideo').currentTime);
     const mapping=target === null ? 'Brak zapisanej mapy czasu dla tego wariantu.'
-      : variant().method.toUpperCase()+' · odpowiadająca chwila wzorca: '+fmt(target,3)+' s.';
+      : methodName()+' · odpowiadająca chwila wzorca: '+fmt(target,3)+' s.';
     const rates=['query','reference'].map(role=>data.videos[role].fps);
     const sourceRate=rates[0]===rates[1] ? rates[0]+' kl./s w obu źródłach'
       : 'Próba '+rates[0]+' kl./s · wzorzec '+rates[1]+' kl./s';
-    $('syncNote').textContent=playback==='natural'
-      ? 'Źródłowe tempo nagrań · '+sourceRate+'.'+(stage()==='alignment'?' '+mapping:'')
-      : mapping;
+    if (phaseReplay()) {
+      const mode=naturalPlayback() ? 'Źródłowe tempo' : target===null ? 'Brak wiarygodnego wyrównania' : 'Wyrównany ruch';
+      const positions=['query','reference'].map(role=>{
+        const v=data.videos[role], frame=actualFrame(role);
+        return (role==='query' ? 'Próba ' : 'Wzorzec ')+fmt((frame-v.first_frame)/v.fps,2)+' s';
+      });
+      $('syncNote').textContent=[mode,...positions].join(' · ');
+      $('progressLabel').textContent=positions.join(' · ');
+    } else {
+      $('syncNote').textContent=playbackMode()==='natural'
+        ? 'Źródłowe tempo nagrań · '+sourceRate+'.'+(stage()==='alignment'?' '+mapping:'') : mapping;
+    }
+    if (!$('s3PoseDiagnostics').hidden) {
+      const name=stage()==='image_pose' ? 'image' : 'world';
+      const counts=['query','reference'].map(role=>{
+        const point=variant().pose[role][name];
+        const frame=point?.frame_indices.indexOf(actualFrame(role)) ?? -1;
+        const repaired=point?.extras?.stabilization_interpolated?.[frame]?.filter(Boolean).length || 0;
+        return (role==='query' ? 'Próba ' : 'Wzorzec ')+repaired;
+      });
+      $('s3PoseDiagnostics').textContent=poseView==='raw' ? 'Surowa estymacja w oryginalnych klatkach.'
+        : 'Interpolowane punkty w bieżącej klatce · '+counts.join(' · ')+'.';
+    }
     if (!$('s3Camera').hidden) renderJointValue();
     renderEffect();
+    MotionDemo.paint();
     if ($('s3PathPanel').hidden) return;
     const canvas = setupCanvas('s3Path');
     if (!canvas) return;
@@ -183,6 +245,11 @@ const S3Replay = (() => {
     ctx.strokeStyle = '#cad6df';
     ctx.strokeRect(left,top,right-left,bottom-top);
     ctx.beginPath();ctx.moveTo(left,bottom);ctx.lineTo(right,top);ctx.stroke();
+    if (path.phase) {
+      const [qs,,qe]=path.phase.query.bottom,[rs,,re]=path.phase.reference.bottom;
+      ctx.fillStyle='rgba(8,127,140,.15)';
+      ctx.fillRect(x(qs),y(re),Math.max(2,x(qe)-x(qs)),Math.max(2,y(rs)-y(re)));
+    }
     ctx.beginPath();path.pairs.forEach(([i,j],k) => k ? ctx.lineTo(x(i),y(j)) : ctx.moveTo(x(i),y(j)));
     ctx.strokeStyle = record('alignment').status === 'ok' ? colors.query : '#ad5830';
     ctx.lineWidth = 2;ctx.stroke();
@@ -469,7 +536,7 @@ const S3Replay = (() => {
 
   function init() {
     $('s3Variant').addEventListener('change', () => {
-      pause();variantKey=$('s3Variant').value;state.candidate=0;explanationIndex=0;alternativeId=null;configure();seekProgress(state.progress);
+      pause();MotionDemo.stopAnimation();variantKey=$('s3Variant').value;state.candidate=0;explanationIndex=0;alternativeId=null;Coaching.resetEpisode();configure();seekProgress(state.progress);
     });
     $('s3Path').addEventListener('click', e => {
       const rect=$('s3Path').getBoundingClientRect();
@@ -477,6 +544,16 @@ const S3Replay = (() => {
     });
     $('s3Playback').addEventListener('change',()=>{
       pause();playback=$('s3Playback').value;seekProgress(state.progress);
+    });
+    $('s3PoseView').addEventListener('change',()=>{
+      poseView=$('s3PoseView').value;configure();
+    });
+    $('s3Bottom').addEventListener('click',()=>{
+      if (!phaseClock()) return;
+      const path=record('alignment').payload.path;
+      pause();
+      if (playbackMode()==='natural') {playback='mapped';$('s3Playback').value=playback;}
+      seekProgress(path.query.progress[path.phase.query.bottom[1]],{match:true});
     });
     $('s3FeedbackEpisode').addEventListener('change',()=>{
       explanationIndex=Number($('s3FeedbackEpisode').value);renderExplanation();remember();
@@ -518,9 +595,9 @@ const S3Replay = (() => {
     $('ghost').addEventListener('change',()=>{if(isS3()){layers.corrected=$('ghost').checked;remember();}});
   }
   return {load,toggle,configure,paint,geometry,frameValues,inspector,jump,init,variant,record,bindSolid,resetCamera,
-    playbackMode:()=>playback,
-    snapshot: () => ({variant:variantKey,alternative:alternativeId || '',presentation:presentation ? '1':'0',
-      playback,explanation:explanationIndex,
+    playbackMode,phaseClock,phaseReplay,poseRecord,
+    snapshot: () => ({...Coaching.snapshot(),variant:variantKey,alternative:alternativeId || '',presentation:presentation ? '1':'0',
+      playback,poseView,explanation:explanationIndex,
       compare,effect:effectMode,joint:selectedJoint,imagePoints:layers.image ? '1':'0',
       correctionLayer:layers.corrected ? '1':'0',...camera})};
 })();

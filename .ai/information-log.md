@@ -141,3 +141,40 @@ This log records key project findings shared by AI with the user.
 - Both original demonstration clips decode at 30 frames per second, and phase synchronization changed the apparent playback speed.
 - The P4 content audit passed 13,422 checks on regenerated bilingual explanations, while the qualitative review surfaced sensitivity to alignment and pose estimation.
 - The replacement demonstration compares distinct repetitions with 90 and 71 native model frames, including observation-constrained arm motion.
+
+## [2026-11-14 22:29] Movement cue example
+
+- The demonstration cue for PM_038-r018-c18 uses 31 matched query frames and selects a gradual 12-degree reduction of the left knee coordinate from 43 alternatives, with the modeled mean angle changing from 77.7 to 66.3 degrees against a 49.4-degree reference mean.
+
+## [2026-11-14 22:36] Explanation quality baseline
+
+- The current replay lists three selected cues alongside seven alternatives for the main demonstration, and its evidence audit does not establish user comprehension.
+- The same video pair has no usable DTW match, while the separate P2/K2 result prioritizes the other knee.
+
+## [2026-11-14 23:45] Descriptive feedback and diffusion research
+
+- FormCoach provides examples of short expert instructions for paired exercise recordings, and the CSSFL reference remains unidentified.
+- The public DNO implementation provides pretrained MDM weights and supports editing selected joints and frames, while the saved squat motion requires conversion to the expected HumanML3D representation.
+
+## [2026-11-15 00:24] MDM and MotionBERT roles in S5
+
+- DNO adds joint targets at selected frames to an MDM diffusion model, while MotionBERT already supplies normalized 3D pose estimates in the P2 route.
+
+## [2026-11-15 00:59] Feedback review and diffusion results
+
+- Nine demonstration conditions from four recording pairs produced five cues, three unavailable alignments and one completed comparison without a qualifying interval.
+- The same recording produced cues for different knees under P1/K1 and P2/K2, and the revised rising cue describes keeping the knee slightly more bent during the matched part of the movement.
+- The DNO conversion changed the left-knee angle by up to 6.98 degrees before editing against a two-degree limit, so the demonstration uses the verified OpenSim effect.
+- The local qualitative review used real footage, and the participant pilot and independent squat review remain open.
+
+## [2026-11-15 09:42] Pose stability and phase replay
+
+- Motion Lab defaults to source tempo, and in the main P1/K1 pair the saved linear map reaches the reference about 85 ms after its modeled knee-flexion peak while DTW is withheld.
+- The proposed experiment separates confidence-weighted pose stabilization from constrained phase matching and uses the verified time map for synchronized replay.
+
+## [2026-11-15 10:20] Stabilized replay measurements
+
+- The browser stops the main recording pair near the bottom at 1.80 s in the attempt and 1.20 s in the reference.
+- Phase DTW reduced the main pair's modeled peak timing error from 209 ms to 8 ms on the same stabilized input.
+- On a retimed copy of a real squat, phase DTW reduced p95 time error from 506 ms to 75 ms after re-estimating pose.
+- Across the four MediaPipe attempts, stabilization reduced median 2D frame-to-frame second differences by 74 to 77% on comparable observations.
