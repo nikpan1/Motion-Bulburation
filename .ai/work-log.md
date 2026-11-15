@@ -250,3 +250,7 @@ This log tracks significant changes made to the project over time.
 - Added an interactive stabilization step with original-time joint traces and per-frame displacement.
 - Added proposal-specific diffusion validation status and playback of the separate DNO test in the result view.
 - Prepared the working tree for publication with local editor files and generated assets excluded from Git.
+
+## [2026-11-15 17:53] Concept copy
+
+- Copied the paper concept into a separate directory for new document work.
