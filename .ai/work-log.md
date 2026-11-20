@@ -254,3 +254,106 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-15 17:53] Concept copy
 
 - Copied the paper concept into a separate directory for new document work.
+
+## [2026-11-15 17:59] Empty concept abstract
+
+- Cleared the abstract body in papers/new-concept/main.tex while preserving its heading and label for rewriting.
+
+
+## [2026-11-15 18:20] Compact revised thesis concept
+
+- Reworked papers/new-concept around stages 0-10 with basic A, extended B, and separately optional components, preserving the empty abstract and removing the redundant abstract breakdown.
+- Added stabilization methods, PoseMamba-L, soft-DTW, ST-GNN correction learning requirements, optional MDM and LLM outputs, and a compact LaTeX architecture diagram.
+- Rebuilt and visually checked the concept PDF, reducing it from nine pages to four with resolved citations and no overfull boxes.
+
+
+## [2026-11-15 18:25] Readable concept layout and architecture figure
+
+- Reformatted module variants and stabilization techniques as separate list items with readable spacing and deliberate page breaks.
+- Replaced the compact block diagram with a full-page vector architecture figure inspired by the original, showing variant branches, optional outputs, and model reuse between stages 4 and 6.
+- Compiled and visually reviewed the five-page concept while preserving its empty abstract and accepted technical scope.
+
+
+## [2026-11-15 18:28] Consistent diagram variants
+
+- Replaced abbreviated optional labels with Opcjonalnie and unified all A/B variant boxes through one shared drawing helper, then rebuilt and visually checked the PDF.
+
+
+## [2026-11-15 18:30] Functional stabilization description and numbering
+
+- Simplified stabilization to its functional purpose, added a two-sentence architecture introduction, and renumbered stages and cross-references from 1 through 11 in the text and diagram.
+- Removed the unused filter citation and rebuilt and visually verified the five-page PDF.
+
+
+## [2026-11-15 18:31] Descriptive shared model labels
+
+- Replaced R1 in the current architecture diagram and caption with descriptive shared body-model and IK labels, then rebuilt and visually checked the PDF.
+
+
+## [2026-11-15 18:34] Restored operation overview and author heading
+
+- Added a vector input-output diagram showing the two-video basic workflow, optional text input, and optional diffusion visualization on the first page.
+- Updated the first-page heading to the requested thesis concept title with Nikodem Panknin and visually verified the rebuilt six-page PDF.
+
+
+## [2026-11-15 18:39] Research question and architecture scope
+
+- Kept only the research question under Problem badawczy and moved the system scope and A/B/optional legend into the architecture introduction, preserving the separate operation overview.
+
+
+## [2026-11-15 18:40] Author supplied abstract
+
+- Inserted the author's three-paragraph abstract verbatim, moved the operation overview to the following page, and rebuilt the PDF with verified layout and resolved references.
+
+
+## [2026-11-15 18:42] Continuous architecture pagination
+
+- Removed forced page breaks between architecture stages and condensed the evaluation section so the text ends on page four and the architecture diagram starts on page five in the six-page PDF.
+
+
+## [2026-11-15 18:44] Reordered concept sections
+
+- Numbered the operation overview as section 3, restored the full evaluation plan below it as section 4, and moved architecture and its diagram to sections 5 and 6 while retaining six pages.
+
+
+## [2026-11-15 18:46] Illustrated operation overview
+
+- Embedded the original recording photos and correction illustrations into the vector operation overview using PDF clipping, retaining optional branches and identifying the illustrations as presentation examples.
+- Rebuilt and visually checked the six-page PDF with the full evaluation plan still below the overview.
+
+
+## [2026-11-15 18:48] Example feedback text
+
+- Added the two original example correction messages beneath the output illustrations and rebuilt and visually verified the PDF.
+
+
+## [2026-11-15 18:58] Thesis workflow diagram
+
+- Added a vector thesis workflow diagram covering literature, pilot refinement, experimental design, implementation, evaluation, analysis, and final writing, with ongoing documentation throughout the process.
+- Included the diagram as section 7 before the bibliography and rebuilt and visually checked the PDF.
+
+
+## [2026-11-15 19:01] Iterative experiment pipeline
+
+- Reworked the thesis plan using the author's example as a layout reference, adding trial preparation, execution, recorded evaluation, a next-trial loop, and a decision leading to final analysis.
+
+
+## [2026-11-15 19:03] Unified workflow diagram styling
+
+- Restyled the experiment plan with circular stage numbers, neutral panels, and the established teal and coral palette, preserving its workflow and checking the rendered PDF.
+
+
+## [2026-11-15 19:07] Linear thesis plan
+
+- Removed the separate data and protocol stages and the trial loop, renamed preparation to data preparation, and rebuilt the diagram as five sequential stages with matching prose.
+
+
+## [2026-11-15 19:15] Polish correction engine label
+
+- Replaced Correction engine with Silnik korekcyjny in the concept text and architecture diagram and rebuilt the PDF.
+
+
+## [2026-11-15 19:22] Symmetric optional input connection
+
+- Connected the optional movement description directly to the input block with a vertical arrow, matching the optional output placement, and rebuilt the PDF.
+

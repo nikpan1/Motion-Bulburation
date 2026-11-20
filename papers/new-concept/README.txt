@@ -1,18 +1,16 @@
-KONCEPCJA PRACY MAGISTERSKIEJ - PROJEKT LATEX
+KONCEPCJA PRACY MAGISTERSKIEJ
 
-Plik główny: main.tex
-Bibliografia: bibliografia.tex (standardowe środowisko thebibliography)
-Ilustracje: images/dzialanie.png oraz images/architektura.png
+Plik główny: main.tex. Bibliografia: bibliografia.tex.
+Kompilacja: pdfLaTeX, dwukrotnie; BibTeX i Biber nie są wymagane.
+Kodowanie: UTF-8. Język dokumentu: polski.
 
-Kompilacja: pdfLaTeX, dwukrotnie.
-W edytorze internetowym należy przesłać cały projekt i wybrać main.tex.
-Nie jest wymagany BibTeX ani Biber.
-Pliki mają kodowanie UTF-8. Wymagana jest obsługa języka polskiego w Babel.
-
-Dokument opisuje planowaną pracę. Nie przedstawia wyników empirycznych.
-Abstrakt ma charakter koncepcyjny i należy zaktualizować jego końcową część po przeprowadzeniu badań.
-Źródła internetowe zweryfikowano 25.10.2026.
-Obie ilustracje pochodzą z załączników przekazanych przez użytkownika.
-
-W publikacji REHAB24-6 zachowano rok 2025 zgodnie z zalecanym opisem
-cytowania wydawcy Springer, z podaniem daty pierwszej publikacji online w 2024 r.
+Dokument opisuje etapy 1-11. A oznacza wariant podstawowy modułu,
+B wariant rozszerzony. Elementy opcjonalne będą realizowane w miarę czasu.
+Abstrakt zawiera treść przekazaną przez autora.
+Schemat architektury: images/architecture-revised.pdf (grafika wektorowa).
+Źródło schematu: build_architecture.py, uruchamiane Pythonem z ReportLab.
+Diagram działania: images/operation-overview.pdf; źródło: build_overview.py.
+Plan realizacji pracy: images/thesis-pipeline.pdf; źródło: build_thesis_pipeline.py.
+Skrypt korzysta z fontów Arial z C:/Windows/Fonts.
+Diagram działania wykorzystuje zdjęcia i ilustracje z images/dzialanie.png.
+Plik images/architektura.png pozostaje historycznym materiałem odniesienia.

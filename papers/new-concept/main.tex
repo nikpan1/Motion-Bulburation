@@ -2,18 +2,10 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[polish]{babel}
-\usepackage{lmodern}
+\usepackage{lmodern,microtype}
 \usepackage[a4paper,left=22mm,right=22mm,top=19mm,bottom=20mm,headheight=14pt,headsep=7mm]{geometry}
-\usepackage{microtype}
 \usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{enumitem}
-\usepackage{booktabs,tabularx,array}
-\usepackage{amsmath}
-\usepackage{caption}
-\usepackage{fancyhdr}
-\usepackage{xurl}
-\usepackage{hyperref}
+\usepackage{xcolor,enumitem,tabularx,array,amsmath,caption,fancyhdr,xurl,hyperref}
 \definecolor{navy}{HTML}{263249}
 \definecolor{teal}{HTML}{247F83}
 \definecolor{muted}{HTML}{617087}
@@ -22,212 +14,142 @@
  pdftitle={Biomechanicznie i wyjaśnialnie wspomagana estymacja pozy człowieka z wykorzystaniem wizji komputerowej},
  pdfsubject={Koncepcja pracy magisterskiej},pdfauthor={}}
 \urlstyle{same}
-\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
-\linespread{1.06}
-\setlist[itemize]{leftmargin=4.5mm,itemsep=3pt,topsep=3pt,parsep=0pt,label=\textcolor{teal}{\small\textbullet}}
-\setlist[enumerate]{leftmargin=6mm,itemsep=4pt,topsep=3pt,parsep=0pt}
+\setlist[itemize]{leftmargin=5mm,itemsep=4pt,topsep=4pt,parsep=0pt,label=\textcolor{teal}{\small\textbullet}}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\sffamily\small\color{muted}KONCEPCJA PRACY MAGISTERSKIEJ}
 \fancyhead[R]{\sffamily\small\color{muted}Analiza i korekcja ruchu}
 \fancyfoot[R]{\sffamily\small\color{muted}\thepage}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\sffamily\small\color{muted}\thepage}\renewcommand{\headrulewidth}{0pt}}
 \renewcommand{\headrulewidth}{0.3pt}
-\renewcommand{\footrulewidth}{0pt}
-\renewcommand{\sectionmark}[1]{}
 \newcommand{\sekcja}[1]{\section{\texorpdfstring{\color{navy}#1}{#1}}}
-\newcommand{\etap}[2]{\vspace{4pt}{\large\sffamily\bfseries\color{navy}#1.\ #2}\par\vspace{1pt}}
-\newcommand{\etykieta}[1]{{\sffamily\bfseries\color{teal}#1}}
-\newcommand{\uwaga}[1]{\par\smallskip{\small\color{muted}#1}\par}
-\newcommand{\plan}{}
+\newcommand{\etap}[2]{\par\vspace{8pt}{\sffamily\bfseries\color{navy}#1.\ #2}\par\nopagebreak}
+\newcommand{\wariant}[1]{\textbf{#1:}}
+\captionsetup{font=small,labelfont=bf,hypcap=false}
+
 \begin{document}
 \thispagestyle{plain}
-
-{\sffamily\small\bfseries\color{teal}PRACA MAGISTERSKA \enspace / \enspace KONCEPCJA BADAŃ}\par
-\vspace{4mm}
-{\sffamily\bfseries\fontsize{20}{24}\selectfont\color{navy}
-Biomechanicznie i wyjaśnialnie\\
-wspomagana estymacja pozy człowieka\\
-z wykorzystaniem wizji komputerowej\par}
-\vspace{3mm}
-{\small\color{muted}\plan\par}
-\vspace{3mm}
+{\sffamily\small\bfseries\color{teal}KONCEPCJA PRACY MAGISTERSKIEJ - Nikodem Panknin}\par
+\vspace{2mm}
+{\sffamily\bfseries\fontsize{17}{20}\selectfont\color{navy}
+Biomechanicznie i wyjaśnialnie wspomagana estymacja pozy człowieka z wykorzystaniem wizji komputerowej\par}
+\vspace{2mm}
 {\color{teal}\hrule height 0.8pt}
-\vspace{3mm}
 
 \sekcja{Abstrakt}
 \label{sec:abstrakt}
-Praca dotyczy analizy ruchu człowieka na podstawie nagrań wideo oraz generowania wskazówek dotyczących korekty wykonywanych ćwiczeń. Sama estymacja położenia punktów ciała nie dostarcza uzasadnienia proponowanych korekt ani nie zapewnia ich zgodności z ograniczeniami anatomicznymi.
 
-Celem pracy jest określenie, w jakim stopniu zastosowanie modelu biomechanicznego człowieka wpływa na jakość i wyjaśnialność wskazówek dotyczących korekty ruchu. Motywację stanowi potrzeba dostarczania osobom wykonującym ćwiczenia oraz specjalistom analizującym ich przebieg zrozumiałej informacji zwrotnej opartej na mierzalnych kryteriach.
+Celem pracy jest zbadanie, w jakim stopniu wykorzystanie modelu biomechanicznego człowieka wpływa na jakość i wyjaśnialność wskazówek dotyczących korekty ćwiczeń fizycznych na podstawie nagrań wideo. Praca koncentruje się na porównaniu ruchu użytkownika z wykonaniem wzorcowym oraz wyznaczaniu zmian, których uzasadnienie wynika z analizy ruchu i ograniczeń przyjętego modelu.
 
-Planowane rozwiązanie będzie porównywać nagranie użytkownika z nagraniem wzorcowym. Zakres pracy obejmuje estymację pozy 2D i 3D, rekonstrukcję konfiguracji stawów, dopasowanie ruchów w czasie oraz generowanie, uzasadnianie i wizualizację korekt. Metoda zakłada zaprojektowanie i implementację prototypu łączącego YOLO26 Pose i MotionBERT z modelem biomechanicznym, kinematyką odwrotną oraz algorytmem dynamicznego dopasowania czasowego (DTW). Korekty będą wyznaczane na podstawie różnic kinematycznych i optymalizacji numerycznej, a następnie weryfikowane pod kątem zgodności z ograniczeniami modelu. Wyjaśnienia powiążą proponowane zmiany z wykrytymi odchyleniami oraz przewidywanym wpływem korekt na oceniane parametry ruchu.
+W ramach pracy zostanie opracowany system wykorzystujący estymację pozy ciała, stabilizację odczytów i dopasowanie czasowe odpowiadających sobie faz ćwiczenia. Model biomechaniczny, dopasowany osobno do każdej osoby, posłuży do odtworzenia konfiguracji stawów za pomocą kinematyki odwrotnej. Na tej podstawie system zaproponuje korekty wybranych fragmentów ruchu i sprawdzi ich zgodność z zakresami ruchu stawów, zależnościami między nimi oraz wymaganiami ciągłości zmian. Przy wyborze zaleceń uwzględni zmniejszenie różnicy względem wzorca, wielkość i płynność korekty oraz jej wpływ na pozostałe oceniane parametry. Informacja zwrotna wskaże, jakiej części ciała i fazy ćwiczenia dotyczy zalecenie, co należy zmienić i z czego wynika proponowana zmiana. Jeżeli analiza nie wykaże dostatecznej poprawy, system nie sformułuje zalecenia.
 
-Eksperyment porówna wariant bez modelu biomechanicznego z wariantem uwzględniającym rekonstrukcję i walidację biomechaniczną. Ocenione zostaną błędy kinematyczne, częstość naruszeń ograniczeń, trafność korekt oraz zgodność wyjaśnień z działaniem systemu. Na etapie koncepcji nie uzyskano jeszcze wyników empirycznych; planowanymi rezultatami są prototyp oraz ilościowa ocena wpływu modelu biomechanicznego na generowane wskazówki. Zakładanym wkładem pracy jest metoda łącząca propozycje korekt ruchu z ich mierzalnym uzasadnieniem i weryfikacją zgodności z ograniczeniami modelu człowieka.
+Badania zostaną przeprowadzone z wykorzystaniem zbioru REHAB24-6 oraz dodatkowych adnotacji eksperckich dotyczących korekt ruchu, przy rozdzieleniu danych poszczególnych osób między zbiory uczący, walidacyjny i testowy. Porównanie obejmie analizę bez modelu biomechanicznego, analizę z rekonstrukcją biomechaniczną oraz pełny system sprawdzający proponowane korekty. Ocenione zostaną dokładność odtworzenia ruchu, zgodność korekt z ograniczeniami modelu i oceną eksperta, zrozumiałość oraz zgodność informacji zwrotnej z wynikami obliczeń, a także czas działania. Podobieństwo do wzorca będzie oceniane oddzielnie od poprawności wykonania ćwiczenia. Porównanie pozwoli określić wpływ rekonstrukcji biomechanicznej i walidacji korekt na jakość oraz sposób uzasadniania zaleceń.
 
 \sekcja{Problem badawczy}
-\textbf{W jakim stopniu wykorzystanie modelu biomechanicznego człowieka wpływa na jakość i wyjaśnialność wskazówek dotyczących korekty ruchu na podstawie nagrań wideo?}
+W jakim stopniu model biomechaniczny człowieka wpływa na jakość i wyjaśnialność wskazówek dotyczących korekty ruchu na podstawie nagrań wideo?
 
 \clearpage
 \sekcja{Wizualizacja działania}
-System otrzyma dwa niezależne nagrania tego samego ćwiczenia: wykonanie użytkownika i wykonanie wzorcowe. Po odtworzeniu oraz wyrównaniu ruchów w czasie wskaże najważniejsze różnice i przedstawi proponowane korekty w formie tekstowej i wizualnej.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\linewidth]{images/dzialanie.png}
-\caption{Koncepcja działania systemu: od porównania dwóch nagrań do uporządkowanej informacji zwrotnej. Źródło: materiał przekazany przez autora koncepcji.}
+\begin{center}
+\includegraphics[width=\linewidth]{images/operation-overview.pdf}
+\captionof{figure}{Założenie działania systemu: dwa nagrania prowadzą do propozycji korekt i informacji zwrotnej. Opis poprawnego ruchu oraz wizualizacja z modelem dyfuzyjnym są opcjonalne. Zdjęcia i przykładowe ilustracje korekt pochodzą z pierwotnego diagramu autora; nie przedstawiają wyników systemu.}
 \label{fig:dzialanie}
-\end{figure}
+\end{center}
 
-\etykieta{Interpretacja wizualizacji}
-\begin{itemize}
-\item \textbf{Wejście:} nagrania mogą różnić się tempem, długością, perspektywą oraz proporcjami ciała osób wykonujących ćwiczenie.
-\item \textbf{Przetwarzanie:} osobne odtworzenie obu ruchów, ujednolicenie reprezentacji i dopasowanie odpowiadających sobie faz ćwiczenia.
-\item \textbf{Wyjście:} krótka lista priorytetowych zmian z oznaczeniem części ciała, fazy ruchu, kierunku korekty i jej uzasadnienia.
-\end{itemize}
+\sekcja{Dane i plan oceny}
+\label{sec:dane}
+Planowanym zbiorem badawczym pozostaje REHAB24-6~\cite{rehabdata}, zawierający nagrania ćwiczeń i pomiary referencyjne. Podział według osób oddzieli dane do doboru parametrów i uczenia od danych testowych; wszystkie nagrania jednej osoby trafią do tej samej części podziału. Ocena korekt będzie wymagała dodatkowych adnotacji eksperckich, ponieważ etykieta poprawności ćwiczenia nie określa kierunku ani wielkości zmiany.
 
-\etykieta{Przykładowa struktura informacji zwrotnej}\par
-\emph{Faza ruchu:} dolna pozycja wykroku. \emph{Obserwacja:} tułów jest bardziej odchylony niż w dopasowanym wzorcu. \emph{Sugestia:} zmniejszenie odchylenia tułowia. \emph{Uzasadnienie:} redukcja wskazanej różnicy kątowej przy zachowaniu przyjętych ograniczeń stawowych. \emph{Wizualizacja:} wyróżnienie segmentu i porównanie ruchu przed oraz po korekcie.
+Porównanie obejmie analizę bez modelu biomechanicznego, analizę z rekonstrukcją IK oraz pełny wariant z walidacją korekt. Warianty B będą oceniane przez zastępowanie poszczególnych modułów A przy zachowaniu pozostałych warunków. Osobno zostanie zbadany wpływ stabilizacji i dopasowania czasowego.
 
-\uwaga{Rysunek przedstawia oczekiwaną formę interfejsu, a nie wynik przeprowadzonego eksperymentu. Zasadność konkretnych komunikatów pokazanych na ilustracji będzie wymagać osobnej oceny; podobieństwo do wzorca samo w sobie nie rozstrzyga o poprawności ćwiczenia.}
+Miary obejmą błąd pozycji i kątów, stabilność odczytów, błąd dopasowania faz, naruszenia ograniczeń, zgodność korekt z oceną eksperta, zrozumiałość i wierność feedbacku oraz czas działania. Raportowany będzie także udział przypadków bez zalecenia. Większe podobieństwo do wzorca będzie oceniane oddzielnie od poprawności wykonania ćwiczenia. Rezultatem pracy będą prototyp i porównawcza ocena wpływu jego modułów.
 
 \clearpage
 \sekcja{Architektura rozwiązania}
 \label{sec:arch}
-Etapy 2 i 3 będą wykonywane osobno dla obu nagrań przez te same moduły. Wariant podstawowy stanowi zakres planowanej implementacji, a elementy rozszerzone są opcjonalnymi kierunkami rozwoju. Pełny schemat przedstawia rysunek~\ref{fig:arch}.
-
-\etap{1}{Wejście danych}
+System porówna wykonanie użytkownika z nagraniem wzorcowym tego samego ćwiczenia i przedstawi najważniejsze proponowane zmiany wraz z uzasadnieniem. Kolejne etapy przygotowują dane, analizują różnice i przekształcają wyniki w zrozumiałą informację zwrotną.
 \begin{itemize}
-\item \textbf{Dane:} nagranie wzorcowe i nagranie użytkownika wykonującego ten sam typ ćwiczenia.
-\item \textbf{Przygotowanie:} wybór osoby, kontrola liczby klatek na sekundę, wydzielenie powtórzeń i oznaczenie brakujących lub mało wiarygodnych obserwacji.
-\item \textbf{Wynik:} dwie sekwencje klatek z informacją o czasie i tożsamości analizowanej osoby.
+\item \textbf{A: wariant podstawowy.}
+\item \textbf{B: wariant rozszerzony danego modułu.}
+\item \textbf{Opcjonalnie:} realizacja w miarę dostępnego czasu.
+\end{itemize}
+Warianty modułów będą oceniane oddzielnie, aby ustalić ich wpływ na wynik.
+
+\etap{1}{Wejście}
+\begin{itemize}
+\item \textbf{Nagrania:} wykonanie wzorcowe i użytkownika, z wybranymi powtórzeniami ćwiczenia oraz zachowanymi znacznikami czasu.
+\item \textbf{Opcjonalnie:} tekstowy opis poprawnego ruchu jako dodatkowy kontekst interpretacji.
 \end{itemize}
 
-\etap{2}{Estymacja pozy 2D i 3D}
+\etap{2}{Estymacja pozy ciała 2D i 3D}
 \begin{itemize}
-\item \textbf{YOLO26 Pose:} wykrywanie punktów ciała w obrazie 2D wraz z oceną ich pewności; standardowe modele wykorzystują 17 punktów COCO~\cite{yolo}.
-\item \textbf{MotionBERT:} odtwarzanie sekwencji pozy 3D na podstawie obserwacji 2D~\cite{motionbert}. Integracja wymaga jawnego mapowania układu punktów, normalizacji i obsługi braków danych.
-\item \textbf{Wynik:} trajektorie punktów 3D dla obu nagrań. Przed porównaniem trzeba uzgodnić układy współrzędnych, orientację, skalę oraz definicje stawów.
+\item \wariant{A} YOLO26 Pose wyznaczy punkty 2D, a MotionBERT odtworzy trajektorie 3D~\cite{yolo,motionbert}; priorytetem będzie sprawne przetwarzanie.
+\item \wariant{B} PoseMamba-L zastąpi moduł rekonstrukcji 3D, korzystając z punktów detektora 2D~\cite{posemamba}. Celem jest większa precyzja; różnice dokładności i czasu działania zostaną zmierzone.
 \end{itemize}
+Obie ścieżki wymagają uzgodnienia układu punktów, skali i orientacji.
 
-\etap{3}{Rekonstrukcja biomechaniczna}
-\begin{itemize}
-\item \textbf{Model ciała:} segmenty, proporcje, stopnie swobody i zakresy ruchu stawów. Parametry antropometryczne będą dopasowywane osobno do każdej osoby.
-\item \textbf{Wariant podstawowy:} OpenSim Inverse Kinematics do wyznaczenia współrzędnych uogólnionych, w tym kątów stawowych~\cite{opensim,opensimik}. Punkty z estymacji 3D wymagają odwzorowania na punkty modelu i doboru wag błędu dopasowania.
-\item \textbf{Wariant rozszerzony:} własny solver IK z ograniczeniami stawowymi, wagami zależnymi od pewności obserwacji i regularyzacją czasową.
-\item \textbf{Wynik i reużycie R1:} trajektorie konfiguracji stawów oraz skalibrowany model i konfiguracja solvera. Komponent ten zostanie ponownie użyty do walidacji kandydatów korekt.
-\end{itemize}
+\etap{3}{Stabilizacja odczytów}
+Etap ten oczyści i wygładzi odczyty pozy ciała, ograniczając przypadkowe drgania oraz nagłe skoki. Jego zadaniem jest uzyskanie stabilnego opisu ruchu, który zachowa rzeczywisty przebieg ćwiczenia i będzie podstawą dalszego porównania nagrań.
 
 \etap{4}{Dopasowanie ruchu}
 \begin{itemize}
-\item \textbf{Metoda:} DTW lub Soft-DTW~\cite{softdtw} do dopasowania odpowiadających sobie faz ruchu mimo różnic tempa.
-\item \textbf{Reprezentacja:} porównywalne kąty i znormalizowane cechy ruchu; anatomiczne mapowanie punktów jest ustalane przed dopasowaniem czasowym.
-\item \textbf{Wynik:} przyporządkowanie chwil użytkownika do chwil wzorca. Ograniczenie ścieżki dopasowania ma zapobiegać wyrównaniu, które ukrywa istotne błędy wykonania.
+\item \wariant{A} DTW z ograniczeniami ścieżki dopasuje odpowiadające sobie fazy.
+\item \wariant{B} soft-DTW~\cite{softdtw} pozwoli badać różniczkowalne kryterium dopasowania; odtworzenie par klatek wymaga osobnej reguły odczytu dopasowania.
 \end{itemize}
+Na tym etapie używane będą znormalizowane cechy pozy i kąty geometryczne z punktów 3D. Wynikiem będzie mapa czasu między nagraniami, zachowana w dalszej analizie.
 
-\clearpage
-{\sffamily\small\bfseries\color{teal}ARCHITEKTURA ROZWIĄZANIA \enspace / \enspace CIĄG DALSZY}\par
-\vspace{3mm}
-
-\etap{5}{Silnik wyznaczania korekt (Correction engine)}
+\etap{5}{Rekonstrukcja biomechaniczna}
 \begin{itemize}
-\item \textbf{Analiza różnic:} lokalizacja rozbieżności trajektorii, kątów i konfiguracji stawów oraz wskazanie faz, w których one występują.
-\item \textbf{Wariant podstawowy:} generowanie kandydatów na podstawie różnic ruchu, IK i optymalizacji numerycznej; poszukiwanie niewielkiej zmiany zmniejszającej wybrane rozbieżności.
-\item \textbf{Wariant rozszerzony:} Graph Builder tworzący graf stawów i połączeń w czasie oraz ST-GNN przewidująca korekty. Architektury typu ST-GCN stanowią inspirację dla reprezentacji ruchu~\cite{stgcn}; predykcja korekt wymaga opracowania własnego celu uczenia i danych nadzorujących.
-\item \textbf{Walidacja biomechaniczna:} ponowne użycie R1 z etapu 3, z parametrami właściwymi dla użytkownika. Odrzucanie lub korygowanie kandydatów naruszających zakresy ruchu, strukturę modelu bądź przyjęte warunki kontaktu.
-\item \textbf{Ponowne szeregowanie (re-ranking):} ocena wielokryterialna obejmująca redukcję różnicy względem wzorca, wielkość ingerencji w ruch, płynność, niepewność i zgodność z ograniczeniami. Planowane narzędzia: SciPy lub CasADi~\cite{scipy,casadi}.
-\item \textbf{Dopracowanie wariantu rozszerzonego:} dodatkowa optymalizacja kandydatów z sieci (\emph{refinement by optimizer}) oraz ponowna walidacja po zmianie.
-\item \textbf{Analiza wpływu:} porównanie wartości kryteriów przed i po każdej korekcie, także po jej wyłączeniu. Przy zależnych korektach oceniane będą również ich wspólne efekty.
-\item \textbf{Wynik:} uporządkowana lista korekt z lokalizacją w czasie, przewidywaną zmianą miar jakości, statusem walidacji i oceną pewności.
+\item \wariant{A} OpenSim Inverse Kinematics~\cite{opensim,opensimik}.
+\item \wariant{B} własny solver IK z ograniczeniami i regularyzacją czasową.
 \end{itemize}
+Dopasowanie modelu osobno do każdej osoby pozwoli odtworzyć konfiguracje stawów i kąty. Zakresy ruchu i zależności między stawami pochodzą z przyjętego modelu, a nie z samego wideo. Model, parametry osoby i konfiguracja solvera będą ponownie użyte w kroku 7.
 
-\etap{6}{Silnik wyjaśnialnej informacji zwrotnej}
+\etap{6}{Silnik korekcyjny: generowanie kandydatów}
+Na podstawie dopasowanych konfiguracji system zlokalizuje istotne różnice i zaproponuje niewielkie zmiany w wybranych fragmentach ruchu.
 \begin{itemize}
-\item \textbf{Wyodrębnienie faktów:} część ciała, faza ćwiczenia, wykryta różnica, kierunek i wielkość proponowanej zmiany oraz jej przewidywany wpływ.
-\item \textbf{Wybór priorytetów:} prezentowanie niewielkiej liczby najważniejszych zmian; pomijanie sprzecznych lub mało wiarygodnych sugestii.
-\item \textbf{Opis semantyczny:} ustrukturyzowane komunikaty oparte na wynikach obliczeń. Opcjonalny LLM może redagować język komunikatu, przy zachowaniu jego zgodności z tymi wynikami.
-\item \textbf{Wizualizacja:} porównanie ruchu wejściowego i skorygowanego, wyróżnienie stawów oraz kierunków zmian. MotionFix~\cite{motionfix} będzie rozważany jako inspiracja lub opcjonalny komponent edycji ruchu 3D; nie jest gotowym modułem wizualizacji ani walidacji biomechanicznej.
-\item \textbf{Wyjaśnialność:} możliwość powiązania każdego zalecenia z obserwacją, kryterium optymalizacji i sprawdzeniem ograniczeń modelu.
+\item \wariant{A} Różnice względem wzorca wyznaczą cel korekty, a konfiguracje z IK będą punktem wyjścia do optymalizacji numerycznej. Kandydat określi stawy, kierunek, wielkość i przebieg zmiany w czasie. Przykładowo system sprawdzi kilka amplitud zwiększenia zgięcia kolana oraz ich stopniowe narastanie i wygasanie. Przeliczenie ruchu w modelu pozwoli ocenić efekt każdej propozycji. Wariant bez zmiany pozostanie punktem odniesienia.
+\item \wariant{B} ST-GNN otrzyma reprezentację grafową ruchu użytkownika i wzorca: stawy, połączenia anatomiczne i relacje czasowe. Sieć będzie przewidywać zmiany konfiguracji; jej wyjście może zostać dopracowane optymalizatorem. ST-GCN stanowi inspirację architektoniczną~\cite{stgcn}, a uczenie korekt wymaga własnego celu i danych, np. adnotacji eksperckich lub propozycji optymalizatora. Niezależna ocena sprawdzi trafność uzyskanych zaleceń.
 \end{itemize}
 
-\uwaga{Walidacja w opisanym zakresie dotyczy spójności kinematycznej i przyjętych ograniczeń. Sama IK nie wyznacza obciążeń stawów ani nie potwierdza klinicznej zasadności korekty.}
 
-\clearpage
-\sekcja{Planowany zbiór danych: REHAB24-6}
-\label{sec:dane}
-Materiałem badawczym będzie \emph{REHAB24-6: A multi-modal dataset of physical rehabilitation exercises}, udostępniony w repozytorium Zenodo~\cite{rehabdata} i opisany w publikacji dotyczącej oceny metod estymacji pozy~\cite{rehabpaper}. Zbiór umożliwia zestawienie rekonstrukcji z wideo z referencyjnym pomiarem ruchu.
-
-\begin{table}[ht]
-\centering
-\small
-\renewcommand{\arraystretch}{1.22}
-\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{43mm}X@{}}
-\toprule
-Cecha & Charakterystyka według dokumentacji zbioru~\cite{rehabdata}\\
-\midrule
-Uczestnicy & 10 osób: 6 mężczyzn i 4 kobiety, w wieku 25--50 lat.\\
-Ćwiczenia & 6 typów: odwodzenie ramienia, ruch ramion V--W, pompki z podparciem dłoni na stole, odwodzenie nogi, wykroki i przysiady.\\
-Nagrania & 65 rejestracji; 184\,825 klatek przy 30 kl./s; wideo RGB z dwóch kamer.\\
-Dane referencyjne & Pozycje 41 markerów oraz 26 stawów w 3D i ich rzuty 2D.\\
-Adnotacje & 1072 powtórzenia; granice czasowe, binarna etykieta poprawności, kierunek wykonania i warunki oświetlenia.\\
-Aparatura & 2 kamery RGB i 16 zsynchronizowanych kamer motion capture.\\
-Dostęp & Wersja v1 z 28.08.2024; DOI: \href{https://doi.org/10.5281/zenodo.13305826}{10.5281/zenodo.13305826}.\\
-\bottomrule
-\end{tabularx}
-\caption{Charakterystyka planowanego materiału badawczego.}
-\end{table}
-
-\etykieta{Plan wykorzystania}
+\etap{7}{Walidacja biomechaniczna}
+Ponowne użycie komponentu z \textbf{kroku 5}:
 \begin{itemize}
-\item \textbf{Wejście z wideo:} podstawowy eksperyment będzie przetwarzać pojedynczy widok RGB; dostępność dwóch kamer pozwoli osobno zbadać wpływ perspektywy.
-\item \textbf{Referencja pomiarowa:} trajektorie 3D posłużą do oceny błędów estymacji. Wspólna reprezentacja punktów i kątów zostanie ustalona przed porównaniem z wynikami YOLO26, MotionBERT i IK.
-\item \textbf{Dobór wzorca:} poprawne powtórzenia tego samego ćwiczenia będą kandydatami na wzorce. Reguła wyboru wzorca oraz normalizacji proporcji ciała zostanie ustalona na danych treningowych lub walidacyjnych.
-\item \textbf{Podział danych:} planowana jest walidacja z wyłączeniem jednej osoby (LOSO). Wszystkie widoki i powtórzenia danej osoby pozostaną w tej samej części podziału.
+\item \wariant{A} model i IK OpenSim.
+\item \wariant{B} własny solver IK.
 \end{itemize}
+Dla każdej propozycji zostaną sprawdzone zakresy stawowe, zależności modelu i ciągłość zmiany. Korekty zapisane jako kąty będą oceniane przez przeliczenie konfiguracji modelu; cele zapisane jako pozycje punktów mogą wymagać ponownego IK. Kandydat niespełniający ograniczeń zostanie odrzucony lub poprawiony i ponownie sprawdzony. Walidacja dotyczy przyjętych ograniczeń kinematycznych, nie obciążeń stawów ani bezpieczeństwa klinicznego.
 
-\etykieta{Ograniczenia i dodatkowe adnotacje}\par
-Binarne etykiety poprawności nie są etykietami kierunku ani wielkości potrzebnej korekty. Do oceny zaleceń planowany jest podzbiór z adnotacjami eksperta, obejmującymi lokalizację błędu, zasadną zmianę i jej priorytet. Pary ruchów dopasowane algorytmicznie mogą być słabym nadzorem dla ST-GNN, lecz nie zastąpią niezależnej oceny. Mała liczba uczestników ogranicza zakres uogólnienia wyników.
+\etap{8}{Re-ranking i ocena korekt}
+Poprawne kandydaty zostaną uporządkowane według zmniejszenia różnicy względem wzorca, wielkości ingerencji, płynności i wpływu na inne oceniane parametry. System uwzględni wiarygodność danych i porówna wynik przed zmianą oraz po niej. Wybór będzie ograniczał sugestie sprzeczne i powtarzające się; brak dostatecznej poprawy oznacza brak zalecenia.
 
-\uwaga{Autorzy udostępniają zbiór do niekomercyjnych badań akademickich lub organizacji non-profit i wymagają cytowania wskazanej publikacji~\cite{rehabdata}.}
+\etap{9}{Wybór informacji i budowanie feedbacku}
+Wynikiem będzie krótka lista najważniejszych wskazówek: część ciała, fragment ćwiczenia, kierunek zmiany i mierzalne uzasadnienie. Podstawowy komunikat powstanie z szablonów opartych na wynikach obliczeń. Porównanie nagrań i zaznaczenie analizowanego fragmentu pokażą, czego dotyczy sugestia.
 
-\clearpage
-\sekcja{Plan oceny i oczekiwany wkład}
-\etykieta{Eksperyment porównawczy}\par
-Wpływ biomechaniki zostanie oceniony przy zachowaniu tego samego wejścia, estymatorów pozy, reguł wyboru wzorca i procedury dopasowania czasowego. Planowane warianty ablacyjne to:
-\begin{enumerate}
-\item \textbf{B0 -- bez modelu biomechanicznego:} porównanie znormalizowanych trajektorii i geometrycznie obliczonych kątów; generowanie korekt bez IK i bez ograniczeń modelu ciała.
-\item \textbf{B1 -- rekonstrukcja z modelem:} zastąpienie reprezentacji geometrycznej konfiguracją uzyskaną z modelu i IK, bez dodatkowej walidacji kandydatów.
-\item \textbf{B2 -- pełny wariant podstawowy:} rekonstrukcja z IK, walidacja kandydatów, ponowne szeregowanie i analiza wpływu korekt.
-\item \textbf{B3 -- wariant rozszerzony, opcjonalnie:} ST-GNN do generowania kandydatów, następnie ta sama walidacja i optymalizacja co w B2.
-\end{enumerate}
-Zestawienia B0--B1 i B1--B2 pozwolą osobno ocenić wpływ rekonstrukcji i walidacji. Wpływ sposobu prezentacji zostanie zbadany na tych samych korektach, porównując komunikat o zmianie z komunikatem zawierającym jej mierzalne uzasadnienie.
+\etap{10}{Opcjonalnie: wizualizacja z modelem dyfuzyjnym}
+MDM (Human Motion Diffusion Model)~\cite{mdm} posłuży do zbadania możliwości generowania lub edycji animacji przedstawiającej wybraną korektę. Integracja wymaga odwzorowania reprezentacji ruchu i sposobu sterowania zmianą. Po generacji trzeba sprawdzić zgodność animacji z zaakceptowaną korektą; niezgodny wynik nie będzie prezentowany jako jej realizacja.
 
-\etykieta{Kryteria oceny}
-\begin{itemize}
-\item \textbf{Rekonstrukcja:} średni błąd położenia wspólnych stawów (MPJPE) w uzgodnionym układzie i skali oraz błąd wybranych kątów. Wyniki po dodatkowym dopasowaniu podobieństwa będą raportowane osobno.
-\item \textbf{Zgodność z modelem:} odsetek klatek i korekt naruszających wcześniej ustalone zakresy ruchu, zmienność długości segmentów oraz płynność trajektorii.
-\item \textbf{Trafność korekt:} zgodność z oceną eksperta co do części ciała, fazy, kierunku i priorytetu zmiany; redukcja wybranych rozbieżności będzie oceniana jako osobna miara.
-\item \textbf{Wyjaśnialność:} zrozumiałość i użyteczność komunikatu oceniane przez odbiorców oraz wierność wyjaśnienia, sprawdzana przez powiązanie treści z obliczonymi cechami i wpływem korekty.
-\item \textbf{Koszt działania:} czas przetwarzania i udział przypadków, dla których system nie generuje zalecenia z powodu niskiej pewności.
-\end{itemize}
-
-\etykieta{Raportowanie wyników}\par
-Wyniki będą prezentowane osobno dla ćwiczeń, osób i widoków. Dobór hiperparametrów nie będzie korzystał z osoby testowej. Niepewność różnic między wariantami zostanie oszacowana z uwzględnieniem grupowania obserwacji według osoby. Poprawa wybranej miary podobieństwa nie będzie traktowana jako dowód poprawy rzeczywistego wykonania bez badania z udziałem użytkowników.
-
-\etykieta{Oczekiwany rezultat}\par
-Planowane rezultaty obejmują prototyp, procedurę porównawczą oraz ocenę, które elementy modelu biomechanicznego poprawiają trafność i uzasadnienie korekt. Na obecnym etapie nie można przesądzić o kierunku ani wielkości tego wpływu.
+\etap{11}{Opcjonalnie: redakcja feedbacku przez LLM}
+LLM przekształci ustrukturyzowany opis korekty w bardziej przystępny komunikat. Redakcja zachowa wskazaną część ciała, fazę, kierunek zmiany i uzasadnienie, bez dodawania zaleceń niewynikających z analizy.
 
 \clearpage
 \sekcja{Wizualizacja architektury}
-\begingroup
-\centering
-\includegraphics[width=\linewidth,height=202mm,keepaspectratio]{images/architektura.png}\par
-\captionof{figure}{Architektura systemu z wariantem podstawowym, rozszerzeniami i komponentem R1 używanym do rekonstrukcji oraz walidacji. Źródło: materiał przekazany przez autora koncepcji.}
+\begin{center}
+\includegraphics[width=\linewidth]{images/architecture-revised.pdf}
+\captionof{figure}{Przepływ danych, warianty modułów i ponowne użycie wspólnego modelu ciała oraz solvera IK. Kroki 2, 3 i 5 dotyczą obu nagrań; krok 4 wyznacza ich wspólną mapę czasu. Przerywane połączenia wyróżniają rozszerzenia, opcje i ponowne użycie komponentu biomechanicznego.}
 \label{fig:arch}
-\endgroup
-\uwaga{Nazwy i funkcje komponentów doprecyzowano w sekcji~\ref{sec:arch}. Reużycie R1 oznacza tę samą definicję modelu, ograniczeń i solvera; dopasowanie antropometrii pozostaje właściwe dla każdej osoby.}
+\end{center}
+
+\clearpage
+\sekcja{Plan realizacji pracy magisterskiej}
+Plan prowadzi od określenia celu i przygotowania danych, przez uruchomienie oraz ocenę prototypu, do analizy wyników i opracowania pracy. Pisanie i dokumentowanie postępów towarzyszy całemu procesowi.
+\begin{center}
+\includegraphics[width=\linewidth]{images/thesis-pipeline.pdf}
+\captionof{figure}{Główne etapy realizacji pracy: od koncepcji i przygotowania danych do analizy wyników oraz redakcji. Ocena obejmuje także przypadki bez zalecenia i błędy przetwarzania.}
+\label{fig:thesis-pipeline}
+\end{center}
 
 \clearpage
 \begingroup
@@ -236,39 +158,4 @@ Planowane rezultaty obejmują prototyp, procedurę porównawczą oraz ocenę, kt
 \renewcommand{\refname}{Bibliografia}
 \input{bibliografia.tex}
 \endgroup
-
-\clearpage
-\sekcja{Elementy abstraktu}
-\label{sec:elementy-abstraktu}
-
-\etykieta{1. Kontekst i problem}\par
-Praca dotyczy analizy ruchu człowieka i oceny ćwiczeń na podstawie nagrań wideo. Podejmuje problem braku mierzalnego uzasadnienia korekt oraz gwarancji ich zgodności z ograniczeniami anatomicznymi w rozwiązaniach opartych wyłącznie na estymacji położenia punktów ciała.
-
-\vspace{2mm}
-\etykieta{2. Cel pracy}\par
-Celem pracy jest określenie, w jakim stopniu zastosowanie modelu biomechanicznego człowieka wpływa na jakość i wyjaśnialność wskazówek dotyczących korekty ruchu.
-
-\vspace{2mm}
-\etykieta{3. Motywacja}\par
-Motywacją jest potrzeba dostarczania zrozumiałej informacji zwrotnej opartej na mierzalnych kryteriach. Z rozwiązania mogłyby korzystać osoby wykonujące ćwiczenia oraz specjaliści analizujący ich przebieg.
-
-\vspace{2mm}
-\etykieta{4. Zakres pracy}\par
-Zakres obejmuje porównanie nagrania użytkownika z nagraniem wzorcowym poprzez estymację pozy 2D i 3D, rekonstrukcję konfiguracji stawów, dopasowanie ruchów w czasie oraz generowanie, uzasadnianie i wizualizację korekt.
-
-\vspace{2mm}
-\etykieta{5. Zastosowana metoda}\par
-Planowane jest zaprojektowanie i zaimplementowanie prototypu łączącego YOLO26 Pose, MotionBERT, model biomechaniczny, kinematykę odwrotną, DTW i optymalizację numeryczną. Eksperyment porówna wariant bez modelu biomechanicznego z wariantem wykorzystującym rekonstrukcję i walidację biomechaniczną.
-
-\vspace{2mm}
-\etykieta{6. Materiał lub obiekt badań}\par
-Obiektem badań będą nagrania ćwiczeń użytkownika i wykonania wzorcowego oraz odtworzone na ich podstawie parametry ruchu. Zgodnie z opisem projektu planowanym źródłem danych jest REHAB24-6; aktualny abstrakt nie wymienia tego zbioru z nazwy.
-
-\vspace{2mm}
-\etykieta{7. Najważniejsze wyniki}\par
-Na etapie koncepcji nie uzyskano jeszcze wyników empirycznych. Planowanymi rezultatami są prototyp oraz ilościowa ocena wpływu modelu biomechanicznego, obejmująca błędy kinematyczne, częstość naruszeń ograniczeń, trafność korekt i zgodność wyjaśnień z działaniem systemu.
-
-\vspace{2mm}
-\etykieta{8. Wniosek lub wkład pracy}\par
-Zakładanym wkładem pracy jest metoda łącząca propozycje korekt ruchu z ich mierzalnym uzasadnieniem oraz weryfikacją zgodności z ograniczeniami modelu człowieka. Wniosek o wpływie biomechaniki na jakość i wyjaśnialność wskazówek będzie można sformułować po przeprowadzeniu eksperymentu.
 \end{document}

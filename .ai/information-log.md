@@ -183,3 +183,41 @@ This log records key project findings shared by AI with the user.
 
 - The stabilized squat still exceeded the diffusion conversion limits, with 3.99 cm of p95 landmark displacement and a 4.91-degree peak error at the selected knee after refitting.
 - Motion Lab now reports the conversion outcome for the screened proposal and replays the separate diffusion test on a jump.
+
+## [2026-11-15 17:57] Concept revision workspace
+
+- The author authorized work in papers/new-concept for this session and selected it as the main workspace for revising the thesis concept using lessons from the pilot.
+
+
+## [2026-11-15 18:09] Correction engine interpretation
+
+- The original concept leaves the correction objective unspecified, while the pilot model search enumerates bounded joint changes and ranks their modeled effects by reference error, change size, change rate, and deterioration of monitored parameters.
+- A lower correction objective demonstrates improvement against declared model criteria, not independently established exercise correctness.
+
+
+## [2026-11-15 18:10] ST-GNN correction proposal design
+
+- A proposed ST-GNN extension would predict joint-change trajectories from paired motion graphs and retain model validation, while the cited ST-GCN supplies an action-recognition architecture rather than a trained correction generator.
+- Training a correction predictor requires correction targets or an explicit optimization objective; binary correctness labels alone do not specify joint-level changes.
+
+
+## [2026-11-15 18:20] Revised concept scope
+
+- The concept now distinguishes basic and extended module variants from optional text input, MDM visualization, and LLM wording, with biomechanical validation reusing the model from stage 4.
+- PoseMamba-L retains a 2D detector upstream, and improved precision is an experimental objective rather than an assumed result.
+
+
+## [2026-11-15 18:25] Concept presentation preference
+
+- The author prefers separate lines for subpoints and an architecture diagram resembling the original detailed panel design, prioritizing readability over the lowest possible page count.
+
+
+## [2026-11-15 18:34] Thesis abstract scope
+
+- The thesis concept centers on evaluating the effect of biomechanical reconstruction and correction validation on recommendation quality and explainability, with experimental results still pending.
+
+
+## [2026-11-15 18:37] Abstract writing assessment
+
+- Polish university guidance expects a completed thesis abstract to report methods, results, and conclusions, while the current concept supports a prospective abstract whose final length and format depend on faculty requirements.
+
