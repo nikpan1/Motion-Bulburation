@@ -1,0 +1,51 @@
+\section{Zadanie i przeznaczenie}
+Motion-Bulbulation porównuje wykonanie użytkownika z pokazem wzorcowym tego samego ćwiczenia. Wzorzec jest wejściem uznanym za poprawne dla zadania; automatyczne potwierdzanie techniki instruktora wykracza poza zakres pracy. System szuka małej, zrozumiałej zmiany zmniejszającej istotną różnicę. Powinien zachowywać elementy wykonania już spełniające kryteria porównania i powstrzymywać się od zmian opartych wyłącznie na niepewnych pomiarach.
+
+Początkowa domena obejmuje ćwiczenia jednej osoby, wykonywane w przybliżeniu w miejscu, rejestrowane statyczną kamerą monokularną do analizy offline. Każde nagranie może pochodzić z innej kamery, ale oceniane cechy muszą być porównywalne. Pierwszy pilotaż oceni przysiady i odwodzenie ramienia w staniu ze zbioru docelowego, po kontroli widoczności i adnotacji. Rejestr cech obsługuje różne części ciała bez osobnej sieci korekcyjnej dla każdego ćwiczenia. Uogólnianie na nowe ćwiczenie pozostaje odrębnym pytaniem empirycznym; samo nagranie wzorcowe go nie gwarantuje.
+
+\section{Kontrakt wejścia i wyjścia}
+Niech $V^u$ i $V^r$ oznaczają nagrania użytkownika i wzorca, $S$ opcjonalną specyfikację zadania, a $C$ konfigurację nagrywania i analizy. Proponowane odwzorowanie ma postać
+\begin{equation}
+\mathcal{F}(V^u,V^r,S,C)\longrightarrow (z,\mathcal{R},\mathcal{E},\mathcal{W}),
+\end{equation}
+gdzie $z$ jest statusem wyniku, $\mathcal{R}$ zawiera zalecenia, $\mathcal{E}$ ich dowody obliczeniowe, a $\mathcal{W}$ wizualizacje. Zalecenie wskazuje obszar, fazę, kierunek i uzasadnioną wielkość zmiany. Wielkość pomija się, jeśli niepewność pozwala jedynie określić kierunek.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{p{35mm}Y}
+\toprule Status & Znaczenie \\\midrule
+Zalecenie & Kandydat spełnia skonfigurowane warunki dowodów i poprawy.\\
+Brak istotnego odchylenia & Wystarczające obserwacje wskazują brak różnicy powyżej zadanej tolerancji.\\
+Niewystarczające dane & Brak obserwacji, niejednoznaczne dopasowanie lub niestabilne estymaty uniemożliwiają decyzję.\\
+Brak akceptowalnego kandydata & Istnieje istotne odchylenie, lecz żadna badana korekta nie spełnia kryteriów.\\
+Błąd przetwarzania & Niepowodzenie dekodowania, estymacji lub optymalizacji; raportowane oddzielnie od oceny ruchu.\\
+\bottomrule
+\end{tabularx}
+\caption{Statusy wyniku zachowują przyczynę braku informacji zwrotnej.}
+\end{table}
+
+Przykładowa interakcja wykorzystuje dwa nagrania przysiadu i opis ,,Dopasuj głębokość wzorca; tempo może się różnić''. System porównuje dolną fazę i może zaproponować ograniczoną zmianę konfiguracji kończyn dolnych z symulowaną nakładką. To scenariusz produktu, nie zaobserwowany wynik ani twierdzenie, że głębszy ruch jest odpowiedni dla każdej osoby.
+
+\section{Znaczenie poprawności i poprawy}
+Cztery pojęcia wymagają osobnych definicji operacyjnych. \emph{Podobieństwo do wzorca} mierzy zgodność z wybranymi cechami pokazu. \emph{Zgodność z zadaniem} mierzy spełnienie jawnych priorytetów i tolerancji. \emph{Wykonalność w modelu} mierzy zgodność z przyjętą strukturą kinematyczną i granicami. \emph{Jakość zalecenia} oznacza, czy niezależny oceniający uważa wskazówkę za właściwą, konkretną i użyteczną dla zaobserwowanego wykonania. Pierwsze trzy wielkości wspierają algorytm; czwarta wymaga dowodów wykraczających poza jego funkcję celu.
+
+System traktuje wzorzec jako główny cel. Normalizacja wielkości ciała i dopasowanie czasu usuwają wybrane różnice nieistotne, lecz nie powinny usuwać badanego błędu. Globalna normalizacja skali może być odpowiednia dla pozycji względnych; niezależne dopasowanie podobieństwa w każdej klatce maskowałoby zmiany orientacji tułowia lub głębokości. Preferowane są cechy niezmiennicze względem widoku, gdy ich znaczenie jest odpowiednie. Cechy względem grawitacji wymagają udokumentowanego założenia o grawitacji lub pionie kamery i kontroli jego poprawności.
+
+\section{Pytanie badawcze i hipotezy}
+Pytanie badawcze brzmi: \emph{W jakim stopniu jawny model biomechaniczny człowieka wpływa na jakość i wyjaśnialność wskazówek korekty ruchu wyznaczanych z nagrania monokularnego?}
+
+Główna hipoteza zakłada poprawę eksperckiej oceny wskazówek w systemie modelowym względem kontroli geometrycznej przy porównywalnym pokryciu. Hipotezy pomocnicze dotyczą mniejszego błędu cech po rekonstrukcji, lepszego odrzucania niewykonalnych zmian i większej zgodności wyjaśnienia z zapisanymi dowodami. Żadna hipoteza nie zakłada korzyści z silniejszych ograniczeń dla każdego ćwiczenia, widoku i osoby. Model może też tłumić rzeczywiste odchylenia lub wprowadzać obciążenie wyniku przy nieodpowiednich założeniach.
+
+\section{Wymagane właściwości architektury}
+\begin{enumerate}
+\item Rdzeń przyjmuje nagrania użytkownika i wzorca bez opisu ćwiczenia. Zweryfikowany opis opcjonalny może zmieniać priorytety porównania, obsługiwane ograniczenia i dopuszczalne różnice.
+\item Architektura udostępnia jawne przełączniki rekonstrukcji modelowej, kontroli i generowania kandydatów, umożliwiając porównania z wyłączonym modelem jawnym.
+\item MVP wykorzystuje gotowe modele estymacji i numeryczny silnik korekty; nie wymaga uczenia sieci dla każdego ćwiczenia.
+\item Produkt rozszerzony wymienia moduły przez stabilne kontrakty. Uczony generator, inna rekonstrukcja i interfejs językowy pozostają dodatkami ocenianymi oddzielnie.
+\item Wizualizacja dyfuzyjna działa po wyborze korekty. Wynik musi zachować zatwierdzony ruch w zadanych tolerancjach i nie może niejawnie zmieniać zalecenia.
+\item Każde zalecenie ma możliwe do prześledzenia pochodzenie, a każda odmowa odpowiedzi przyczynę. Odtwarzalność obejmuje skróty nagrań, artefakty modeli, ustawienia i wybór wzorca.
+\end{enumerate}
+
+\section{Zakres i wkład pracy}
+Pojęcie \emph{modelu biomechanicznego} oznacza w rdzeniu badania jawny model kinematyczny z długościami segmentów, definicjami stawów i dopuszczalnymi współrzędnymi. Wyklucza się dynamikę mięśni, siły zewnętrzne, obciążenia tkanek i indywidualne zalecenia rehabilitacyjne. ,,Bez modelu'' oznacza brak tego jawnego modułu dalszej analizy; gotowe sieci pozy nadal zawierają wyuczone statystyczne prawidłowości ruchu człowieka.
+
+Proponowany wkład obejmuje sformułowanie korekty, rejestr dowodów powiązany z obliczeniami i kontrolowaną ocenę jawnego modelowania. Sama integracja modeli, generowanie tekstu i animacja nie są deklarowane jako nowość. MVP i produkt rozszerzony są etapami rozwoju, natomiast udział modelu jest czynnikiem eksperymentalnym. Wydanie produkcyjne wymaga dodatkowo sprawdzonego wsparcia nagrywania, obsługi awarii, granic czasu działania, kontroli retencji i kwalifikacji wdrożenia; zastąpienie solvera siecią neuronową samo nie zapewnia tych cech.

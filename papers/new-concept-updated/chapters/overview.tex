@@ -1,0 +1,14 @@
+\section*{Purpose and user outcome}
+Motion-Bulbulation compares two videos of the same exercise: a correct reference demonstration and a user's performance. It identifies a limited change that brings relevant movement features closer to the reference, states where and when to apply it, and explains the supporting measurements. An optional description supplies task priorities. The default output combines an instruction with an observed-versus-proposed skeleton view and a reason when no recommendation can be made.
+
+\section*{Research objective}
+The study evaluates how an explicit biomechanical model affects correction quality and explanation fidelity. It compares a geometric control with model-assisted reconstruction, candidate realisation and constrained correction generation. All variants share the perception input, feature definitions and experimental protocol. The main outcome is independent assessment of recommendations at reported feedback coverage; the algorithm's own reference-distance objective is insufficient as evidence of quality.
+
+\section*{Proposed core}
+The MVP uses YOLO26s-pose and MotionBERT as pretrained perception candidates, quality masks and temporal smoothing, banded DTW, a limited kinematic body model, bounded inverse kinematics and SLSQP-based local correction. A zero-change option and explicit abstention states prevent a requirement to produce a cue for every recording. A structured evidence record drives text and deterministic visualisation. These are implementation proposals requiring a pilot, not a measured performance ranking.
+
+\section*{Independent extensions}
+A task-description compiler can later translate free text into supported features and priorities. A learned graph generator can replace numerical proposal generation if suitable correction supervision becomes available. A diffusion visualiser can present an approved correction after an independent fidelity check. These extensions remain separate from the biomechanical comparison and do not require a separate correction network for every exercise.
+
+\section*{Scope and completion}
+The initial study covers selected exercises, one person and a static camera per recording. REHAB24-6 is the principal candidate dataset, supplemented by expert correction annotations. Model feasibility concerns declared kinematic assumptions; it does not establish individual clinical safety or joint loading. The present package contains the literature, problem formulation, architecture and evaluation design. Experimental results and final empirical conclusions remain to be produced.

@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1cm,y=-1cm]
+\node[stage] (f) at (-3.8,0) {Klatki RGB ze znacznikami czasu};
+\node[stage] (d) at (3.8,0) {YOLO26s-pose\\Przypisanie jednej osoby};
+\node[stage] (j) at (3.8,1.8) {Jawny adapter punktów\\Pewność i maski punktów pochodnych};
+\node[stage] (m) at (-3.8,1.8) {MotionBERT\\Sekwencja 2D zgodna z wagami modelu};
+\node[stage] (g) at (-3.8,3.6) {Oznaczenia jakości: mediana/MAD\\Liniowe uzupełnianie krótkich luk};
+\node[stage] (s) at (3.8,3.6) {Filtr Savitzky'ego--Golaya\\Zachowanie czasu i masek};
+\node[wide] (o) at (0,5.4) {Wspólne zapisane obserwacje 3D i informacje o poprawności cech};
+\draw[flow] (f) -- (d);
+\draw[flow] (d) -- (j);
+\draw[flow] (j) -- (m);
+\draw[flow] (m) -- (g);
+\draw[flow] (g) -- (s);
+\draw[flow] (s) -- (o);
+\end{tikzpicture}

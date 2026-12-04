@@ -357,3 +357,64 @@ This log tracks significant changes made to the project over time.
 
 - Connected the optional movement description directly to the input block with a vertical arrow, matching the optional output placement, and rebuilt the PDF.
 
+
+## [2026-11-27 21:13] Detailed thesis materials
+
+- Created an extended architecture analysis, a concrete algorithm register, a two-page English introduction and an editable defense presentation with sources and speaker notes in papers/new-concept-detailed.
+- Compiled and visually reviewed the PDFs and validated the 22-slide PPTX structure, layout, fonts and import compatibility.
+
+## [2026-11-27 23:39] Updated and independently reviewed thesis concept packages
+
+- Created complete first-pass materials in papers/new-concept-updated and regenerated a refined package in papers/new-concept-final after an independent fresh-context review.
+- Added bilingual abstracts, an integrated English thesis manuscript, standalone chapters, eight exact architecture diagrams, a concrete algorithm register and a two-page introduction.
+- Specified the landmark adapter, restricted kinematic profiles, forward kinematics, candidate policies, numerical conventions and controlled evaluation endpoints.
+- Generated and visually inspected a 24-slide editable Polish defense presentation with speaker notes and explicit placeholders for unmeasured results.
+- Validated presentation structure, layout, fonts and import compatibility, checked citations and PDF rendering, and documented the review decisions and remaining empirical dependencies.
+
+
+## [2026-11-28 08:14] Polish thesis concept packages
+
+- Created complete Polish counterparts of both concept packages in their pl subdirectories while preserving all original files.
+- Translated chapters, diagram labels, tables, source roles and editorial documentation, and retained the intentional English abstracts and original publication titles.
+- Generated twenty Polish document PDFs and supplied both editable Polish presentations with PDF previews, speaker notes and reproducible sources.
+- Verified file completeness, unchanged formulas and citations, PDF layout and presentation validation, and corrected translation-related line wrapping and diagram routing.
+
+
+## [2026-11-28 08:46] Author-directed bilingual editorial revision
+
+- Rewrote both language versions of the final abstracts and introductions, preserving a two-page standalone introduction and identifying the planned results and conclusions chapters.
+- Reduced each standalone architecture document from seventeen to seven pages, including six content pages with eight diagrams and one page of cited references.
+- Removed detailed equations and auxiliary model contracts from the active architecture chapter, synchronized dataset wording and rebuild sources, and regenerated the integrated manuscripts.
+- Validated bilingual abstract consistency, matching citations, diagram coverage, PDF compilation and layout, and generator reproducibility.
+
+
+## [2026-11-28 09:04] Guide-informed abstract and introduction
+
+- Rewrote the Polish and English abstracts around the correction problem, biomechanical contribution and controlled evaluation, with no optional extensions, citations or fabricated results.
+- Reworked both introductions to establish the study rationale and exact research question earlier, clarify dataset samples and reduce implementation-level detail.
+- Documented the editorial sources and outstanding results requirement outside the thesis prose, synchronized introduction formatting and regenerated standalone and integrated PDFs.
+
+
+## [2026-11-28 09:14] Full correction pipeline clarification
+
+- Replaced exactly two abstract sentences in both languages, preserved all other abstract text, and rebuilt and checked the standalone abstracts and integrated manuscripts.
+
+
+## [2026-11-28 17:44] Architecture omitted from integrated thesis
+
+- Removed the architecture chapter and architecture-specific problem and literature sections from both integrated thesis PDFs while preserving standalone documents.
+- Updated the thesis roadmap, generator sources and file descriptions, rebuilt both PDFs and verified contents, numbering and citation diagnostics.
+
+
+## [2026-11-29 14:55] Introduction PDF typesetting
+
+- Typeset and verified the supplied Polish introduction PDF against the existing manuscript build, preserving the text, variant table, and references.
+
+
+## [2026-11-29 14:59] Introduction matched to architecture report
+
+- Rebuilt the introduction in the architecture report style with a compact title block, running header, and continuous pagination.
+
+## [2026-11-29 15:03] Research hypotheses rewritten
+
+- Removed paragraph indentation and rewrote the three hypotheses in the Polish introduction PDF.

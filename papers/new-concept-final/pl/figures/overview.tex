@@ -1,0 +1,25 @@
+\begin{tikzpicture}[x=1cm,y=-1cm]
+\node[stage] (u) at (-3.8,0) {\textbf{1. Wymagana para nagrań}\\Użytkownik i przyjęty poprawny wzorzec};
+\node[opt] (s) at (3.8,0) {\textbf{Opcjonalny opis zadania}\\Zweryfikowane priorytety i tolerancje};
+\node[wide] (p) at (0,1.9) {\textbf{2. Wspólna estymacja pozy}\\YOLO26s-pose $\rightarrow$ sprawdzony adapter $\rightarrow$ MotionBERT};
+\node[wide] (a) at (0,3.65) {\textbf{3--4. Jakość, cechy i dopasowanie}\\Maski; Savitzky--Golay; DTW z pasmem; stałe cechy wzorca};
+\node[stage] (g) at (-3.8,5.45) {\textbf{G0: kontrola geometryczna}\\Wspólna skończona reguła celów cech};
+\node[stage] (m) at (3.8,5.45) {\textbf{5. Ścieżka modelowa}\\Ograniczony model; IK użytkownika};
+\node[wide] (c) at (0,7.35) {\textbf{6. Propozycje korekt}\\G0/R1: cele cech; V1: realizacja celów\\O1: lokalne B-splajny i SLSQP};
+\node[wide] (v) at (0,9.3) {\textbf{7. Sprawdzenie kandydatów}\\Wspólne warunki dowodów; V1/O1: FK i kontrola zachowania};
+\node[wide] (o) at (0,11.25) {\textbf{8. Wybór i wskazówka oparta na dowodach}\\Stały ranking; instrukcja lub powód braku zalecenia\\Deterministyczny widok obsługiwanych segmentów};
+\node[opt] (d) at (-3.8,13.25) {\textbf{Opcjonalny widok dyfuzyjny}\\Zatwierdzony ruch; kontrola zgodności};
+\node[opt] (l) at (3.8,13.25) {\textbf{Opcjonalna redakcja językowa}\\Zachowanie zweryfikowanych dowodów};
+\draw[flow] (u.south) -- (p.north);
+\draw[optional] (s.east) -- (7.7,0) -- (7.7,7.35) -- (c.east);
+\draw[optional] (7.7,3.65) -- (a.east);
+\draw[flow] (p) -- (a);
+\draw[flow] (a) -- (g);
+\draw[flow] (a) -- (m);
+\draw[flow] (g) -- (c);
+\draw[flow] (m) -- (c);
+\draw[flow] (c) -- (v);
+\draw[flow] (v) -- (o);
+\draw[optional] (o) -- (d);
+\draw[optional] (o) -- (l);
+\end{tikzpicture}

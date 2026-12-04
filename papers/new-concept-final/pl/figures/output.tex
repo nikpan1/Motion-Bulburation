@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1cm,y=-1cm]
+\node[wide] (r) at (0,0) {Zaakceptowany kandydat i dowody\\Klatki; skutki; ograniczenia; stabilność};
+\node[stage] (t) at (-3.8,1.8) {Deterministyczne szablony tekstu\\Obszar; faza; kierunek; powód};
+\node[stage] (f) at (3.8,1.8) {Wizualizacja deterministyczna\\Segmenty obserwowane i modelowane};
+\node[wide] (o) at (0,3.6) {FeedbackRecord i widok domyślny\\Dostępne także bez dyfuzji};
+\node[opt] (d) at (3.8,5.4) {Opcjonalny adapter dyfuzji\\Zatwierdzony ruch i maska zmian};
+\node[opt] (c) at (-3.8,5.4) {Kontrola zgodności\\Akceptacja zamiany lub widok domyślny};
+\draw[flow] (r) -- (t);
+\draw[flow] (r) -- (f);
+\draw[flow] (t) -- (o);
+\draw[flow] (f) -- (o);
+\draw[optional] (o) -- (d);
+\draw[optional] (d) -- (c);
+\draw[optional] (c.north) -- (o.south);
+\end{tikzpicture}

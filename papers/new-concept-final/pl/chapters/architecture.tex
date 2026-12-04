@@ -1,0 +1,112 @@
+\section{Założenia i przepływ danych}
+System porównuje dwa nagrania tego samego ćwiczenia i zwraca wskazówkę określającą, co zmienić, w której fazie i dlaczego. Wspólna estymacja pozy i dopasowanie czasowe zasilają dwa warianty analizy: geometryczny oraz wspomagany modelem biomechanicznym. Pierwszy stanowi punkt odniesienia do oceny drugiego. Gotowe modele estymacji pozy i optymalizacja numeryczna pozwalają zbudować MVP bez trenowania sieci korekcyjnej.
+
+Linie ciągłe oznaczają główny przepływ danych. Linie przerywane przedstawiają opcjonalny opis zadania i rozszerzenia prezentacji wyniku. Te moduły pozostają niezależne od włączenia biomechaniki.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.94\textwidth}{!}{\input{figures/overview.tex}}
+\caption{Architektura główna: wspólne dane, wymienne warianty analizy i opcjonalne rozszerzenia.}\label{fig:overview}
+\end{figure}
+
+\clearpage
+\section{Przyjęcie nagrań i estymacja pozy}
+\textbf{Wejście:} nagranie analizowane i wzorzec przyjęty jako poprawny. System sprawdza odczyt plików, znaczniki czasu oraz widoczność osoby i wymaganych części ciała. W MVP ćwiczenie i granice powtórzenia można wskazać ręcznie. Opcjonalny formularz określa priorytety porównania, np. zgodność głębokości przy dopuszczeniu innego tempa. Przyszły interpretator tekstu musi zwracać tę samą sprawdzaną specyfikację.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.88\textwidth}{!}{\input{figures/intake.tex}}
+\caption{Przyjęcie nagrań i walidacja opcjonalnego opisu.}
+\end{figure}
+
+\textbf{Estymacja:} YOLO26s-pose wyznacza punkty 2D, a MotionBERT rekonstruuje ich przebieg w 3D \cite{yolo,motionbert}. Adapter musi uzgodnić kolejność, znaczenie i normalizację punktów. Połączenie tych modeli wymaga sprawdzenia zgodności wejścia; nie jest gotowym interfejsem. Detekcja odchyleń metodą MAD i filtr Savitzky'ego--Golaya ograniczają zakłócenia \cite{savgol}. Interpolacja obejmuje wyłącznie krótkie braki; dłuższe pozostają oznaczone jako niedostępne. \textbf{Wyjście:} wspólne trajektorie stawów z maskami jakości, zachowane identycznie dla porównywanych wariantów.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.88\textwidth}{!}{\input{figures/perception.tex}}
+\caption{Estymacja 2D/3D i kontrola jakości obserwacji.}
+\end{figure}
+
+\clearpage
+\section{Porównanie ruchów i model biomechaniczny}
+\textbf{Porównanie:} ze stawów wyznaczane są kąty, względne odległości i czas faz. Normalizacja ogranicza wpływ rozmiaru ciała, a DTW z ograniczonym pasmem dopasowuje odpowiadające sobie fragmenty nagrań. Porównywane są tylko cechy możliwe do wyznaczenia w obu nagraniach. Automatyczne granice powtórzeń można później wyznaczać przez detekcję ekstremów i automat faz. W głównym eksperymencie cechy wzorca oraz dopasowanie czasowe pozostają niezmienne między wariantami.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.88\textwidth}{!}{\input{figures/alignment.tex}}
+\caption{Wspólne cechy i dopasowanie faz przed oceną odchyleń.}
+\end{figure}
+
+\textbf{Model:} wariant biomechaniczny dopasowuje długości segmentów i współrzędne stawowe do obserwacji użytkownika. Kinematyka odwrotna wykorzystuje nieliniowe najmniejsze kwadraty z ograniczeniami, a kinematyka prosta odtwarza pozycje segmentów \cite{lsq}. Na początek proponowane są ograniczone profile przysiadu i unoszenia ramienia, aby kontrolować liczbę parametrów i obserwowalność. Granice modelu są założeniami inżynierskimi wymagającymi sprawdzenia. OpenSim pozostaje alternatywnym modułem po uzgodnieniu modelu i mapowania punktów \cite{opensim,ik}. Wariant geometryczny całkowicie pomija ten etap.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.88\textwidth}{!}{\input{figures/reconstruction.tex}}
+\caption{Dopasowanie modelu użytkownika i sprawdzenie jakości rekonstrukcji.}
+\end{figure}
+
+\clearpage
+\section{Wyznaczanie korekty i jej wyjaśnienie}
+\textbf{Korekta:} utrzymująca się różnica względem wzorca wskazuje fragment wymagający analizy. Wariant geometryczny proponuje zmianę wybranej cechy. Wariant modelowy szuka niewielkiej zmiany obsługiwanych współrzędnych stawowych: B-splajny opisują jej przebieg, a SLSQP dobiera parametry \cite{slsqp}. Kandydat powinien zmniejszać istotne odchylenie, zachowywać ciągłość i nie pogarszać pozostałych monitorowanych cech. Sprawdzenie przez kinematykę prostą jest oddzielone od zakończenia optymalizacji; powodzenie solvera nie wystarcza do akceptacji.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.88\textwidth}{!}{\input{figures/correction.tex}}
+\caption{Generowanie lokalnej zmiany i kontrola jej skutków.}
+\end{figure}
+
+\textbf{Wynik:} spośród zaakceptowanych kandydatów wybierana jest jedna główna wskazówka według poprawy względem wzorca, wielkości zmiany i skutków ubocznych. Szablon tekstowy korzysta z zapisu dowodów: klatek, odchylenia, proponowanej zmiany i wyniku sprawdzeń. Wizualizacja rozróżnia ruch zaobserwowany i symulowany. Brak odchylenia, niewystarczające dane i brak akceptowalnej korekty mają odrębne statusy. Opcjonalny model dyfuzyjny może później przedstawić zatwierdzony wynik, pod warunkiem sprawdzenia zgodności z korektą.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.88\textwidth}{!}{\input{figures/output.tex}}
+\caption{Wyjaśnienie oparte na obliczeniach i niezależna warstwa wizualizacji.}
+\end{figure}
+
+\clearpage
+\section{Porównanie z biomechaniką i bez niej}
+Podstawowe porównanie obejmuje G0 i O1. Warianty pośrednie pozwalają ustalić, z którego etapu wynika różnica. Wszystkie korzystają z tych samych nagrań, cech wzorca, dopasowania czasowego i zasad oceny. Próbki pochodzą z istniejących zbiorów danych. Podział zachowuje grupy powiązanych nagrań, aby ograniczyć przeciek informacji.
+
+\begin{table}[!ht]\centering\small
+\begin{tabularx}{\textwidth}{p{14mm}YY}
+\toprule Wariant & Sposób działania & Rola w porównaniu \\\midrule
+G0 & Różnice cech i wspólna reguła wskazówek, bez modelu. & Wariant bazowy.\\
+R1 & Rekonstrukcja użytkownika przez IK; ta sama reguła wskazówek. & Wpływ rekonstrukcji.\\
+V1 & Cele R1 realizowane w modelu i sprawdzane. & Wpływ realizacji i selekcji korekt.\\
+O1 & Rekonstrukcja, optymalizacja lokalnej zmiany i sprawdzenia. & Pełny wariant biomechaniczny.\\
+\bottomrule\end{tabularx}
+\end{table}
+
+Porównanie jakości uwzględnia odsetek próbek otrzymujących wskazówkę, aby częstsza odmowa nie dawała pozornej przewagi. Wyjaśnialność ocenia się przez powiązanie zalecenia z obserwacjami i zgodność opisu z obliczeniami. Samo podobieństwo do wzorca lub spełnienie ograniczeń modelu nie stanowi niezależnego potwierdzenia trafności korekty. Szczegółowe miary opisuje protokół oceny.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.84\textwidth}{!}{\input{figures/experiment.tex}}
+\caption{Wspólna podstawa eksperymentu i niezależna ocena wariantów.}
+\end{figure}
+
+\clearpage
+\section{Wybór metod i rozwój rozwiązania}
+Rekomendowanym MVP jest wspólna estymacja pozy z wariantem geometrycznym oraz modułem IK i optymalizacji. Alternatywy można oceniać przez wymianę pojedynczych modułów, zachowując wspólne wejście i format wyniku.
+
+\begin{table}[!ht]\centering\small
+\begin{tabularx}{\textwidth}{p{31mm}YY}
+\toprule Podejście & Korzyść & Ograniczenie \\\midrule
+Modułowe IK i optymalizacja & Jawne sprawdzenia; bez uczenia korekt. & Wrażliwość na model i jakość pozy; koszt optymalizacji.\\
+Wspólna rekonstrukcja ruchu i kamery & Możliwość poprawy zgodności ruchu z obrazem. & Więcej niejednoznacznych parametrów i trudniejsza walidacja.\\
+Uczony generator grafowy & Możliwość przyspieszenia generowania korekt. & Wymaga przykładów korekt i niezależnego testu; zachowuje jawny moduł sprawdzający.\\
+\bottomrule\end{tabularx}
+\end{table}
+
+\textbf{Rozwój produktu:} MVP działa wsadowo i zapisuje wyniki etapów. Rozszerzenie dodaje obsługę zadań i błędów, interfejs użytkownika oraz monitorowanie czasu działania. Interpretacja opisu i wizualizacja dyfuzyjna pozostają osobnymi modułami. Rozbudowa produktu nie zmienia definicji porównania z biomechaniką i bez niej.
+
+\subsection{Algorytmy według etapu}
+\small
+\begin{tabularx}{\textwidth}{p{25mm}p{55mm}Y}
+\toprule Etap & Metoda & Funkcja \\\midrule
+Wejście & Walidacja schematu i rejestru cech & Nagrania i obsługiwane priorytety.\\
+Poza 2D/3D & YOLO26s-pose; adapter; MotionBERT & Trajektorie stawów i jakość obserwacji.\\
+Sygnał & MAD; krótka interpolacja; Savitzky--Golay & Oznaczenie braków i ograniczenie szumu.\\
+Porównanie & Kąty i odległości; DTW z pasmem & Cechy i zgodne fazy nagrań.\\
+Rekonstrukcja & Mediany długości; \texttt{least\_squares} z granicami & Dopasowanie współrzędnych modelu.\\
+Kandydaci & Trwałe odchylenia; cele cech & Wybór miejsca i kierunku zmiany.\\
+Optymalizacja & B-splajny; SLSQP & Lokalna korekta ruchu w modelu.\\
+Sprawdzenie & Kinematyka prosta; testy ograniczeń & Skutki i akceptacja kandydata.\\
+Wybór & Filtr Pareto; stała kolejność rozstrzygnięć & Jedna główna wskazówka.\\
+Wyjaśnienie & Zapis dowodów; szablony; widok szkieletu & Uzasadnienie i prezentacja zmiany.\\
+\bottomrule\end{tabularx}
+\normalsize
+
+Parametry filtrów, tolerancje i zakresy modelu należy dobrać na części rozwojowej danych i zamrozić przed testem. Specyfikacja implementacji zapisze te decyzje wraz z konfiguracją modeli i oprogramowania.

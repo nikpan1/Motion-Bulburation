@@ -1,0 +1,69 @@
+\section{Experimental factors}
+The primary comparison concerns the complete geometric control and the complete model-assisted correction system. Component comparisons identify more specific effects. Product maturity, text input, perception model and diffusion visualisation are held constant unless explicitly studied. ``Model off'' removes explicit downstream kinematics; the shared pretrained perception model remains unchanged.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{p{12mm}p{30mm}YY}
+\toprule ID & Reconstruction & Correction mechanism & Interpretation \\\midrule
+G0 & None & Geometric feature target and shared cue policy. & Main control without explicit biomechanics.\\
+R1 & IK & Same feature-target and cue policy as G0. & Contribution of user reconstruction with fixed reference.\\
+V1 & IK & R1 target pool, model realisation and acceptance checks. & Contribution of realisation and model-based selection.\\
+O1 & IK & Constrained local trajectory optimisation and checks. & Full model-assisted system.\\
+\bottomrule
+\end{tabularx}
+\caption{Nested experimental variants. V1 is a realisation-and-selection block, not a pure check-only ablation.}
+\end{table}
+
+G0 versus R1 uses the same landmark observations, numerical reference-feature trajectory, feature definitions, initial alignment and semantic cue rules. Only the user is reconstructed; the reference-feature hash must be identical across arms. The feature-target policy and V1 acceptance thresholds must be fixed on development data before comparison. V1 uses the same requested feature targets as R1, but solves for a model trajectory that realises each target and rejects targets without an acceptable solution. Any resulting feature change is recomputed rather than assumed equal to the request. O1 changes candidate generation; its comparison with V1 evaluates the additional constrained search. G0 versus O1 estimates the combined effect of the explicit model-assisted pipeline, not the isolated effect of a single bound or solver.
+
+\begin{figure}[htbp]\centering\input{figures/experiment.tex}
+\caption{Shared observations and evaluation prevent product extensions from confounding the main comparison.}
+\end{figure}
+
+\section{Dataset and participant separation}
+All recordings will come from existing datasets; collecting new exercise recordings is not planned. REHAB24-6 is the principal candidate dataset \cite{rehab}. Its skeleton reference is inferred from optical markers, and projected 2D joints use approximate camera calibration; neither is an error-free anatomical measurement. Each test input uses one RGB camera. The other view and motion capture may support evaluation but are never hidden inputs to the monocular method. All repetitions, camera views and derived augmentations of one participant remain in the same partition. A ten-fold leave-one-participant-out outer protocol is proposed, with inner participant separation for feature thresholds, regularisation and abstention settings. If the development budget makes nested tuning infeasible, a fixed development/test participant split must be declared before results are inspected.
+
+Reference recordings are selected from correct development examples of the same exercise, independently of test results. The selection rule, reference identity and camera view are fixed and reported. A secondary reference-sensitivity analysis repeats the evaluation with several eligible references. It reports disagreement between reference choices rather than choosing whichever reference makes a method look best. Ground-truth joints and correctness labels are unavailable to the tested inference pipeline.
+
+The dataset's labels support repetition and correctness analysis, but not a full correction ground truth. The annotation pilot therefore proposes 120 repetitions from Ex1 (right-arm abduction) and Ex6 (squats), targeting six repetitions per exercise and participant, balanced across correct/incorrect labels where available. The other four exercises are outside this pilot. Two assessors with relevant exercise-assessment expertise, preferably physiotherapists or qualified movement specialists, independently record whether a correction is needed, its acceptable region and phase, supported direction and any defensible magnitude interval. They may specify several acceptable changes or insufficient evidence. The correction-need annotation is completed before assessors see method outputs. The later recommendation assessment uses shuffled, method-blinded cues with repeated examples to assess within-rater consistency. Raw agreement and Cohen's kappa are reported for binary decisions; magnitude intervals remain separate rather than forced into a single target. Assessor recruitment, time and cost remain unconfirmed implementation dependencies. Annotation feasibility and agreement are checked before expanding the sample. This is a proposed budget, not a completed annotation exercise or a power calculation.
+
+\section{Outcomes and annotation presentation}
+The primary comparison is G0 versus O1 at a predeclared, attainable feedback coverage. An appropriate cue names a relevant region and phase, gives a supported direction and remains consistent with the video evidence. Correct repetitions additionally measure unnecessary recommendations. Raters receive the source and reference videos and identical text formatting with method identity concealed; a richer model animation is not shown only for one arm. Original rater decisions are retained, with adjudicated results reported separately.
+
+\subsection{Coverage, ranking and zero-output policy}
+For participant $i$, $N_i$ counts all selected repetitions passing the common input-eligibility protocol, including correct repetitions. Eligibility is fixed before arm execution and uses exercise identity, framing and availability of the selected reference. Algorithm failures, insufficient evidence and rejected candidates remain within $N_i$. Exclusions before eligibility are listed separately. Each arm produces at most one primary cue per repetition.
+
+After hard gates, the common ranking formula is
+\begin{equation}
+S=\min\{q_{\rm obs},\exp(-\bar L_{\rm DTW}),r_{\rm stable}\},
+\end{equation}
+where $q_{\rm obs}$ is the non-imputed landmark fraction in the proposed window, $\bar L_{\rm DTW}$ is the shared normalised alignment loss, and $r_{\rm stable}$ is the fraction of 20 deterministic-seed perturbations preserving the selected feature, phase and direction. Missing or failed perturbation output counts as non-preservation. Perturbations use development-estimated image-coordinate residuals, passed through the same downstream arm. The score is a ranking heuristic, not a calibrated correctness probability. Ties use repetition ID. Operational score thresholds are selected on development participants only.
+
+The predeclared coverage grid is $\{0.25,0.50,0.75\}$, with $k_i=\lceil cN_i\rceil$ cues per participant. Curves select the top $k_i$ already accepted cues without consulting their expert labels. A grid point is comparable only if every participant has $N_i>0$ and both compared arms can supply $k_i$ accepted cues. For each attainable point, report the participant-macro mean of $A_i/k_i$, where $A_i$ is the number of appropriate cues, and the paired G0--O1 difference. The primary operating point is $c=0.25$; higher points are secondary. If this point is unattainable, the primary comparison is reported as unavailable, not recomputed after dropping difficult participants.
+
+A participant with zero issued cues has zero coverage and undefined issued-cue precision. Report the numerator/denominator pair explicitly. At operational thresholds, also report appropriate cues per eligible repetition, $A_i/N_i$, and inappropriate cues per eligible repetition, $I_i/N_i$, both defined for zero output. This avoids rewarding abstention or silently removing participants. Secondary coverage among independently judged correction-needed repetitions uses its own stated denominator. Risk-coverage plots, no-output reasons and correct-repetition false-cue rates accompany all precision claims. The coverage grid is an evaluation device, not permission to bypass hard gates to fill a quota.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{p{32mm}Y}
+\toprule Outcome & Measurement and qualification \\\midrule
+Reconstruction & Joint-position error and geometric angle MAE on compatible landmarks, units and coordinates; report alignment conventions.\\
+Phase alignment & Boundary error and correspondence checks on annotated phases; automatic segmentation assessed separately.\\
+Recommendation quality & Expert appropriateness, region/phase/direction agreement and unnecessary recommendations.\\
+Coverage & Fraction of eligible repetitions with a recommendation; report every no-output state separately.\\
+Explanation fidelity & Agreement of text fields and displayed change with the stored evidence record; unsupported-claim count.\\
+Comprehensibility & Independent user or assessor ratings using the same wording format.\\
+Model feasibility & Constraint violations and realisation residuals; diagnostic, not an independent quality endpoint.\\
+Cost & Runtime per stage, memory, hardware, candidate count and solver failures.\\
+\bottomrule
+\end{tabularx}
+\caption{Complementary measures separate task quality from internal consistency.}
+\end{table}
+
+Reference-distance reduction is reported as an internal effect, because it is explicitly optimised. Model feasibility is likewise partly enforced by design. Neither replaces external recommendation assessment. PA-MPJPE, if used, is secondary because framewise similarity alignment can remove errors relevant to feedback. Explanation fidelity verifies computational consistency; it does not prove that the underlying recommendation is correct. Identical templates may yield a ceiling effect, so fidelity is primarily an audit. A separate comprehension task asks raters to identify the intended region, phase and direction from the cue, and to identify the evidence supporting it. The study does not equate more fields in a model trace with better human understanding.
+
+\section{Analysis and threats to validity}
+Results are aggregated by participant and exercise before paired method comparisons. Participant-level bootstrap intervals summarise variation in held-out predictions while retaining dependence among repetitions and camera views. Because outer-fold tuning sets overlap, this bootstrap is a conditional summary and does not fully capture uncertainty from retraining or selecting configurations. A sensitivity analysis repeats the development selection where feasible. With only ten participants, intervals and exercise-specific estimates may remain unstable; the study should report effect sizes and individual-participant results alongside aggregate measures. A primary comparison is declared in advance and secondary hypothesis tests, if used, apply Holm correction. A larger number of frames does not increase the number of independent participants.
+
+The principal threats are imperfect landmark mapping, monocular depth ambiguity, model mismatch, reference dependence and limited correction labels. The model may over-regularise atypical but valid movement. A pooled metric can hide failure on a particular exercise or viewpoint. Trained extensions may reproduce teacher errors, and fluent text may conceal weak evidence. Each threat has a corresponding diagnostic: mapping checks, visibility strata, fit residuals, multiple references, independent annotation, per-exercise reporting and evidence audits.
+
+\section{Reproducibility and completion criteria}
+Each run stores data and reference hashes, participant split, model and code identifiers, feature registry, task specification, numeric settings, random seeds, hardware and stage timings. Product reuse requires checking dataset and model-use terms for the intended deployment. Completion requires reproducible variants, independent cue assessment, reported failures and uncertainty; implementation and results chapters follow the experiments.

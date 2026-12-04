@@ -1,0 +1,87 @@
+\documentclass[11pt,a4paper]{article}
+\input{preamble}
+\begin{document}
+{\LARGE\bfseries Lista algorytmów i miejsce ich użycia\par}
+\vspace{4mm}
+Nikodem Panknin\hfill 27 listopada 2026
+
+\textbf{Status: plan implementacji.} Wybór B jest rekomendacją do pilotażu. Poniższe algorytmy nie zostały w ramach tego opracowania uruchomione na zbiorze docelowym. Parametry startowe wymagają walidacji. Oznaczenia architektur są zgodne z dokumentem \texttt{analysis.pdf}: A (geometria), B (IK i optymalizacja), C (rekonstrukcja sekwencji), D (uczony generator).
+
+\section{Rdzeń wspólny i architektura B}
+\small
+\begin{longtable}{p{9mm}p{35mm}p{46mm}p{55mm}}
+\toprule
+ID & Algorytm / metoda & Miejsce i wejście / wyjście & Uzasadnienie, warunek i parametry \\
+\midrule
+\endfirsthead
+\toprule ID & Algorytm / metoda & Miejsce i wejście / wyjście & Uzasadnienie, warunek i parametry \\
+\midrule
+\endhead
+01 & YOLO26s-pose \cite{yolo} & Detekcja 2D obu nagrań. Klatka RGB daje punkty COCO, maskę i wynik pewności. A/B/C1/D. & Gotowe wagi; bez uczenia na każde ćwiczenie. Rozmiar s jest wyborem pilotażowym. Docelowo zapisać hash wag i konfigurację obrazu. \\
+\addlinespace
+02 & Jawny adapter COCO do wejścia MotionBERT & Normalizacja współrzędnych i odwzorowanie semantyki punktów przed podnoszeniem do 3D. A/B/C1/D. & To własny algorytm przekształcenia, nie gotowa zgodność formatów. Punkty wirtualne mają flagę pochodzenia i obniżoną wiarygodność. Test stron i reprojekcji obowiązkowy. \\
+\addlinespace
+03 & MotionBERT, głowica estymacji 3D \cite{motionbert,mbcode} & Sekwencja 2D daje trajektorie 3D. A/B/C1/D. & Gotowy checkpoint i okno zgodne z jego konfiguracją. Zachować konwencję osi i skalę wyjścia. Nie deklarować metrycznej dokładności bez kalibracji. \\
+\addlinespace
+04 & Mediana i MAD zmian między klatkami & Detekcja skoków oraz niespójności długości segmentów po estymacji. & Próg startowy: 3 MAD dla reszt względem lokalnej mediany, z dodatnim minimum skali. Sprawdzać rzeczywiste szybkie ruchy; nie usuwać automatycznie każdego ekstremum. \\
+\addlinespace
+05 & Interpolacja liniowa krótkich luk & Uzupełnienie braków przed filtrem. Daje trajektorię i maskę interpolacji. & Pilot: najwyżej 3 klatki przy 30 Hz. Dłuższe luki pozostają brakami; krytyczna luka może unieważnić fazę. Nie łączyć cięć filmu. \\
+\addlinespace
+06 & Savitzky--Golay \cite{savgol} & Wygładzanie po krótkiej interpolacji, przed cechami / IK. & Okno 5, 9 lub 13 klatek, stopień 2. Wybór na walidacji. Ocenić błąd ekstremów i faz, nie tylko redukcję drgań. Analiza offline. \\
+\addlinespace
+07 & Ważona estymacja długości segmentów & Wiarygodne klatki dają stałe proporcje modelu osoby. B/C/D. & Mediana długości po wykluczeniu skoków; skala z jawnego wzrostu lub kalibracji, jeśli dostępna. Bez niej tylko wielkości względne. Nie szacować maksymalnego ROM z nagrania. \\
+\addlinespace
+08 & FK: łańcuch transformacji sztywnych & Konfiguracja i długości dają punkty modelu. Wewnątrz IK i walidatora B/C/D. & Jeden jawny model segmentów. Kąty w radianach, odległości w metrach. Zablokować nieobserwowalne rotacje. FK służy także do animacji korekty. \\
+\addlinespace
+09 & Trust Region Reflective, odporne najmniejsze kwadraty \cite{lsq} & Własne IK: punkty 3D dają konfiguracje w czasie. B, inicjalizacja C/D. & SciPy least\_squares, method=trf, loss=huber. Wagi, granice i regularyzacja czasowa. Solver ma ograniczenia pudełkowe; ogólne więzy wymagają parametryzacji lub innego solvera. \\
+\addlinespace
+10 & Kąty wektorowe, atan2 & Punkty / konfiguracje dają wspólne cechy ćwiczenia. A/B/C/D. & Jawna konwencja zgięcia i płaszczyzny. Bez pomiaru skręcenia z samych końców kości. Różnice względem wzorca oddzielone od kryteriów poprawności. \\
+\addlinespace
+11 & find\_peaks i automat faz \cite{peaks} & Opcjonalna segmentacja cykli z kąta lub wysokości. & Na początku adnotowane granice. Następnie prominence i minimalny odstęp dobrane na walidacji w sekundach. Automat rozróżnia opadanie, punkt zwrotny i podnoszenie. \\
+\addlinespace
+12 & DTW z pasmem Sakoe--Chiby & Cechy obu powtórzeń dają monotoniczną mapę faz. & Pasmo pilotażowe 10/15/20\%, ograniczenie długich powtórzeń kroków. Dopasowanie wewnątrz faz, jeśli znane. Zamrozić mapę podczas oceny kandydatów. \\
+\addlinespace
+13 & Progowanie trwałych odchyleń & Dopasowane cechy dają okna wymagające oceny. A oraz inicjalizacja B/D. & Próg na walidacji, minimalny czas utrzymania i tolerancja zadaniowa. Różnica poniżej tolerancji nie wywołuje wskazówki. \\
+\addlinespace
+14 & Kubiczne B-splajny z wygaszeniem brzegowym & Mały wektor amplitud daje gładką zmianę konfiguracji w wybranym oknie. B/C/D. & Niewiele współczynników na obserwowalną współrzędną. Zero na brzegach; test ciągłości. Kandydat a=0 zawsze obecny. \\
+\addlinespace
+15 & SLSQP \cite{slsqp} & Optymalizacja amplitud korekty z granicami i więzami. B/C, opcjonalnie D. & Minimalizacja kosztu zadania, różnicy wzorca i wielkości zmiany. Kilka inicjalizacji, stały budżet. Pilot: do 200 iteracji, tolerancje w znormalizowanych jednostkach. Osobno sprawdzać wykonalność. \\
+\addlinespace
+16 & Walidacja FK i nierówności & Kandydat daje naruszenia ROM, ciągłości i obserwowalnych więzów. & Ponowne liczenie niezależne od statusu solvera. Kontakt tylko przy dostępnej geometrii stóp i podłoża. Zgodność modelowa nie oznacza bezpieczeństwa klinicznego. \\
+\addlinespace
+17 & Filtr Pareto i ranking & Poprawni kandydaci dają jedną wybraną zmianę lub abstencję. & Poprawa zadania, wielkość zmiany, pogorszenie innych cech. Remisy rozstrzyga koszt zmiany. Wspólna walidacja zestawu wskazówek. \\
+\addlinespace
+18 & Monte Carlo perturbacji wejścia & Zakłócone punkty i ponowne obliczenie dają stabilność kierunku i efektu. & Pilot: 20 perturbacji, wielkość szumu oszacowana na walidacji. To analiza wrażliwości, nie automatycznie skalibrowany przedział probabilistyczny. \\
+\addlinespace
+19 & Deterministyczne szablony tekstowe & Rejestr korekty daje komunikat i odwołanie do klatek. & Tekst musi zachować część ciała, fazę, kierunek, liczby i ograniczenia. LLM nie jest potrzebny do wyniku głównego. \\
+\addlinespace
+20 & Projekcja / renderowanie FK & Zaakceptowana konfiguracja daje widok zmiany obok nagrania lub nakładkę. & Nakładka tylko ze zgodnym modelem kamery. Wyraźne rozróżnienie obserwacji i symulacji; bez modelu dyfuzyjnego w rdzeniu. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Alternatywy, a nie obowiązkowa lista wdrożeniowa}
+\begin{description}
+\item[OpenSim IK, alternatywa B.] Ważone dopasowanie markerów do modelu \cite{ik}. Potrzebne: konkretny model ciała, mapa punktów i zablokowane nieobserwowalne współrzędne. Nie jest automatycznym wzorcem prawdy dla własnego solvera. W pierwszym pilotażu porównać na tej samej semantyce cech.
+\item[PoseMamba, alternatywa frontendu.] Zastępuje model podnoszący 2D do 3D \cite{posemamba}. Nie zastępuje detektora 2D. Oceniać na tych samych danych, sprawdzając obsługiwany szkielet i checkpoint. Nie zakładać przewagi na REHAB24-6.
+\item[WHAM lub GVHMR, wariant C2.] Rekonstrukcja ruchu w układzie świata \cite{wham,gvhmr}. To zmiana rodziny frontendu, wymagająca nowego adaptera do modelu kinematycznego. Trajektoria i kontakt nadal obarczone błędem.
+\item[Wspólna optymalizacja sekwencji, C1.] least\_squares z rzadkim Jacobianem, resztami reprojekcji i regularyzacją. Wspólne zmienne kamery i ciała wymagają kotwic skali oraz orientacji. Ogólne twarde więzy można rozwiązać przez trust-constr zamiast udawać ich obsługę przez trf.
+\item[Soft-DTW, C/D.] Różniczkowalny składnik straty \cite{softdtw}. Nie daje sam z siebie jednoznacznej listy par klatek. Dla wizualizacji i pomiaru faz pozostawić twarde dopasowanie albo jawnie zdefiniować odczyt miękkiej macierzy.
+\item[ST-GCN z głowicą korekty, D.] Własna adaptacja modelu rozpoznawania czynności \cite{stgcn}. Wejście: graf obu ruchów i masek. Wyjście: parametry kandydatów. Wymaga adnotacji, preferencji lub destylacji z B. Binarny label nie wystarcza do nadzorowania amplitudy korekty.
+\end{description}
+
+\section{Algorytmy oceny i zasady podziału}
+\begin{itemize}
+\item Grupowy LOSO: zewnętrznie jedna osoba testowa, wewnętrznie osobne osoby do kalibracji. Wszystkie kamery i augmentacje osoby pozostają razem.
+\item MPJPE, MAE/RMSE kątów i błąd granic faz: tylko dla zgodnych punktów, jednostek i definicji. PA-MPJPE jest metryką pomocniczą.
+\item Sparowane porównania wyników zagregowanych po osobach, bootstrap osób dla przedziałów efektu. Nie traktować klatek jako niezależnych prób.
+\item Krzywe ryzyka względem pokrycia: trafność wskazówek przy zmienianym progu abstencji. Osobno wskazówki zbędne, błędne oraz awarie.
+\item Kontrola Holma dla zaplanowanych wielu testów wtórnych; wnioski główne oparte na z góry wskazanym wyniku i wielkości efektu.
+\item Ocena ekspercka i ocena wierności tekstu względem rekordu obliczeń. Spadek funkcji celu korektora nie zastępuje niezależnej oceny.
+\end{itemize}
+
+\section{Odpowiedź do przedstawienia na zajęciach}
+Planowany rdzeń to: YOLO26s-pose, adapter szkieletu, MotionBERT, kontrola braków i filtr Savitzky'ego--Golaya, rekonstrukcja przez odporne najmniejsze kwadraty, ograniczone DTW, kandydaci B-splajnowi, SLSQP, walidacja FK, ranking i szablonowe wyjaśnienia. OpenSim pozostaje porównywanym backendem. Wspólna optymalizacja i ST-GCN są alternatywami badawczymi, których realizacja zależy od wyników pilotażu i danych.
+
+\input{references}
+\end{document}

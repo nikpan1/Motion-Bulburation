@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1cm,y=-1cm]
+\node[stage] (f) at (-3.8,0) {Timestamped RGB frames};
+\node[stage] (d) at (3.8,0) {YOLO26s-pose\\Single-person association};
+\node[stage] (j) at (3.8,1.8) {COCO adapter and 2D gap policy\\Derived-point masks; qualified frontend};
+\node[stage] (m) at (-3.8,1.8) {MotionBERT lite\\243-frame maximum; gap-aware windows};
+\node[stage] (g) at (-3.8,3.6) {Median/MAD quality flags\\Short-gap linear interpolation};
+\node[stage] (s) at (3.8,3.6) {Savitzky--Golay filtering\\Preserve timestamps and masks};
+\node[wide] (o) at (0,5.4) {Shared cached 3D observations and feature-validity information};
+\draw[flow] (f) -- (d);
+\draw[flow] (d) -- (j);
+\draw[flow] (j) -- (m);
+\draw[flow] (m) -- (g);
+\draw[flow] (g) -- (s);
+\draw[flow] (s) -- (o);
+\end{tikzpicture}

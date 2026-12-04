@@ -1,0 +1,29 @@
+\documentclass[11pt,a4paper,oneside]{report}
+\input{preamble}
+\newcommand{\omitarchitecture}{}
+\hypersetup{pdftitle={Biomechanicznie i wyjaśnialnie wspomagana estymacja pozy człowieka z wykorzystaniem wizji komputerowej},pdfauthor={Nikodem Panknin}}
+\begin{document}
+\begin{titlepage}\centering
+{\Large Collegium Da Vinci\par}\vspace{6mm}
+{\large Informatyka\par}\vspace{18mm}
+{\large Nikodem Panknin\par}\vspace{15mm}
+{\LARGE\bfseries Biomechanicznie i wyjaśnialnie wspomagana estymacja pozy człowieka z wykorzystaniem wizji komputerowej\par}\vspace{10mm}
+{\Large Biomechanically Informed and Explainable Human Pose Estimation Using Computer Vision\par}\vspace{16mm}
+{\large Praca magisterska\par}\vspace{7mm}
+{Promotor: [do uzupełnienia]\par}
+\vfill
+{\small Opracowanie przed eksperymentami: problem, literatura, proponowana metoda i protokół oceny.\par}\vspace{10mm}
+{Poznań, 2026\par}
+\end{titlepage}
+\pagenumbering{roman}
+\selectlanguage{polish}\chapter*{Streszczenie}\input{chapters/abstract-pl}
+\clearpage\selectlanguage{english}\chapter*{Abstract}\input{chapters/abstract-en}
+\clearpage\selectlanguage{polish}
+\tableofcontents\clearpage
+\pagenumbering{arabic}
+\chapter{Wprowadzenie}\input{chapters/introduction}
+\chapter{Sformułowanie problemu}\input{chapters/problem}
+\chapter{Przegląd literatury}\input{chapters/literature}
+\chapter{Protokół oceny}\input{chapters/evaluation}
+\clearpage\addcontentsline{toc}{chapter}{Bibliografia}\input{bibliography}
+\end{document}

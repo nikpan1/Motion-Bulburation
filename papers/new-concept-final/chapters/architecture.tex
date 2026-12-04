@@ -1,0 +1,112 @@
+\section{Design and data flow}
+The system compares two recordings of the same exercise and returns a recommendation stating what to change, during which phase and why. Shared pose estimation and temporal alignment feed two analysis variants: geometric and biomechanically assisted. The former provides the control for assessing the latter. Pretrained pose models and numerical optimisation support an MVP without training a correction network.
+
+Solid lines indicate the main data flow. Dashed lines identify optional task descriptions and output extensions. These modules remain independent of whether biomechanics is enabled.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.94\textwidth}{!}{\input{figures/overview.tex}}
+\caption{Main architecture: shared data, interchangeable analysis variants and optional extensions.}\label{fig:overview}
+\end{figure}
+
+\clearpage
+\section{Recording intake and pose estimation}
+\textbf{Input:} the analysed recording and a reference accepted as correct. The system checks file decoding, timestamps and visibility of the person and required body regions. The exercise and repetition boundaries may be selected manually in the MVP. An optional form specifies comparison priorities, such as matching depth while allowing a different pace. A future text interpreter must produce the same validated specification.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.88\textwidth}{!}{\input{figures/intake.tex}}
+\caption{Recording intake and optional description validation.}
+\end{figure}
+
+\textbf{Estimation:} YOLO26s-pose detects 2D keypoints, and MotionBERT reconstructs their trajectories in 3D \cite{yolo,motionbert}. An adapter must reconcile landmark order, meaning and normalisation. Connecting these models requires input-compatibility checks; it is not a ready-made interface. MAD-based outlier detection and Savitzky--Golay filtering reduce signal disturbances \cite{savgol}. Interpolation covers only short gaps; longer gaps remain unavailable. \textbf{Output:} shared joint trajectories with quality masks, cached identically for the compared variants.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.88\textwidth}{!}{\input{figures/perception.tex}}
+\caption{2D/3D estimation and observation-quality processing.}
+\end{figure}
+
+\clearpage
+\section{Movement comparison and biomechanical model}
+\textbf{Comparison:} joint positions provide angles, relative distances and phase durations. Normalisation reduces the influence of body size, while banded DTW aligns corresponding recording segments. Only features supported in both recordings are compared. Automatic repetition boundaries may later use extrema detection and a phase-state machine. Reference features and temporal correspondence remain fixed across variants in the main experiment.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.88\textwidth}{!}{\input{figures/alignment.tex}}
+\caption{Shared features and phase alignment before discrepancy assessment.}
+\end{figure}
+
+\textbf{Model:} the biomechanical variant fits segment lengths and joint coordinates to the user's observations. Inverse kinematics uses bounded nonlinear least squares; forward kinematics reconstructs segment positions \cite{lsq}. Restricted squat and arm-elevation profiles are proposed initially to control parameter count and observability. Model bounds are engineering assumptions requiring qualification. OpenSim remains an alternative backend after selecting a model and landmark mapping \cite{opensim,ik}. The geometric variant bypasses this entire stage.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.88\textwidth}{!}{\input{figures/reconstruction.tex}}
+\caption{User-model fitting and reconstruction-quality checking.}
+\end{figure}
+
+\clearpage
+\section{Correction and explanation}
+\textbf{Correction:} a persistent discrepancy identifies a segment for analysis. The geometric variant proposes a change to a selected feature. The model-assisted variant searches for a small change in supported joint coordinates: B-splines describe its temporal profile and SLSQP selects its parameters \cite{slsqp}. A candidate should reduce the relevant discrepancy, preserve continuity and avoid degrading other monitored features. Forward-kinematics checking is separate from optimisation termination; solver success alone does not establish acceptance.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.88\textwidth}{!}{\input{figures/correction.tex}}
+\caption{Local change generation and checking of its effects.}
+\end{figure}
+
+\textbf{Output:} one primary recommendation is selected from accepted candidates using reference improvement, change magnitude and side effects. A text template reads an evidence record containing frames, discrepancy, proposed change and check results. The visualisation distinguishes observed from simulated movement. No discrepancy, insufficient evidence and no acceptable correction are separate statuses. An optional diffusion model may later present an approved result, subject to a correction-fidelity check.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.88\textwidth}{!}{\input{figures/output.tex}}
+\caption{Computationally grounded explanation and a separate visualisation layer.}
+\end{figure}
+
+\clearpage
+\section{Comparison with and without biomechanics}
+The primary comparison is G0 versus O1. Intermediate variants identify the stage responsible for an observed difference. All variants share recordings, reference features, temporal alignment and evaluation rules. Samples come from existing datasets. Partitioning preserves groups of related recordings to limit information leakage.
+
+\begin{table}[!ht]\centering\small
+\begin{tabularx}{\textwidth}{p{14mm}YY}
+\toprule Variant & Operation & Comparison role \\\midrule
+G0 & Feature differences and shared cue policy, without a model. & Baseline.\\
+R1 & User reconstruction through IK; the same cue policy. & Reconstruction contribution.\\
+V1 & R1 targets realised in the model and checked. & Realisation and selection contribution.\\
+O1 & Reconstruction, local change optimisation and checks. & Full biomechanical variant.\\
+\bottomrule\end{tabularx}
+\end{table}
+
+Quality comparisons account for the proportion of samples receiving feedback, preventing more frequent abstention from creating an apparent advantage. Explainability is assessed through the link between recommendations and observations, and consistency between wording and computations. Reference similarity or model-constraint satisfaction alone is not independent evidence of correction appropriateness. The evaluation protocol specifies the detailed measures.
+
+\begin{figure}[!ht]\centering
+\resizebox{0.84\textwidth}{!}{\input{figures/experiment.tex}}
+\caption{Shared experimental foundation and independent evaluation of variants.}
+\end{figure}
+
+\clearpage
+\section{Method selection and development}
+The recommended MVP combines shared pose estimation with a geometric variant and an IK-and-optimisation backend. Alternatives can be assessed by replacing individual modules while preserving the common input and output format.
+
+\begin{table}[!ht]\centering\small
+\begin{tabularx}{\textwidth}{p{31mm}YY}
+\toprule Approach & Benefit & Limitation \\\midrule
+Modular IK and optimisation & Explicit checks; no correction training. & Sensitive to model and pose quality; optimisation cost.\\
+Joint movement and camera reconstruction & Potential improvement in image-motion consistency. & More ambiguous parameters and harder validation.\\
+Learned graph generator & Potentially faster correction proposals. & Requires correction examples and independent testing; retains an explicit checker.\\
+\bottomrule\end{tabularx}
+\end{table}
+
+\textbf{Product development:} the MVP runs offline and stores intermediate results. An extended product adds job and error handling, a user interface and runtime monitoring. Description interpretation and diffusion visualisation remain separate modules. Product development does not redefine the comparison with and without biomechanics.
+
+\subsection{Algorithms by stage}
+\small
+\begin{tabularx}{\textwidth}{p{25mm}p{55mm}Y}
+\toprule Stage & Method & Function \\\midrule
+Input & Schema and feature-registry validation & Recordings and supported priorities.\\
+2D/3D pose & YOLO26s-pose; adapter; MotionBERT & Joint trajectories and observation quality.\\
+Signal & MAD; short interpolation; Savitzky--Golay & Missing-data flags and noise reduction.\\
+Comparison & Angles and distances; banded DTW & Features and corresponding phases.\\
+Reconstruction & Median lengths; bounded \texttt{least\_squares} & Fitting model coordinates.\\
+Candidates & Persistent discrepancies; feature targets & Selecting change location and direction.\\
+Optimisation & B-splines; SLSQP & Local model-based movement correction.\\
+Checking & Forward kinematics; constraint tests & Candidate effects and acceptance.\\
+Selection & Pareto filter; deterministic tie-breaking & One primary recommendation.\\
+Explanation & Evidence record; templates; skeleton view & Justification and change presentation.\\
+\bottomrule\end{tabularx}
+\normalsize
+
+Filter settings, tolerances and model bounds must be selected on development data and frozen before testing. The implementation specification will record these choices together with the model and software configurations.

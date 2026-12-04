@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1cm,y=-1cm]
+\node[wide] (s) at (0,0) {Wspólne osoby, reguła wzorca i obserwacje\\Stałe cechy, kontekst zadania i początkowe dopasowanie};
+\node[stage] (g) at (-3.8,1.8) {G0: wskazówka geometryczna};
+\node[stage] (r) at (3.8,1.8) {R1: rekonstrukcja i ta sama reguła wskazówki};
+\node[stage] (o) at (-3.8,3.6) {O1: generowanie z ograniczeniami i kontrola};
+\node[stage] (v) at (3.8,3.6) {V1: realizacja i selekcja celów};
+\node[wide] (e) at (0,5.4) {Jednakowa ocena bez ujawniania metody\\Trafność ekspercka; pokrycie; zbędne wskazówki};
+\draw[flow] (s) -- (g);
+\draw[flow] (s) -- (r);
+\draw[flow] (r) -- (v);
+\draw[flow] (v) -- (o);
+\draw[flow] (g.south) |- (e.west);
+\draw[flow] (o) -- (e);
+\draw[flow] (v) -- (e);
+\end{tikzpicture}

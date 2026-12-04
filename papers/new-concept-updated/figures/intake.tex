@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1cm,y=-1cm]
+\node[stage] (v) at (-3.8,0) {Videos and recording metadata};
+\node[opt] (t) at (3.8,0) {Optional description or form};
+\node[stage] (q) at (-3.8,1.8) {Decode and timestamp checks\\Person and exercise selection};
+\node[stage] (p) at (3.8,1.8) {Feature registry and schema checks\\Optional LLM proposal};
+\node[stage] (o) at (-3.8,3.6) {Validated video records};
+\node[stage] (s) at (3.8,3.6) {TaskSpecification\\Supported fields and unresolved requests};
+\draw[flow] (v) -- (q);
+\draw[flow] (q) -- (o);
+\draw[optional] (t) -- (p);
+\draw[flow] (p) -- (s);
+\draw[optional] (s.west) -- node[midway,fill=white,font=\scriptsize]{analysis context} (o.east);
+\end{tikzpicture}

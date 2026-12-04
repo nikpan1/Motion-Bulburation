@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1cm,y=-1cm]
+\node[stage] (p) at (-3.8,0) {Shared observations and masks};
+\node[stage] (l) at (3.8,0) {Robust segment proportions\\Supported-coordinate configuration};
+\node[wide] (ik) at (0,1.8) {Bounded trust-region IK\\Observation loss and temporal penalty};
+\node[wide] (e) at (0,3.6) {Fit residual and observability checks\\Retain original observations};
+\node[stage] (o) at (-3.8,5.4) {Model coordinates and FK positions};
+\node[stage] (f) at (3.8,5.4) {Shared geometric feature extractor\\Same definitions as control};
+\draw[flow] (p) -- (ik);
+\draw[flow] (l) -- (ik);
+\draw[flow] (ik) -- (e);
+\draw[flow] (e) -- (o);
+\draw[flow] (o) -- (f);
+\end{tikzpicture}

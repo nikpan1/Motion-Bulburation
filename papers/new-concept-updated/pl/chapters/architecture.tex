@@ -1,0 +1,193 @@
+\section{Decyzja architektoniczna}
+Proponowane rozwiązanie wykorzystuje wspólny ciąg przetwarzania obserwacji i wymienne moduły analizy ruchu. Początkowy wariant wspomagany modelem łączy kinematykę odwrotną, lokalną korektę numeryczną i weryfikację za pomocą kinematyki prostej. Wariant geometryczny umożliwia porównanie bez jawnego modelu biomechanicznego. Architektura zachowuje niezależne interfejsy opcjonalnego opisu wejściowego i opcjonalnej wizualizacji dyfuzyjnej. Żaden z nich nie jest wymagany w MVP ani nie jest włączany domyślnie przy porównywaniu wpływu biomechaniki.
+
+Rysunek~\ref{fig:overview} przedstawia przepływ danych. Każdy numerowany etap ma jawnie określone obiekty wejściowe i wyjściowe. Kolejne diagramy pokazują algorytmy wewnątrz etapów. Linie ciągłe oznaczają wymagany przepływ danych, a przerywane moduły opcjonalne lub ponowne użycie informacji o modelu. Nazwa metody na diagramie wskazuje proponowany wybór implementacyjny, a nie potwierdzoną skuteczność.
+
+\clearpage
+\begin{figure}[p]\centering\input{figures/overview.tex}
+\caption{Architektura główna: wspólne obserwacje, wymienne moduły korekty i niezależne interfejsy opcjonalne.}\label{fig:overview}
+\end{figure}\clearpage
+
+\section{Obiekty danych i odtwarzalność}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{p{33mm}Y}
+\toprule Obiekt & Wymagane informacje \\\midrule
+VideoRecord & Skrót pliku, identyfikatory osoby i ćwiczenia, znaczniki czasu, rozmiar obrazu, metadane kamery i rola wzorca.\\
+PoseObservation & Nazwane punkty 2D/3D, układ współrzędnych, sygnał pewności, maska poprawności i pochodzenie punktów wyprowadzonych.\\
+MotionState & Obserwacje źródłowe, opcjonalne współrzędne modelu, długości segmentów, reszty rekonstrukcji i maska obsługiwanych cech.\\
+TaskSpecification & Identyfikatory cech, zakres faz, priorytety, tolerancje, zasady porównania czasu, pochodzenie danych i nieobsługiwane żądania.\\
+Alignment & Para powtórzeń, monotoniczna ścieżka klatek, dopuszczalne pasmo, granice faz i jakość dopasowania.\\
+CorrectionCandidate & Stan pierwotny, żądana zmiana, opcjonalna trajektoria realizacji, skutki dla cech, złożoność i wynik oceny wykonalności.\\
+FeedbackRecord & Status, wybrany kandydat, odwołania do dowodów, pola tekstowe i zatwierdzona trajektoria wizualizacji.\\
+\bottomrule
+\end{tabularx}
+\caption{Wspólne kontrakty umożliwiają wymianę modułów bez zmiany znaczenia wyniku.}
+\end{table}
+
+Wszystkie obiekty zawierają identyfikator schematu i konfigurację algorytmu. Kąty zapisuje się w radianach, a na stopnie przelicza wyłącznie do prezentacji; czas wyraża się w sekundach. Pozycje podaje się w metrach tylko przy uzasadnionej skali, w przeciwnym razie w jawnie określonych jednostkach bezwymiarowych. Układ kamery względem korzenia szkieletu odróżnia się od układu świata zgodnego z grawitacją. Wartości niepoprawne lub niedostępne pozostają zamaskowane, zamiast przyjmować zero. Każdy wariant zachowuje obserwacje pierwotne, aby można było ocenić zmiany wprowadzane przez model.
+
+\section{Etap 1: przyjęcie nagrań i opcjonalnego opisu}
+MVP przyjmuje jedną wybraną osobę i jedno ćwiczenie w każdym nagraniu. Sprawdza możliwość dekodowania, monotoniczność znaczników czasu i widoczność istotnej części ciała. Użytkownik wybiera lub dostarcza ćwiczenie i wzorzec; automatyczne rozpoznawanie nie jest wymagane. Poprawność wzorca stanowi założenie dołączone do nagrania, natomiast widoczność i spójność są sprawdzane obliczeniowo. W pierwszym pilotażu dopuszcza się ręczne wycięcie powtórzenia, odnotowane w opisie uruchomienia.
+
+\begin{figure}[htbp]\centering\input{figures/intake.tex}
+\caption{Walidacja wejścia i utworzenie opcjonalnej specyfikacji zadania.}
+\end{figure}
+
+Opcjonalny opis jest przekształcany do skończonego słownika cech, takich jak zgięcie kolana, uniesienie ramienia, względna orientacja tułowia, czas powtórzenia i kolejność faz. Każda cecha określa wymagane punkty, założenia współrzędnych i warunki obliczalności. MVP wykorzystuje formularz lub ręcznie przygotowany obiekt JSON. Rozszerzenie używa modelu językowego do zaproponowania tego samego obiektu, po czym przeprowadza walidację schematu JSON i kontrolę semantyczną względem rejestru cech. Poprawność składniowa nie wyklucza nieobsługiwanego stwierdzenia; takie fragmenty są zgłaszane i pomijane.
+
+Przykładowo opis ,,Dopasuj głębokość, dopuść wolniejsze tempo, nadaj priorytet dolnej fazie'' wybiera odpowiednie cechy głębokości, usuwa bezwzględny czas z celu naśladowania i zwiększa wagę dolnej fazy. Opis nie może wprowadzać ukrytych liczbowych granic stawów ani wnioskować o możliwościach medycznych osoby. Zmiany priorytetów pozostają niezależne od twardych ograniczeń modelu. Wszystkie porównywane warianty otrzymują tę samą zaakceptowaną specyfikację. Przy braku tekstu udokumentowana polityka domyślna nadaje wagi obserwowalnym cechom i dopuszcza ograniczone różnice czasu.
+
+\section{Etapy 2 i 3: estymacja pozy i jakość sygnału}
+YOLO26s-pose dostarcza detekcje 2D. Reguła przypisywania jednej osoby wykorzystuje nakładanie się detekcji i ciągłość punktów kluczowych; niejednoznaczna zmiana tożsamości unieważnia fragment. Początkowy protokół nagrywania wyklucza wzajemnie zasłaniające się osoby. Jawny adapter przekształca punkty detektora do konwencji wejściowej wybranych wag MotionBERT i stosuje udokumentowaną normalizację współrzędnych \cite{yolo,mbcode}. Punkty wirtualne, np. środek miednicy, mają zapisane pochodzenie i obniżoną pewność. Nie wolno przedstawiać ich jako niezależnie zmierzonych znaczników anatomicznych.
+
+\begin{figure}[htbp]\centering\input{figures/perception.tex}
+\caption{Estymacja i kontrola jakości. Każda operacja zachowuje maski oraz znaczniki czasu.}
+\end{figure}
+
+MotionBERT wyznacza czasowe estymaty 3D \cite{motionbert}. Detektor wykorzystujący medianowe odchylenie bezwzględne (MAD) oznacza nagłe skoki i niespójne długości segmentów. Nie usuwa automatycznie wszystkich dużych zmian: spójny, szybki ruch może być rzeczywisty. Przed filtracją krótkie luki można interpolować liniowo; limit pilotażowy wynosi trzy klatki przy 30~Hz. Dłuższe luki pozostają niedostępne. Filtr Savitzky'ego--Golaya wygładza przebiegi w czasie, wykorzystując wielomian drugiego stopnia i nieparzyste okno wybrane spośród 5, 9 i 13 próbek \cite{savgol}. Filtr offline może korzystać z przyszłych próbek; praca w czasie rzeczywistym wymaga osobno ocenionej implementacji przyczynowej.
+
+Podane ustawienia liczbowe są propozycjami do pilotażu. Dobiera się je na uczestnikach zbioru rozwojowego, oceniając ekstrema kątów, granice faz i zmiany kierunku, a nie wyłącznie wizualną gładkość. Interpolacja i filtracja nie usuwają systematycznych błędów głębi. Te same przetworzone obserwacje zapisuje się dla wszystkich wariantów udziału modelu. PoseMamba stanowi wymienny moduł estymacji 3D; WHAM i GVHMR wymagają innego adaptera reprezentacji oraz osobnego porównania modułów obserwacji.
+
+\section{Etap 4: wspólne cechy i dopasowanie faz}
+Kąty geometryczne oblicza się jako $\operatorname{atan2}(\|a\times b\|,a\cdot b)$, przy jawnej konwencji wektorów i zgięcia. Względne odległości normalizuje się odpowiednią skalą ciała; cechy orientacji zachowują zadeklarowaną oś odniesienia. Zbiór cech obejmuje tylko wielkości możliwe do wyznaczenia w obu nagraniach. Przy dostępności jedynie rzadkich środków stawów i sztywnego tułowia wyklucza się nieobserwowalne rotacje osiowe oraz korekty odnoszące się konkretnie do odcinka lędźwiowego.
+
+\begin{figure}[htbp]\centering\input{figures/alignment.tex}
+\caption{Wspólne dopasowanie i wykrywanie różnic. Czas pozostaje mierzalny niezależnie od ścieżki odkształcenia.}
+\end{figure}
+
+Pierwsza ocena wykorzystuje oznaczone granice powtórzeń, aby wyodrębnić działanie korekty. Automatyczną segmentację ocenia się osobno, stosując \texttt{find\_peaks} do odpowiedniej cechy, a następnie automat stanów faz \cite{peaks}. Nie zakłada się, że detektor ekstremów niezależny od ćwiczenia rozpozna wszystkie struktury fazowe. Nieudane lub niepełne powtórzenia otrzymują status dopasowania zamiast wymuszonej korespondencji.
+
+Niech $f^u_t$ i $f^r_s$ oznaczają wektory cech. DTW z ograniczeniami minimalizuje
+\begin{equation}
+\pi^*=\arg\min_{\pi\in\Pi}\sum_{(t,s)\in\pi}
+\frac{\sum_k w_k m_{tsk}\,\rho((f^u_{tk}-f^r_{sk})/\sigma_k)}{\sum_k w_k m_{tsk}},
+\end{equation}
+gdzie $m_{tsk}$ jest wspólną maską poprawności, a $\sigma_k$ skalą wyznaczoną na zbiorze rozwojowym. Komórki o zbyt małej wadze poprawnych cech są zabronione. Dopuszczalne ścieżki spełniają monotoniczność, pasmo Sakoe--Chiby i limit kolejnych kroków poziomych lub pionowych. Pilotażowe szerokości pasma wynoszą 10, 15 i 20 procent znormalizowanego czasu powtórzenia. Sekwencje różnej długości porównuje się wokół znormalizowanej przekątnej, a nie przekątnej surowych indeksów klatek.
+
+W badaniach udziału poszczególnych modułów dopasowanie oblicza się raz ze wspólnych obserwacji geometrycznych, przed rekonstrukcją. Pozostaje ono stałe podczas oceny wszystkich kandydatów. Późniejsze porównanie całych systemów może wyznaczać dopasowanie ponownie z cech zrekonstruowanych, lecz raportuje to jako dodatkową zmianę algorytmiczną. Gdy czas jest istotny, bezwzględny czas powtórzenia i względne czasy faz pozostają osobnymi cechami zadania. Soft-DTW jest przeznaczone do różniczkowalnego celu uczenia; domyślnie nie zastępuje jawnej korespondencji klatek używanej w wyjaśnieniu.
+
+\section{Etap 5: opcjonalna rekonstrukcja biomechaniczna}
+Wariant modelowy reprezentuje miednicę, sztywny tułów oraz kończyny górne i dolne o stałych długościach segmentów danej osoby. Pilotaż aktywuje zgięcia kolan i łokci oraz obsługiwane współrzędne bioder, barków i tułowia. Blokuje rotacje osiowe i współrzędne nieograniczone dostępnymi punktami. Warunki kontaktu stopy i płaszczyzny podłoża pozostają wyłączone bez wymaganej geometrii i układu odniesienia. Model jest celowo ograniczony do ocenianych cech korekty.
+
+\begin{figure}[htbp]\centering\input{figures/reconstruction.tex}
+\caption{Opcjonalna rekonstrukcja. Geometryczny wariant kontrolny pomija cały moduł.}
+\end{figure}
+
+Wiarygodne klatki inicjalizują proporcje segmentów za pomocą odpornych median. Skala bezwzględna wymaga zewnętrznego odniesienia lub kalibracji; samo dopasowanie modelu nie nadaje dokładności metrycznej analizie długości względnych. Wzorzec i użytkownik otrzymują osobne parametry długości. Wspólny ekstraktor ocenia następnie pozycje stawów, aby nie porównywać bezpośrednio kąta geometrycznego z inaczej zdefiniowaną współrzędną anatomiczną.
+
+Dla współrzędnych modelu $q_t$, parametrów segmentów $\ell$ i kinematyki prostej $F$ rekonstrukcja rozwiązuje zadanie
+\begin{equation}
+\hat q=\arg\min_{q\in\mathcal Q}
+\sum_{t,j} c_{tj}\rho\!\left(\frac{\|F_j(q_t;\ell)-P_{tj}\|}{\sigma_j}\right)
++\lambda_v\|D_1q\|^2+\lambda_a\|D_2q\|^2.
+\end{equation}
+Operatory różnic skończonych wykorzystują rzeczywisty odstęp czasu. Początkowa implementacja stosuje SciPy \texttt{least\_squares(method='trf')} z odpornymi resztami pozycji i ograniczonymi zmiennymi \cite{lsq}. Odporność dotyczy reszt obserwacji; regularyzatory czasowe zachowują postać kwadratową przez jawną implementację reszt. Ogólne ograniczenia nieliniowe wymagają innej parametryzacji lub solvera z ograniczeniami. Flagę powodzenia optymalizatora uzupełnia kontrola reszt i granic.
+
+OpenSim IK stanowi alternatywny moduł po określeniu modelu anatomicznego, mapowania znaczników i zablokowanych współrzędnych \cite{ik}. Służy do porównania, a nie automatycznie jako prawda odniesienia dla własnego solvera. Ruch źródłowy pozostaje dostępny obok trajektorii dopasowanej; duże reszty unieważniają dotyczące ich zalecenia. Podczas odtwarzania zaobserwowanego wykonania nie wymusza się poprawności ćwiczenia.
+
+\section{Etap 6: generowanie korekt}
+\subsection{Wspólne cele semantyczne}
+Utrzymujące się różnice cech wyznaczają okna kandydatów. Tolerancja łączy dopuszczalny błąd pomiaru ze zbioru rozwojowego i, gdy istnieje, jawną tolerancję zadania. System zapisuje obie wartości, zamiast utożsamiać pewność detektora z przedziałem ufności kąta stawu. Poprawa musi utrzymywać się przez minimalną część fazy i dotyczyć cechy obserwowalnej w obu nagraniach.
+
+Kontrola geometryczna zwraca ograniczoną instrukcję w przestrzeni cech, np. zmniejszenie różnicy zakresu zgięcia kolana w wybranej fazie. Stosuje ten sam priorytet cech, kryterium minimalnej poprawy i słownik szablonów co wariant modelowy. Nie wykorzystuje IK, kontroli zakresów stawów, ograniczonego modelu ciała ani celów korekty wyprowadzonych z modelu. Wizualizacja wyróżnia obserwacje i pożądaną zmianę cechy; nie przedstawia jej jako zweryfikowanego ruchu kontrfaktycznego całego ciała.
+
+\subsection{Lokalna optymalizacja wspomagana modelem}
+Główny moduł szuka zmian niewielkiej grupy obsługiwanych współrzędnych modelu. Dla wybranego okna
+\begin{equation}
+q'_t=\hat q_t+B_t a,
+\end{equation}
+gdzie $B_t$ zawiera kubiczne funkcje bazowe B-splajnów z obwiednią brzegową, a $a$ amplitudy. Obwiednia zeruje zmianę i jej pierwszą pochodną na końcach okna. Początkowe przeszukiwanie rozważa jedną grupę współrzędnych naraz i ograniczony zbiór par grup; zawsze uwzględnia kandydata bez zmiany.
+
+\begin{figure}[htbp]\centering\input{figures/correction.tex}
+\caption{Korekta numeryczna i niezależne sprawdzenie. Generator korzystający z modelu jest oceniany oddzielnie od walidacji stałej puli kandydatów.}
+\end{figure}
+
+Podstawową różnicę względem wzorca określa
+\begin{equation}
+L_{\mathrm{ref}}(q')=\frac{1}{Z}\sum_{(t,s)\in\pi^*}\sum_k
+w_{tk}m_{tsk}\rho\!\left(\frac{f_k(F(q'_t;\ell^u))-f^r_{sk}}{\sigma_k}\right),
+\end{equation}
+gdzie $Z$ jest sumą uwzględnionych wag. Opcjonalny opis zmienia obsługiwane wagi, maski faz i tolerancje. Cechy docelowe wykorzystują właściwości ruchu wzorcowego, a $F$ zachowuje długości segmentów użytkownika. Preferowana postać zadania małej zmiany to
+\begin{align}
+\min_a\quad &\lambda_1\sum_i\big(\sqrt{a_i^2+\epsilon^2}-\epsilon\big)
++\lambda_2\|D_2(Ba)\|^2,\\
+\text{przy warunkach}\quad &L_{\mathrm{ref}}(q')\leq L_{\mathrm{ref}}(\hat q)-\eta,\\
+&q'_t\in\mathcal Q,\quad |B_ta|\leq\Delta_{\max},\quad g(q')\leq0.
+\end{align}
+Wielkość $\eta$ oznacza minimalną poprawę dobraną na danych rozwojowych, $\Delta_{\max}$ ogranicza badaną zmianę, a $g$ zawiera obsługiwane warunki ciągłości i zachowania. Zadanie szuka najmniej kosztownej zmiany w badanej rodzinie dającej znaczącą poprawę. Nie gwarantuje minimum globalnego dla wszystkich możliwych ruchów człowieka.
+
+SLSQP rozwiązuje lokalne zadanie z ograniczeniami z kilku deterministycznych inicjalizacji i przy zapisanym budżecie iteracji \cite{slsqp}. Wygładzona kara wartości bezwzględnej usuwa nieróżniczkowalność w zerze. Pilotaż przewiduje najwyżej 200 iteracji na start; wpływ budżetu i zbieżności podlega pomiarowi. Niewykonalny cel lub błąd solvera powoduje odrzucenie kandydata, nie wymuszenie zalecenia. Jeśli żaden kandydat nie osiąga minimalnej poprawy, system odróżnia brak akceptowalnej korekty od braku zaobserwowanego odchylenia.
+
+\section{Etapy 7 i 8: sprawdzenie, ranking i wyjaśnienie}
+Moduł kontrolny ponownie oblicza trajektorię przez FK i ocenia granice, ciągłość, zachowanie cech oraz pewność rekonstrukcji niezależnie od statusu solvera. ,,Niezależność'' oznacza osobną implementację kontroli, nie niezależną walidację naukową modelu. Założenia anatomiczne pozostają wspólne. Naruszenia modelu i ocena ekspercka są więc raportowane jako różne wyniki.
+
+Kandydatów spełniających warunki porównuje się według poprawy względem wzorca, wielkości zmiany, objętych grup współrzędnych i pogorszenia innych cech. Filtr Pareto usuwa zdominowanych kandydatów; deterministyczne rozstrzyganie remisów preferuje mniej grup i mniejszy koszt zmiany. MVP pokazuje najwyżej jedną główną wskazówkę na powtórzenie. Skutki uboczne zapisuje się w wyjaśnieniu, zamiast przedstawiać je jako niezwiązane instrukcje.
+
+\begin{figure}[htbp]\centering\input{figures/output.tex}
+\caption{Informacja zwrotna oparta na dowodach i opcjonalna prezentacja. Odrzucenie wyniku dyfuzji przywraca zatwierdzony widok deterministyczny.}
+\end{figure}
+
+Rejestr dowodów zawiera zakresy klatek użytkownika i wzorca, pierwotne i zrealizowane wartości cech, wybraną zmianę, odrzucone alternatywy, aktywne granice, wskaźniki niepewności i powód wyboru. Szablony odczytują te pola bez wprowadzania niezmierzonych wielkości. Analiza wrażliwości zaburza pozycje wejściowe szumem oszacowanym na danych rozwojowych i powtarza obliczenia. Pilotaż obejmuje 20 zaburzeń sprawdzających stabilność kierunku i rankingu. Jest to diagnostyka odporności, nie skalibrowane prawdopodobieństwo a posteriori.
+
+Domyślna wizualizacja pokazuje zaakceptowaną trajektorię szkieletu obok ruchu źródłowego albo nakłada ją na obraz tylko przy odpowiednim odwzorowaniu kamery. Ruch obserwowany i symulowany mają odmienne oznaczenia. Opcjonalny moduł dyfuzyjny wykorzystuje zatwierdzoną trajektorię, maskę obszaru zmian i wymagania zachowania. Adapter sprawdza reprezentację, czas i skalę. Wygenerowany ruch przechodzi ilościowe testy zgodności cech i czasu przed wyświetleniem; inaczej pozostaje wizualizacja deterministyczna. MDM i MotionFix są kandydatami badawczymi tego rozszerzenia, bez gwarancji dokładnego odtwarzania \cite{mdm,motionfix}.
+
+\section{Alternatywne moduły i rozwój produktu}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{p{28mm}YY}
+\toprule Moduł & Oczekiwana korzyść & Koszt i warunek wdrożenia \\\midrule
+Kontrola geometryczna & Przejrzyste, tanie wskazówki bez jawnej rekonstrukcji. & Ograniczona realizacja spójnej zmiany wielu stawów; wymagana we wszystkich etapach badań.\\
+Modułowe IK i optymalizacja & Możliwość inspekcji wpływu modelu bez uczenia sieci korekcyjnej. & Wymaga walidacji mapowania, granic i stabilności solvera; główny wariant MVP.\\
+Łączna rekonstrukcja sekwencji & Większa zgodność z obrazem przez reprojekcję i ograniczenia czasowe. & Dodatkowa niejednoznaczność kamery i skali; uzasadniona, gdy rekonstrukcja jest zmierzonym ograniczeniem.\\
+Uczony generator grafowy & Szybsze lub lepsze propozycje na podstawie par cech ruchu. & Wymaga nadzoru korekt i walidacji z rozdzieleniem osób; zachowuje jawny moduł kontrolny.\\
+\bottomrule
+\end{tabularx}
+\caption{Alternatywy zastępują moduły, nie definiując wzajemnie niezgodnych produktów.}
+\end{table}
+
+Łączna rekonstrukcja sekwencji optymalizuje obsługiwane zmienne ciała i kamery względem obrazu przy jawnych punktach odniesienia skali i orientacji. Pierwsze porównanie zachowuje wspólny detektor i inicjalizację MotionBERT. WHAM lub GVHMR stanowią późniejszą zmianę modułu obserwacji. Parametry kamery nie mogą pozornie wyjaśniać odchyleń ćwiczenia. Większa złożoność jest uzasadniona tylko poprawą niezależnych miar rekonstrukcji i wskazówek.
+
+Uczony generator może wykorzystywać inspirowany ST-GCN enkoder par cech użytkownika i wzorca oraz przewidywać zwarty wektor parametrów korekty. Cele uczenia mogą pochodzić z adnotacji eksperckich lub silnika numerycznego. Cele wytworzone przez model nauczycielski umożliwiają badanie przyspieszenia, lecz nie stanowią niezależnego dowodu lepszych zaleceń. Preferuje się jeden wspólny model zamiast osobnej sieci dla każdego ćwiczenia, ale uogólnianie między ćwiczeniami wymaga testów. Moduł kontrolny, rejestr dowodów i wizualizacja deterministyczna pozostają dostępne niezależnie od generatora.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{p{28mm}YY}
+\toprule Obszar & MVP & Produkt rozszerzony \\\midrule
+Wejście & Wybrane powtórzenia; opcjonalny opis strukturalny. & Wsparcie nagrywania; opcjonalna interpretacja tekstu swobodnego.\\
+Estymacja & Gotowy detektor i model 3D o zamrożonych wagach. & Zweryfikowane alternatywy lub udokumentowane dostrajanie.\\
+Korekta & Kontrola geometryczna i modelowa ścieżka numeryczna. & Opcjonalne uczone propozycje z tym samym modułem kontroli.\\
+Prezentacja & Tekst oparty na dowodach i deterministyczny widok szkieletu. & Opcjonalna wizualizacja dyfuzyjna po kontroli zgodności.\\
+Działanie & Przetwarzanie wsadowe offline i zapis konfiguracji. & Cykl życia zadań, postęp, obsługa błędów, retencja danych i monitorowanie czasu.\\
+\bottomrule
+\end{tabularx}
+\caption{Dojrzałość produktu jest niezależna od udziału biomechaniki.}
+\end{table}
+
+Implementacja rozpoczyna się jako aplikacja Python z modułowymi interfejsami: \texttt{Pose\allowbreak{}Backend}, \texttt{Task\allowbreak{}Compiler}, \texttt{Feature\allowbreak{}Extractor}, \texttt{Aligner}, \texttt{Kinematics\allowbreak{}Backend}, \texttt{Candidate\allowbreak{}Generator}, \texttt{Candidate\allowbreak{}Checker} i \texttt{Feedback\allowbreak{}Renderer}. Moduł wsadowy zapisuje niezmienne wyniki pośrednie. Warstwa usługowa i interfejs użytkownika mogą później udostępnić ten sam kontrakt zadania. Architektura wdrożenia, sprzęt docelowy i gwarancje opóźnienia pozostają decyzjami inżynierskimi wymagającymi pomiarów po pilotażu rdzenia.
+
+\section{Rejestr algorytmów}
+\small
+\begin{longtable}{p{10mm}p{38mm}p{47mm}p{45mm}}
+\toprule Etap & Metoda & Wejście i wyjście & Status / kryterium wyboru \\\midrule\endfirsthead
+\toprule Etap & Metoda & Wejście i wyjście & Status / kryterium wyboru \\\midrule\endhead
+1 & Kontrola schematu i rejestru cech & Opis na obsługiwaną specyfikację zadania. & Wymagany kontrakt; parser LLM opcjonalny.\\
+2 & YOLO26s-pose & Klatki RGB na nazwane punkty 2D. & Gotowy detektor do pilotażu; zapis wag.\\
+2 & Jawny adapter punktów & Punkty detektora na wejście wybranego modelu. & Wymagany; walidacja punktów wyprowadzonych.\\
+2 & MotionBERT & Sekwencja 2D na stawy 3D. & Gotowy model estymacji 3D do pilotażu.\\
+3 & Mediana / MAD; krótka interpolacja liniowa & Surowe trajektorie na oznaczone i uzupełnione krótkie luki. & Zachowanie masek; bez odtwarzania długich luk.\\
+3 & Savitzky--Golay & Poprawne trajektorie na wygładzone obserwacje. & Okno 5/9/13, stopień 2; dobór rozwojowy.\\
+4 & Kąty wektorowe i odległości względne & Stawy na wspólne cechy. & Te same definicje w każdym wariancie.\\
+4 & \texttt{find\_peaks} i automat faz & Trajektoria cechy na granice powtórzeń i faz. & Początkowo opcjonalne; porównanie z adnotacjami.\\
+4 & DTW z ograniczonym pasmem & Pary cech na monotoniczne dopasowanie. & Wspólna stała ścieżka w porównaniach modułów.\\
+5 & Odporna estymacja długości; jawne FK & Wiarygodne punkty na model danej osoby. & Tylko wariant modelowy; zweryfikowane współrzędne.\\
+5 & Najmniejsze kwadraty z obszarem zaufania i granicami & Stawy na zrekonstruowane współrzędne. & Odporność obserwacji i kary czasowe.\\
+6 & Detekcja utrzymujących się różnic & Dopasowane cechy na okna i cele korekty. & Wspólne zasady tolerancji.\\
+6 & Kubiczne B-splajny z obwiednią & Zwarte amplitudy na gładkie lokalne zmiany. & Obsługiwane grupy; wariant zerowy.\\
+6 & SLSQP & Cel lokalnej zmiany na parametry kandydata. & Generowanie z modelem; ograniczony budżet.\\
+7 & Ponowne FK i kontrola nierówności & Kandydat na raport wykonalności. & Osobna kontrola; bez wnioskowania klinicznego.\\
+8 & Filtr Pareto i deterministyczne remisy & Sprawdzona pula na jedną główną wskazówkę. & Poprawa, złożoność i skutki uboczne.\\
+8 & Analiza wrażliwości na zaburzenia & Zaburzenia wejścia na stabilność decyzji. & Pilotaż: 20 prób; bez certyfikatu probabilistycznego.\\
+8 & Szablony i wizualizacja deterministyczna & Rejestr dowodów na tekst i widok szkieletu. & Wymagana ścieżka wyjściowa.\\
+9 & Adaptacja MDM / MotionFix & Zatwierdzony ruch i warunki na generowany widok. & Opcjonalna; wymagana zgodność.\\
+Rozsz. & Głowica korekty inspirowana ST-GCN & Pary cech na zwarty wektor parametrów. & Opcjonalna; wymagany odpowiedni nadzór.\\
+\bottomrule
+\end{longtable}
+\normalsize

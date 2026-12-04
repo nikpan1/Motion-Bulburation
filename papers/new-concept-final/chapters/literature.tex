@@ -1,0 +1,85 @@
+\section{Scope of the review}
+This chapter examines methods relevant to reference-based movement correction: monocular pose estimation, biomechanical reconstruction, exercise feedback, temporal correspondence and motion generation. The review prioritises primary papers, author-maintained project pages and official implementation documentation available on 27 November 2026. It is a targeted technical review rather than a systematic review or an exhaustive ranking. Methods are compared by their inputs, outputs, supervision and relevance to the research question. Reported results from different datasets are not treated as directly comparable evidence of superiority.
+
+\section{Monocular representations of movement}
+\subsection{Joint-based temporal estimation}
+MotionBERT learns motion representations by recovering three-dimensional sequences from noisy or partial two-dimensional observations. Its dual-stream spatio-temporal transformer supports downstream pose estimation \cite{motionbert}. This makes it a candidate lifting module after a two-dimensional detector. The official inference pipeline also illustrates that input preparation is part of the method \cite{mbcode}. Keypoint count alone does not establish compatibility: pelvis, spine and head landmarks may require derived points, and coordinate normalisation must match the selected checkpoint. A custom detector adapter therefore introduces a domain shift that requires validation.
+
+PoseMamba uses bidirectional global-local state-space modelling for monocular three-dimensional pose estimation \cite{posemamba}. It represents an alternative temporal estimator rather than a replacement for the complete feedback pipeline. Its published evaluation on pose benchmarks establishes evidence about reconstruction under those protocols. It does not establish correction quality on rehabilitation exercises. The project consequently treats substitution of the lifting model as a separate experiment and retains the same downstream feature definitions.
+
+Ultralytics pose models provide two-dimensional keypoints and confidence-related outputs \cite{yolo}. They are practical candidates for the observation stage, but official model documentation is implementation evidence rather than a peer-reviewed comparison of feedback systems. The proposed YOLO26s-pose configuration is a pilot choice. Its image size, weights, software revision and keypoint schema must be recorded. Detector confidence is used as a quality signal, not interpreted directly as a calibrated probability that an anatomical location is correct.
+
+\subsection{World-oriented reconstruction}
+WHAM combines motion and image information to estimate global human movement, using camera-motion information and contact-aware trajectory refinement \cite{wham}. GVHMR instead introduces a gravity-view representation to reduce ambiguity in world-grounded reconstruction \cite{gvhmr}. These approaches are relevant when a task requires global orientation or contact with the ground. They also introduce outputs and assumptions beyond a root-relative joint sequence. A parametric surface-body representation is not automatically equivalent to the anatomical coordinates of a biomechanical model.
+
+The distinction matters for the proposed system. Knee flexion may be compared using local vectors, whereas trunk inclination relative to vertical requires a meaningful vertical axis. A plausible global trajectory does not establish correct camera calibration. Ground-contact claims require appropriate foot geometry and ground information. The architecture therefore records the coordinate system and disables features whose required frame cannot be justified. Changing from MotionBERT to a world-oriented method changes the observation model and must not be presented as an isolated effect of downstream biomechanics.
+
+\section{Biomechanical reconstruction}
+OpenSim provides a framework for representing musculoskeletal systems and computing human movement \cite{opensim}. Its inverse-kinematics workflow fits model configurations to weighted observations \cite{ik}. This establishes a reusable modelling foundation, but a vision-based application must still define subject scaling, correspondence between detected landmarks and model points, and the degrees of freedom supported by the observations. A richer anatomical model can increase the number of unknowns without adding measurement information.
+
+OpenCap demonstrates a video-to-biomechanics pipeline using multiple smartphone recordings, while the OpenCap Monocular preprint describes refinement of monocular estimates followed by biomechanical reconstruction and downstream dynamics \cite{opencap,ocmono}. The latter is directly relevant to the feasibility of a static-camera input. Its reconstruction task differs from selecting a local change between a user performance and a supplied reference. The present thesis therefore builds on the availability of model-based reconstruction and investigates its role within a correction decision, rather than claiming monocular biomechanical reconstruction as a new contribution.
+
+Reconstruction and correction also have different objectives. Reconstruction seeks a configuration that explains what the camera observed. Correction seeks a justified change to that configuration. Enforcing the desired exercise during reconstruction could remove the very deviation that the feedback system should identify. The proposed architecture keeps observational fit and task-dependent correction criteria separate and reports how strongly the model changes the estimated movement.
+
+Akhter and Black model joint limits conditioned on pose rather than assuming that independent scalar ranges fully describe admissibility \cite{jointlimits}. Their work motivates a distinction between a computational search domain and physiological validity. The MVP's restricted scalar domains are a transparent approximation whose sensitivity must be measured; they cannot certify an individual's movement capacity. A later anatomical backend must specify the source and mapping of its coupled constraints.
+
+\section{Exercise assessment and corrective feedback}
+\subsection{Reference-based geometric feedback}
+AIFit reconstructs three-dimensional pose, segments exercise repetitions and compares angular exercise signatures with an instructor reference. Its statistical coach produces quantitative, human-interpretable feedback \cite{aifit}. This is a close conceptual predecessor because it connects reference comparison with localised language rather than returning only a quality score. It motivates a strong geometric control for the present study. The proposed distinction concerns explicit realisation and checking of candidate changes in a body model, together with an evaluation that separates that operation from reconstruction and text presentation.
+
+\subsection{Learned correction sequences}
+Zhao et al. propose a graph-based framework for identifying exercise mistakes and generating corrected three-dimensional pose sequences \cite{zhao}. This work shows that learned correction is an established direction, and that a graph architecture can support a correction output rather than only action classification. Its supervision and exercise-specific data differ from the intended MVP, which should operate without training a new correction network for each exercise. A future learned component must therefore state the source of correction targets and assess generalisation beyond its training participants and movement categories.
+
+ST-GCN models spatial and temporal relationships in skeleton sequences for action recognition \cite{stgcn}. It is an architectural building block, not a pretrained solution for the proposed correction task. Adapting it requires paired user-reference features, an output head for correction parameters and a suitable learning objective. Binary correctness labels do not specify which joint should change, in which direction or by how much. Distillation from an optimisation-based teacher may supply targets, but an independent test set is necessary to assess whether the student does more than reproduce the teacher's biases.
+
+\subsection{Multimodal coaching}
+ExpertAF combines video and three-dimensional pose with language-based reasoning to provide expert commentary and visual demonstrations. Its training approach draws on skilled activities and expert commentary from Ego-Exo4D \cite{expertaf}. It provides a particularly relevant precedent for a product that both explains and shows a correction. The proposed thesis takes a narrower route: it retains an explicit reference, a limited measurable feature set and a computational record for each accepted change. This facilitates controlled study of biomechanical involvement, while sacrificing the breadth of free-form coaching.
+
+These systems demonstrate that feedback generation, corrected poses and multimodal explanations already exist. The research gap adopted here is consequently conditional and specific: a controlled assessment of whether explicit kinematic reconstruction and model-based correction selection improve reference-based recommendations under limited correction supervision. The review does not establish that no previous system uses biomechanical constraints. The proposed novelty must ultimately be supported by the implemented method, reproducible ablations and the resulting evidence.
+
+\begin{table}[htbp]\centering\footnotesize
+\begin{tabularx}{\textwidth}{p{22mm}p{29mm}p{23mm}YY}
+\toprule Method & Input / reference & Correction output & Explicit model role & Evaluation information \\\midrule
+AIFit & Exercise video; instructor reference & Angular and language feedback & Pose and angular signatures & Exercise recordings and instructor comparison.\\
+Zhao et al. & 3D skeleton sequence; learned correction targets & Corrected pose sequence & Graph-based learned correction & Exercise labels and correction supervision.\\
+ExpertAF & Video and pose; expert-supervised coaching & Commentary and visual demonstration & Multimodal learned reasoning & Skilled activity and expert commentary.\\
+OpenCap Monocular & Monocular video; no exercise target required & Reconstructed movement & Explicit biomechanical reconstruction & Reconstruction and biomechanics validation.\\
+Proposed study & Two videos; fixed numerical reference features & Local cue and optional realised change & Switched reconstruction, realisation and search & Independent cue assessment at stated coverage.\\
+\bottomrule
+\end{tabularx}
+\caption{Closest methodological comparisons \cite{aifit,zhao,expertaf,ocmono}. Model role describes the reviewed formulation, not an exhaustive claim about absent constraints.}
+\end{table}
+
+\section{Temporal correspondence and comparison}
+Dynamic time warping establishes a monotone correspondence between sequences with different timing. Soft-DTW replaces the discrete minimum with a differentiable soft minimum and supports gradient-based learning on time series \cite{softdtw}. The methods serve different operational roles. Hard DTW supplies an explicit path that can identify corresponding movement phases; soft-DTW supplies a differentiable loss but does not directly define one unambiguous pair of frames for an explanation.
+
+Alignment can remove meaningful differences as well as nuisance speed variation. An unconstrained path may match unrelated phases, particularly for repetitive or incomplete movements. The proposed system limits the warping band, uses available repetition or phase boundaries, and fixes the correspondence while scoring a candidate correction. Duration and rhythm remain separate features when the task description identifies timing as relevant. In the primary component comparisons, a common alignment prevents a change in reconstruction from simultaneously changing the temporal matching rule.
+
+\section{Text-conditioned motion generation}
+MDM is a diffusion model for human motion that supports different conditioning and editing settings \cite{mdm}. MotionFix introduces source-motion, target-motion and edit-text triplets and a text-conditioned motion editing model \cite{motionfix}. These methods establish a basis for optional visual presentation and editing. Their generated movement does not automatically equal a numerically selected correction. A text such as ``bend further'' leaves timing, amplitude and unaffected joints underspecified.
+
+The proposed diffusion extension therefore receives the accepted trajectory and preservation constraints, not merely the final sentence. The system compares the generated output with the approved correction before displaying it. This requires a representation adapter and may require additional conditioning or adaptation of the selected model. Neither MDM nor MotionFix is assumed to be a drop-in, exact-trajectory renderer. Deterministic rendering remains the reference presentation whenever a generated sequence fails fidelity checks.
+
+\section{Data and evaluation resources}
+REHAB24-6 contains 65 recordings of six exercises performed by ten participants, with synchronised RGB recordings, motion-capture information, repetition boundaries and binary correctness labels \cite{rehab}. This combination supports measurement and segmentation evaluation. Its labels do not provide complete correction trajectories or independent explanations for every error. Additional expert annotation is therefore necessary for the central recommendation outcome. The number of participants, rather than the number of frames, limits claims about population generalisation.
+
+Fit3D provides multi-view exercise recordings and three-dimensional movement data associated with AIFit \cite{fit3d}. It is a candidate for a later external-domain check rather than a mandatory second training resource. KIMORE combines RGB-D observations, skeleton data and clinician-defined assessment information \cite{kimore}. It highlights the difference between measuring resemblance to a demonstration and evaluating clinically meaningful exercise features. Using either resource would require an explicit mapping of inputs, labels and task definitions; their scores should not be merged with REHAB24-6 labels as though they represented the same target.
+
+\ifdefined\omitarchitecture\else
+\section{Synthesis and architectural implications}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{p{28mm}YY}
+\toprule Research direction & Established capability & Requirement left for this study \\\midrule
+MotionBERT / PoseMamba & Temporal 3D joint estimation & Landmark compatibility and exercise-domain reliability.\\
+WHAM / GVHMR & World-oriented human motion & Justified camera frame and anatomical mapping.\\
+OpenSim / OpenCap & Model-based reconstruction & Evidence that reconstruction improves correction decisions.\\
+AIFit & Interpretable reference-based feedback & Controlled comparison with explicit candidate realisation.\\
+Zhao et al. / ExpertAF & Learned corrective feedback & Suitable supervision and independent correction evaluation.\\
+MDM / MotionFix & Conditional movement generation & Fidelity to the approved numerical correction.\\
+\bottomrule
+\end{tabularx}
+\caption{Literature synthesis. The final column states project requirements, not claims that the cited methods cannot be extended.}
+\end{table}
+
+The literature supports a modular design with a strong geometric baseline, a limited explicit body model and optional learned extensions. It does not justify assuming that more complex reconstruction necessarily produces more useful feedback. The central comparison must hold observation quality and available task information constant, distinguish semantic explanation fidelity from fluent wording, and include cases where no recommendation should be issued. These requirements determine the architecture and experimental protocol in the following chapters.
+\fi

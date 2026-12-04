@@ -1,0 +1,67 @@
+1. Biomechanicznie i wyjaśnialnie
+wspomagana estymacja pozy człowieka
+z wykorzystaniem wizji komputerowej
+Czas: 30 s. Przedstaw temat formalny i zaznacz, że celem jest ocena wpływu modelu na korekty ruchu. Obecna prezentacja zawiera plan metod oraz oznaczone miejsca na przyszłe wyniki. Przed obroną uzupełnij nazwisko promotora, datę, ostateczne metody i wyniki.
+
+2. Problem oceny ruchu
+Czas: 45 s. Rozróżnij cztery pojęcia. Różnica względem jednego wzorca nie oznacza błędu ćwiczenia. Zakresy stawowe nie są oceną obciążeń ani bezpieczeństwa. Źródło kontekstu: Seth et al., 2018, https://doi.org/10.1371/journal.pcbi.1006223. Wnioski o rozdzieleniu kryteriów są założeniem metodologicznym projektu.
+
+3. Cel i pytanie badawcze
+Czas: 50 s. Pytanie przejęto z dokumentu koncepcji autora. Hipotezy są do sprawdzenia, nie stanowią wyników. Omów oddzielny wpływ rekonstrukcji i walidacji.
+
+4. Wejście i wynik systemu
+Czas: 40 s. Jedna kamera w każdym nagraniu, jedna osoba, to samo ćwiczenie. Możliwy wynik to wskazówka, brak potrzeby korekty, niewystarczająca wiarygodność lub błąd. Brak wskazówki nie oznacza automatycznie poprawności.
+
+5. Cztery warianty architektury
+Czas: 55 s. To warianty projektu, nie ranking uzyskanych wyników. A jest kontrolą. B to kandydat główny. C rozważa się przy problemach rekonstrukcji, D po zapewnieniu danych. Źródła: MotionBERT https://arxiv.org/abs/2210.06551; OpenSim https://doi.org/10.1371/journal.pcbi.1006223; ST-GCN https://arxiv.org/abs/1801.07455.
+
+6. Wariant B: proponowany rdzeń
+Czas: 70 s. Obie osoby rekonstruowane oddzielnie. Dopasowanie faz następuje po IK; jego kolejność będzie przedmiotem ablacji. Ten sam model definiuje FK korekty. Walidator przelicza ograniczenia niezależnie od statusu optymalizatora. Źródła: https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html; https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html.
+
+7. Pomiar i granice obserwacji
+Czas: 60 s. Adapter musi rozróżniać COCO i szkielet oczekiwany przez MotionBERT. 17 punktów nie oznacza identycznej semantyki. Dwa końce segmentu nie wyznaczają skręcenia. Źródła: https://docs.ultralytics.com/tasks/pose/; https://github.com/Walter0807/MotionBERT/blob/main/docs/inference.md.
+
+8. Wyznaczanie korekty
+Czas: 65 s. Wyjaśnij parametr a i bazę B bez omawiania całej matematyki. Minimalizujemy koszt zadania oraz różnicę wzorca, ale karzemy duże i gwałtowne zmiany. Mapa faz pozostaje stała. Wariant zerowy kontroluje, czy w ogóle potrzebna jest zmiana. Jest to proponowana metoda własna.
+
+9. Wyjaśnienie oparte na obliczeniach
+Czas: 55 s. To przykład konstrukcji komunikatu, nie rezultat systemu ani zalecenie kliniczne. Wskazówka musi wynikać z zaakceptowanej korekty. Jeżeli nie mamy kierunku grawitacji, nie używamy bezwarunkowo słowa pionowo.
+
+10. Dane i protokół badania
+Czas: 55 s. Źródło: autorzy REHAB24-6, https://doi.org/10.5281/zenodo.13305826. Dodatkowe etykiety korekt są planowane. Podział obejmuje wszystkie nagrania i kamery jednej osoby. Nie wprowadzamy MoCap osoby testowej do kalibracji analizatora.
+
+11. Eksperyment rozdziela wpływ modułów
+Czas: 60 s. A kontra B0 dotyczy rekonstrukcji. B1 i B2 mają tę samą pulę kandydatów, więc różni je walidacja. B3 dodaje generowanie ograniczone. Wszystkie porównania wymagają wspólnych danych i definicji cech. Jest to plan eksperymentalny.
+
+12. Kryteria oceny
+Czas: 55 s. Główna ocena korekt jest niezależna od funkcji celu. Wyniki podajemy przy porównywalnym pokryciu. Nie traktujemy liczby klatek jako liczby niezależnych uczestników.
+
+13. Wyniki porównania metod
+Czas: 60 s po uzupełnieniu. Obecnie brak wyników. Zastąp pola rzeczywistymi estymatami i przedziałami ufności liczonymi na poziomie osób. Pokaż jakość przy porównywalnym pokryciu. Nie przedstawiaj spodziewanej przewagi B jako wniosku.
+
+14. Przykład działania i analiza błędu
+Czas: 65 s po uzupełnieniu. Wstaw jeden rzeczywisty klip lub klatki z wynikiem oraz drugi przypadek abstencji albo błędnej wskazówki. Nie zastępuj wyników generowaną ilustracją. Pokaż przypisanie czasu i rzeczywisty rekord korekty.
+
+15. Ograniczenia i interpretacja
+Czas: 50 s. Ograniczenia powinny zostać po badaniu uzupełnione o zmierzone tryby awarii. Zgodność z modelem nie potwierdza bezpieczeństwa terapii. Celem jest metoda badawcza oceny korekt.
+
+16. Wnioski i wkład pracy
+Czas: 40 s po uzupełnieniu. Trzy pola są miejscem na faktyczne wnioski, w tym brak poprawy, jeśli taki będzie wynik. Wkład projektowany to kontrolowany eksperyment i ślad obliczeniowy wskazówek. Przed obroną usuń sformułowania o planie tylko w odniesieniu do wykonanych elementów.
+
+17. Wybrane źródła
+Aneks. Pełna bibliografia znajduje się w analysis.pdf. Wszystkie adresy zweryfikowano podczas opracowania 27 listopada 2026. OpenCap Monocular jest cytowany jako preprint. Nie porównujemy liczb z różnych benchmarków jako wyniku tej pracy.
+
+18. Architektura A: kontrola geometryczna
+Aneks. A stosuje wspólny frontend i jakość obserwacji, ale nie wykonuje IK. Reguły zadaniowe są jawne. Nie ukrywać pełnego modelu biomechanicznego w baseline. Zaleta: przejrzystość i niski koszt. Wada: brak spójnej oceny zmian wielu segmentów.
+
+19. Architektura C: wspólna rekonstrukcja
+Aneks. C1 zachowuje frontend B, C2 używa WHAM lub GVHMR. Wspólna optymalizacja potrzebuje kotwic skali i orientacji. Źródła: https://arxiv.org/abs/2312.07531; https://arxiv.org/abs/2409.06662; https://arxiv.org/abs/2603.24733. Nie należy nazywać C2 czystą ablacją biomechaniki.
+
+20. Architektura D: sieć z walidatorem
+Aneks. ST-GCN jest inspiracją, nie gotowym generatorem korekt. Sieć wymaga nowych wyjść i celu uczenia. Destylacja z B bada głównie przybliżenie lub przyspieszenie nauczyciela. Źródło: https://arxiv.org/abs/1801.07455.
+
+21. Algorytmy głównej ścieżki
+Aneks. Szczegółowy rejestr 20 metod z wejściem, wyjściem i parametrami znajduje się w algorithms.pdf. Parametry są pilotażowe. Źródła: oficjalna dokumentacja Ultralytics, MotionBERT i SciPy wymieniona w algorithms.pdf.
+
+22. Pytania do dyskusji
+Aneks. Odpowiedzi należy po eksperymentach zaktualizować. Uzasadnienie doboru B wynika z możliwości izolowania modułów i braku potrzeby uczenia generatora na niewielkiej liczbie osób.

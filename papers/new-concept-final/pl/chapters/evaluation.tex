@@ -1,0 +1,69 @@
+\section{Czynniki eksperymentalne}
+Główne porównanie dotyczy pełnego geometrycznego wariantu kontrolnego i pełnego systemu korekty wspomaganego modelem. Porównania modułów identyfikują efekty bardziej szczegółowe. Dojrzałość produktu, opis tekstowy, model estymacji i wizualizacja dyfuzyjna pozostają stałe, o ile nie są osobnym przedmiotem badania. ,,Wyłączenie modelu'' usuwa jawną kinematykę z dalszego przetwarzania; wspólny gotowy model estymacji pozostaje niezmieniony.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{p{12mm}p{30mm}YY}
+\toprule ID & Rekonstrukcja & Mechanizm korekty & Interpretacja \\\midrule
+G0 & Brak & Geometryczny cel cechy i wspólna reguła wskazówki. & Główna kontrola bez jawnej biomechaniki.\\
+R1 & IK & Ta sama reguła celu cechy i wskazówki co w G0. & Wpływ rekonstrukcji użytkownika przy stałym wzorcu.\\
+V1 & IK & Pula celów R1, realizacja w modelu i kontrola akceptacji. & Wpływ realizacji i selekcji za pomocą modelu.\\
+O1 & IK & Lokalna optymalizacja trajektorii z ograniczeniami i kontrolą. & Pełny system wspomagany modelem.\\
+\bottomrule
+\end{tabularx}
+\caption{Zagnieżdżone warianty eksperymentalne. V1 obejmuje realizację i selekcję, a nie wyłącznie włączenie kontroli.}
+\end{table}
+
+G0 i R1 wykorzystują te same obserwacje punktów, liczbową trajektorię cech wzorca, definicje cech, początkowe dopasowanie i semantyczne reguły wskazówek. Rekonstruuje się wyłącznie użytkownika; skrót cech wzorca musi być identyczny we wszystkich wariantach. Regułę wyznaczania celów cech i progi akceptacji V1 należy ustalić na danych rozwojowych przed porównaniem. V1 otrzymuje te same cele co R1, lecz wyznacza trajektorię modelu realizującą każdy z nich i odrzuca cele bez akceptowalnego rozwiązania. Skutki dla cech oblicza się ponownie, zamiast zakładać ich równość żądaniu. O1 zmienia generowanie kandydatów; porównanie z V1 ocenia dodatkowe przeszukiwanie z ograniczeniami. G0 względem O1 mierzy łączny wpływ jawnego przetwarzania modelowego, nie odizolowany efekt jednej granicy lub solvera.
+
+\begin{figure}[htbp]\centering\input{figures/experiment.tex}
+\caption{Wspólne obserwacje i ocena zapobiegają zakłócaniu głównego porównania przez rozszerzenia produktu.}
+\end{figure}
+
+\section{Zbiór danych i rozdzielenie uczestników}
+Wszystkie nagrania będą pochodzić z istniejących zbiorów danych; nie planuje się rejestrowania nowych wykonań ćwiczeń. Głównym kandydatem jest REHAB24-6 \cite{rehab}. Szkielet odniesienia wyznaczono ze znaczników optycznych, a rzutowane stawy 2D korzystają z przybliżonej kalibracji kamery; nie są to bezbłędne pomiary anatomiczne. Każde wejście testowe wykorzystuje jedną kamerę RGB. Drugie ujęcie i motion capture mogą wspierać ocenę, ale nie są ukrytymi wejściami metody monokularnej. Wszystkie powtórzenia, ujęcia i augmentacje danej osoby pozostają w tej samej części danych. Proponuje się dziesięć zewnętrznych podziałów z pozostawianiem jednej osoby do testu oraz wewnętrzne rozdzielenie osób do doboru progów cech, regularyzacji i odmowy odpowiedzi. Jeżeli budżet nie pozwala na zagnieżdżone strojenie, stały podział osób na część rozwojową i testową należy zadeklarować przed analizą wyników.
+
+Nagrania wzorcowe wybiera się z poprawnych przykładów rozwojowych tego samego ćwiczenia, niezależnie od wyników testowych. Reguła wyboru, tożsamość wzorca i ujęcie są ustalone i raportowane. Dodatkowa analiza wrażliwości powtarza ocenę dla kilku kwalifikujących się wzorców. Raportuje rozbieżności między nimi, zamiast wybierać wzorzec najkorzystniejszy dla metody. Referencyjne pozycje stawów i etykiety poprawności nie są dostępne dla badanego ciągu wnioskowania.
+
+Etykiety zbioru wspierają analizę powtórzeń i poprawności, lecz nie stanowią pełnej prawdy odniesienia korekty. Pilotaż adnotacji obejmuje zatem 120 powtórzeń Ex1 (odwodzenie prawego ramienia) i Ex6 (przysiady), docelowo po sześć na ćwiczenie i osobę, z równowagą etykiet poprawne/niepoprawne tam, gdzie jest możliwa. Pozostałe cztery ćwiczenia nie należą do pilotażu. Dwoje oceniających z odpowiednim doświadczeniem, najlepiej fizjoterapeutów lub wykwalifikowanych specjalistów ruchu, niezależnie zapisuje potrzebę korekty, dopuszczalny obszar i fazę, uzasadniony kierunek oraz możliwy przedział wielkości. Mogą wskazać kilka dopuszczalnych zmian lub brak wystarczających dowodów. Potrzebę korekty oznacza się przed ujawnieniem wyników metod. Późniejsza ocena wskazówek wykorzystuje losową kolejność, ukrytą tożsamość metody i powtórzone przykłady do badania spójności oceniającego. Dla decyzji binarnych raportuje się zgodność surową i kappę Cohena; przedziałów wielkości nie sprowadza się przymusowo do jednego celu. Rekrutacja, czas i koszt oceny pozostają niepotwierdzonymi warunkami realizacji. Przed zwiększeniem próby sprawdza się wykonalność adnotacji i zgodność ocen. Jest to proponowany budżet, nie wykonana adnotacja ani analiza mocy statystycznej.
+
+\section{Miary wynikowe i prezentacja adnotacji}
+Główne porównanie obejmuje G0 i O1 przy wcześniej zadeklarowanym, osiągalnym pokryciu wskazówkami. Trafna wskazówka określa właściwy obszar i fazę, podaje uzasadniony kierunek oraz pozostaje zgodna z nagraniem. Poprawne powtórzenia służą dodatkowo do pomiaru zbędnych zaleceń. Oceniający otrzymują nagrania użytkownika i wzorca oraz jednakowo sformatowany tekst bez ujawnienia metody; bogatszej animacji modelu nie pokazuje się tylko dla jednego wariantu. Zachowuje się pierwotne oceny, a wyniki po rozstrzygnięciu rozbieżności raportuje osobno.
+
+\subsection{Pokrycie, ranking i brak wskazówek}
+Dla uczestnika $i$ liczba $N_i$ obejmuje wszystkie wybrane powtórzenia spełniające wspólny protokół kwalifikacji wejścia, także poprawne. Kwalifikację ustala się przed uruchomieniem wariantów na podstawie ćwiczenia, kadrowania i dostępności wzorca. Awarie algorytmu, niewystarczające dane i odrzuceni kandydaci nadal należą do $N_i$. Wykluczenia poprzedzające kwalifikację wykazuje się osobno. Każdy wariant tworzy najwyżej jedną główną wskazówkę na powtórzenie.
+
+Po zastosowaniu twardych warunków wspólny wynik rankingowy ma postać
+\begin{equation}
+S=\min\{q_{\rm obs},\exp(-\bar L_{\rm DTW}),r_{\rm stable}\},
+\end{equation}
+gdzie $q_{\rm obs}$ oznacza udział nieuzupełnianych punktów w proponowanym oknie, $\bar L_{\rm DTW}$ wspólną znormalizowaną stratę dopasowania, a $r_{\rm stable}$ udział spośród 20 zaburzeń z ustalonym ziarnem, które zachowują wybraną cechę, fazę i kierunek. Brak lub błąd wyniku po zaburzeniu oznacza niezachowanie decyzji. Zaburzenia wykorzystują reszty współrzędnych obrazu oszacowane na danych rozwojowych i przechodzą przez ten sam dalszy wariant przetwarzania. Wynik jest heurystyką rankingu, nie skalibrowanym prawdopodobieństwem poprawności. Remisy rozstrzyga identyfikator powtórzenia. Progi operacyjne dobiera się wyłącznie na uczestnikach rozwojowych.
+
+Zadeklarowana siatka pokrycia wynosi $\{0.25,0.50,0.75\}$, przy $k_i=\lceil cN_i\rceil$ wskazówkach na osobę. Krzywe wybierają najlepsze $k_i$ już zaakceptowanych wskazówek bez korzystania z ich ocen eksperckich. Punkt siatki jest porównywalny tylko wtedy, gdy każda osoba ma $N_i>0$, a oba warianty mogą dostarczyć $k_i$ zaakceptowanych wskazówek. Dla każdego osiągalnego punktu raportuje się średnią po osobach z $A_i/k_i$, gdzie $A_i$ jest liczbą trafnych wskazówek, oraz sparowaną różnicę G0--O1. Główny punkt to $c=0.25$; wyższe są pomocnicze. Jeśli jest nieosiągalny, główne porównanie oznacza się jako niedostępne, zamiast przeliczać po usunięciu trudnych uczestników.
+
+Osoba bez wskazówek ma zerowe pokrycie i niezdefiniowaną precyzję wydanych zaleceń. Parę licznik/mianownik raportuje się jawnie. Przy progach operacyjnych podaje się także trafne wskazówki na zakwalifikowane powtórzenie, $A_i/N_i$, i nietrafne, $I_i/N_i$; obie miary są zdefiniowane przy braku odpowiedzi. Zapobiega to nagradzaniu odmowy lub niejawnemu usuwaniu osób. Pomocnicze pokrycie powtórzeń niezależnie uznanych za wymagające korekty ma osobny jawny mianownik. Wszystkim wynikom precyzji towarzyszą krzywe ryzyko--pokrycie, powody braku odpowiedzi i częstość błędnych wskazówek dla poprawnych wykonań. Siatka pokrycia służy ocenie, a nie omijaniu twardych warunków w celu osiągnięcia wymaganej liczby wskazówek.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{p{32mm}Y}
+\toprule Miara & Sposób pomiaru i zastrzeżenia \\\midrule
+Rekonstrukcja & Błąd pozycji stawów i MAE kątów geometrycznych przy zgodnych punktach, jednostkach i współrzędnych; jawna konwencja dopasowania.\\
+Dopasowanie faz & Błąd granic i kontrola korespondencji oznaczonych faz; osobna ocena automatycznej segmentacji.\\
+Jakość wskazówek & Trafność ekspercka, zgodność obszaru/fazy/kierunku i zbędne zalecenia.\\
+Pokrycie & Udział zakwalifikowanych powtórzeń ze wskazówką; osobny raport każdego statusu braku wyniku.\\
+Wierność wyjaśnienia & Zgodność tekstu i pokazanej zmiany z rejestrem dowodów; liczba niepopartych stwierdzeń.\\
+Zrozumiałość & Niezależne oceny użytkowników lub ekspertów przy jednakowej formie tekstu.\\
+Wykonalność modelowa & Naruszenia ograniczeń i reszty realizacji; diagnostyka, nie niezależna miara jakości.\\
+Koszt & Czas etapów, pamięć, sprzęt, liczba kandydatów i awarie solvera.\\
+\bottomrule
+\end{tabularx}
+\caption{Uzupełniające miary rozdzielają jakość zadania od spójności wewnętrznej.}
+\end{table}
+
+Zmniejszenie odległości od wzorca raportuje się jako efekt wewnętrzny, ponieważ jest wprost optymalizowane. Wykonalność w modelu również częściowo wynika z narzuconych warunków. Żadna z tych miar nie zastępuje zewnętrznej oceny wskazówek. PA-MPJPE, jeżeli użyte, ma znaczenie pomocnicze, ponieważ dopasowanie podobieństwa dla każdej klatki może usuwać błędy istotne dla informacji zwrotnej. Wierność wyjaśnienia sprawdza spójność obliczeń, nie dowodzi trafności samego zalecenia. Jednakowe szablony mogą powodować efekt sufitowy, dlatego wierność jest przede wszystkim przedmiotem audytu. Osobne zadanie zrozumienia wymaga wskazania obszaru, fazy i kierunku na podstawie instrukcji oraz dowodów, które ją uzasadniają. Większej liczby pól w śladzie modelu nie utożsamia się z lepszym rozumieniem przez człowieka.
+
+\section{Analiza i zagrożenia trafności}
+Przed sparowanym porównaniem metod wyniki agreguje się według osoby i ćwiczenia. Przedziały bootstrapowe na poziomie osób opisują zmienność predykcji testowych z zachowaniem zależności między powtórzeniami i ujęciami. Ponieważ zbiory strojenia w zewnętrznych podziałach nakładają się, bootstrap ma charakter warunkowy i nie oddaje całej niepewności ponownego uczenia lub wyboru konfiguracji. W miarę możliwości analiza wrażliwości powtarza dobór na części rozwojowej. Przy dziesięciu osobach przedziały i wyniki poszczególnych ćwiczeń mogą być niestabilne; obok agregatów należy podać wielkości efektu i wyniki indywidualne. Główne porównanie deklaruje się wcześniej, a pomocnicze testy hipotez, jeśli występują, stosują korektę Holma. Większa liczba klatek nie zwiększa liczby niezależnych uczestników.
+
+Główne zagrożenia to niedoskonałe mapowanie punktów, monokularna niejednoznaczność głębi, niedopasowanie modelu, zależność od wzorca i ograniczone etykiety korekt. Model może nadmiernie regularyzować nietypowy, lecz poprawny ruch. Miara zbiorcza może ukryć niepowodzenie dla danego ćwiczenia lub widoku. Uczone rozszerzenia mogą odtwarzać błędy nauczyciela, a płynny tekst maskować słabe dowody. Każdemu zagrożeniu odpowiada diagnostyka: kontrola mapowania, podział według widoczności, reszty dopasowania, wiele wzorców, niezależna adnotacja, wyniki według ćwiczeń i audyt dowodów.
+
+\section{Odtwarzalność i kryteria ukończenia}
+Każde uruchomienie zapisuje skróty danych i wzorca, podział osób, identyfikatory modeli i kodu, rejestr cech, specyfikację zadania, parametry liczbowe, ziarna losowe, sprzęt i czasy etapów. Użycie produktowe wymaga sprawdzenia warunków korzystania z danych i modeli dla danego wdrożenia. Ukończenie wymaga odtwarzalnych wariantów, niezależnej oceny wskazówek oraz raportowania błędów i niepewności; rozdziały implementacji i wyników powstaną po eksperymentach.

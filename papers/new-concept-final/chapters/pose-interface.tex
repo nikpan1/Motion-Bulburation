@@ -1,0 +1,25 @@
+\subsection{Detector-to-lifter interface}
+The official MotionBERT example uses AlphaPose Halpe detections; the proposed COCO adapter is a project modification, not an officially validated equivalent \cite{mbcode,mbadapter}. Let $C_i$ denote the zero-based COCO landmark. The destination order is fixed below. Confidence for a copied point is unchanged; a midpoint receives $0.5\min(c_a,c_b)$. The head proxy receives $0.25\min(c_1,c_2)$. These factors flag derived information; they are not anatomical uncertainty estimates.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{p{15mm}p{41mm}Y}
+\toprule Index & Destination & Proposed COCO source \\\midrule
+0 & Pelvis & $H=(C_{11}+C_{12})/2$.\\
+1, 2, 3 & Right hip, knee, ankle & $C_{12},C_{14},C_{16}$.\\
+4, 5, 6 & Left hip, knee, ankle & $C_{11},C_{13},C_{15}$.\\
+7 & Spine & $(H+N)/2$, where $N=(C_5+C_6)/2$.\\
+8 & Thorax/neck proxy & $N$.\\
+9 & Nose & $C_0$.\\
+10 & Head proxy & $(C_1+C_2)/2$; explicitly differs from Halpe head.\\
+11, 12, 13 & Left shoulder, elbow, wrist & $C_5,C_7,C_9$.\\
+14, 15, 16 & Right shoulder, elbow, wrist & $C_6,C_8,C_{10}$.\\
+\bottomrule
+\end{tabularx}
+\caption{Complete proposed COCO-to-Human3.6M-order interface. Derived head and trunk points require a frontend qualification experiment.}
+\end{table}
+
+The pilot uses the official lite pose checkpoint \texttt{best\_epoch.bin}, in the directory \path{FT_MB_lite_MB_ft_h36m_global_lite}, with its matching configuration. A run records file hashes rather than relying on the checkpoint name alone. The selected official pixel-normalisation branch applies $(x-W/2,y-H/2)/(\min(W,H)/2)$ before inference \cite{mbadapter,mbinfer}. Output remains relative coordinates, not metric world positions. Flip averaging follows the checkpoint configuration with explicit left/right permutation.
+
+Before lifting, each low-confidence or absent required 2D point is masked. The initial confidence threshold is 0.3, varied only during development. An interior gap of at most three frames at 30~Hz may be linearly filled, with confidence zero and a retained imputation mask. Longer gaps split the sequence; no inference window crosses a gap. Contiguous valid segments use windows of at most 243 frames, stride 121 and central-window selection for overlapping predictions. A short final window uses its actual length, as supported by the official inference path; it is not padded with repeated motion. The first and last 15 frames adjoining an internal gap are excluded from recommendations as a declared context guard. This guard is a pilot choice, not a guarantee about the transformer's receptive field. Windows containing short imputation are tagged, and feedback windows require at least 90\% non-imputed support for the relevant landmarks.
+
+A paired frontend pilot compares this adapter with the documented AlphaPose/Halpe path on the same development recordings. It checks side identity, angle errors and missing-output rate against compatible annotations. If the COCO proxy exceeds the preregistered measurement allowance, the entire experiment uses the qualified Halpe frontend or a different qualified estimator. It must not switch detector per experimental arm. No reported advantage of the downstream model may be inferred before this qualification.

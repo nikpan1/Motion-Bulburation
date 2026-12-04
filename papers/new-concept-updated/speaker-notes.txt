@@ -1,0 +1,73 @@
+1. Biomechanicznie i wyjaśnialnie
+wspomagana estymacja pozy człowieka
+z wykorzystaniem wizji komputerowej
+30 s. Formalny temat pracy. Omawiana metoda i protokół są projektem. Nie przedstawiamy nieuzyskanych wyników. Przed właściwą obroną wymagane są wyniki, nazwisko promotora i data.
+
+2. Działanie systemu
+45 s. Wzorzec przyjmujemy jako poprawny. Oba nagrania pokazują to samo ćwiczenie. Opis jest opcjonalny, a jego brak nie blokuje analizy. Wynik może także zawierać powód braku zalecenia.
+
+3. Problem korekty ruchu
+45 s. Podobieństwo do wzorca jest głównym celem. Trzeba oddzielić tempo, proporcje ciała i błędy pomiaru od różnic wymagających wskazówki. Kinematyka nie określa klinicznego bezpieczeństwa.
+
+4. Pytanie badawcze
+45 s. Hipoteza dotyczy jakości korekt przy porównywalnym pokryciu. Poprawy nie zakładamy. Częścią badania są także przypadki, w których model pogarsza decyzję.
+
+5. Najbliższe prace naukowe
+60 s. Nie deklarujemy pierwszego systemu wskazówek ani pierwszej rekonstrukcji monokularnej. Źródła: AIFit https://fit3d.imar.ro/ ; Zhao et al. https://arxiv.org/abs/2208.03257 ; ExpertAF https://vision.cs.utexas.edu/projects/ExpertAF/ ; OpenCap Monocular https://arxiv.org/abs/2603.24733 .
+
+6. Architektura główna
+70 s. Jeden wspólny pomiar i wymienne moduły. Blok modelowy można wyłączyć. Opis jest kontekstem analizy, a dyfuzja osobnym sposobem prezentacji. Szczegóły i osiem diagramów znajdują się w architecture.pdf i diagrams.pdf.
+
+7. Pomiar i dopasowanie faz
+60 s. YOLO26s-pose i MotionBERT to wybory do pilotażu. Adapter musi zachować semantykę stawów. W podstawowych porównaniach zamrażamy wspólną ścieżkę DTW. Źródła: https://docs.ultralytics.com/tasks/pose/ ; https://arxiv.org/abs/2210.06551 ; https://proceedings.mlr.press/v70/cuturi17a.html .
+
+8. Opcjonalny opis ćwiczenia
+45 s. To przykład specyfikacji, nie wynik eksperymentu. Początkowo formularz, później parser językowy z walidacją. Opis nie tworzy pomiarów ani arbitralnych anatomicznych granic.
+
+9. Rola modelu biomechanicznego
+60 s. W rdzeniu model kinematyczny z ograniczeniami anatomicznymi. Obserwowany ruch i proponowana zmiana są odrębnymi obiektami. Nie wymuszamy poprawnego ćwiczenia podczas rekonstrukcji. Źródło: https://doi.org/10.1371/journal.pcbi.1006223 .
+
+10. Wyznaczanie niewielkiej korekty
+65 s. Zmiana q plus B a: B to gładka baza czasowa, a to amplitudy. Minimalizujemy koszt zmiany przy wymaganym spadku różnicy wzorca. SLSQP nie gwarantuje globalnego minimum. Źródło solvera: https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html .
+
+11. Uzasadnienie wskazówki
+45 s. Przykład ma charakter ilustracyjny. Rzeczywisty tekst powstanie z wyliczonych wartości i zakresu wiarygodności. Rejestr przechowuje także wpływ na pozostałe cechy.
+
+12. Porównania wpływu biomechaniki
+70 s. G0 kontra O1 to wpływ całego modelowego rozwiązania. R1 izoluje rekonstrukcję przy wspólnym schemacie wskazówek. V1 obejmuje realizację i selekcję, więc nie jest czystym włączeniem jednego walidatora.
+
+13. Dane i niezależna ocena
+55 s. Dane z opisu autorów REHAB24-6. 120 to proponowany pilotaż adnotacji, nie liczba już ocenionych próbek. Źródła: https://doi.org/10.5281/zenodo.13305826 ; https://www.muni.cz/en/research/publications/2562137 .
+
+14. Miary jakości
+50 s. Własna funkcja celu i zgodność z ograniczeniami nie są niezależnym dowodem jakości. Podajemy trafność wraz z pokryciem i nie pomijamy awarii.
+
+15. MVP i rozwój produktu
+50 s. Etap produktu jest niezależny od włączenia biomechaniki. Obie wersje zachowują porównywalne warianty badawcze. Wersja rozszerzona nie wymaga automatycznie uczenia każdej sieci.
+
+16. Opcjonalna wizualizacja dyfuzyjna
+45 s. Model dyfuzyjny jest modułem prezentacji po decyzji. Nie wystarcza przekazać samej instrukcji tekstowej. Potrzebna jest adaptacja do zatwierdzonej trajektorii i kontrola zgodności. Źródła: https://arxiv.org/abs/2209.14916 ; https://arxiv.org/abs/2408.00712 .
+
+17. Wyniki porównania
+60 s po uzyskaniu wyników. Obecnie brak danych empirycznych. Uzupełnić rzeczywistymi wartościami, liczebnościami i przedziałami niepewności. Nie wolno zamienić hipotez w wyniki.
+
+18. Demonstracja i przypadki graniczne
+45 s. Przed obroną wstawić prawdziwy fragment demonstracji i jeden przypadek niepowodzenia. Poniższe zachowania są wymaganiami do sprawdzenia, nie zaobserwowanymi wynikami.
+
+19. Ograniczenia badania
+45 s. Rozróżnić symulację korekty i poprawę rzeczywistego wykonania. Eksperyment użytkowy wymaga osobnego badania.
+
+20. Wkład pracy i wnioski
+45 s po eksperymentach. Wkład planowany: metoda korekty, rejestr dowodów i kontrolowane porównanie. Ostateczne wnioski muszą wynikać z wyników oraz przypadków niepowodzenia.
+
+21. Algorytmy poszczególnych etapów
+Aneks. Rejestr algorytmów zawiera architecture.pdf. Parametry pilotażowe wymagają walidacji. Źródła: https://docs.ultralytics.com/tasks/pose/ ; https://github.com/Walter0807/MotionBERT ; https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html .
+
+22. Alternatywne moduły
+Aneks. Są to warunkowe rozszerzenia. Nie rekomendujemy ich jedynie na podstawie większej złożoności. Źródła: https://arxiv.org/abs/2312.07531 ; https://arxiv.org/abs/2409.06662 ; https://arxiv.org/abs/1801.07455 .
+
+23. Wybrane źródła
+Aneks. Pełne 24 pozycje znajdują się w references.pdf i sources.json. Źródła: https://arxiv.org/abs/2210.06551 ; https://fit3d.imar.ro/ ; https://arxiv.org/abs/2208.03257 ; https://vision.cs.utexas.edu/projects/ExpertAF/ ; https://arxiv.org/abs/2603.24733 ; https://arxiv.org/abs/2408.00712 .
+
+24. Status i następne dowody
+Aneks. Ten slajd pomaga odróżnić gotową koncepcję od wyników implementacji. Nie deklarujemy gotowego produktu ani zweryfikowanego modelu.

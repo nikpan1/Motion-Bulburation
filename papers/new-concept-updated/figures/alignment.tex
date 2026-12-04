@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1cm,y=-1cm]
+\node[stage] (j) at (-3.8,0) {Shared 3D observations};
+\node[stage] (f) at (3.8,0) {Vector angles; normalised distances\\Coordinate-frame validity checks};
+\node[stage] (b) at (3.8,1.8) {Annotated repetition boundaries\\Optional peaks and state machine};
+\node[stage] (d) at (-3.8,1.8) {Banded DTW\\Monotonicity and path-step limits};
+\node[stage] (a) at (-3.8,3.6) {Frozen user-reference path\\Separate duration features};
+\node[stage] (w) at (3.8,3.6) {Persistent feature discrepancy\\Task weights and tolerances};
+\draw[flow] (j) -- (f);
+\draw[flow] (f) -- (b);
+\draw[flow] (b) -- (d);
+\draw[flow] (d) -- (a);
+\draw[flow] (a) -- (w);
+\end{tikzpicture}

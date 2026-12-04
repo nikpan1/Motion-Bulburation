@@ -221,3 +221,66 @@ This log records key project findings shared by AI with the user.
 
 - Polish university guidance expects a completed thesis abstract to report methods, results, and conclusions, while the current concept supports a prospective abstract whose final length and format depend on faculty requirements.
 
+
+## [2026-11-27 21:13] Architecture and evaluation findings
+
+- Proposed modular kinematic reconstruction and constrained correction optimization as architecture B, with geometric control A and conditional sequence-optimization C and learned-generator D alternatives.
+- Distinguished reference similarity, task correctness, model feasibility and clinical safety, and designed separate evaluations of reconstruction, correction selection, explanation fidelity and abstention.
+- Identified OpenCap Monocular as related reconstruction work and focused the planned contribution on correction selection, faithful explanations and independent evaluation.
+- Prepared defense slides with explicit placeholders for experimental results, demonstration and final conclusions without relying on the repository POC.
+
+## [2026-11-27 21:36] Reference movement and optional task description
+
+- The author defines the primary goal as approaching a reference recording assumed to show a correct performance, while accounting for the meaning of the exercise.
+- The architecture should support an optional verbal or structured movement description that influences correction proposals.
+- Proposed translating the optional description into validated task features, priorities and constraints used during comparison, candidate generation and ranking, while retaining a reference-only operating mode.
+
+## [2026-11-27 21:51] Required architecture boundaries and product stages
+
+- The author requires an optional descriptive input and an extension point for optional diffusion-based output visualization.
+- The architecture must support controlled evaluation with and without a biomechanical model.
+- The author proposes a basic MVP requiring little model training and an extended architecture supporting a complete product.
+- Proposed treating biomechanical involvement and product maturity as separate dimensions, with shared inputs, evaluation protocols and output contracts across experimental variants.
+- Proposed keeping diffusion visualization downstream of validated corrections so presentation changes do not redefine the correction being evaluated.
+
+## [2026-11-27 23:39] Refined correction architecture and evaluation
+
+- The final design freezes numerical reference features and temporal correspondence across the geometric and model-assisted comparisons, reconstructing only the user in the primary ablation.
+- The proposed MVP uses explicit sagittal squat and frontal right-arm profiles embedded in 3D, with engineering search bounds distinguished from validated anatomical or individual limits.
+- MotionBERT's documented inference frontend uses AlphaPose Halpe landmarks, so the proposed COCO adapter requires qualification rather than assumed compatibility.
+- Recommendation precision is evaluated at attainable common coverage with explicit zero-output handling, independently of internal reference-distance reduction.
+- The final literature review includes closely related feedback systems and does not claim that corrective feedback or monocular biomechanical reconstruction is unprecedented.
+
+
+## [2026-11-28 08:14] Polish thesis concept packages
+
+- The final Polish package contains a 36-page integrated manuscript, a 17-page architecture document with eight diagrams, a two-page introduction and a 24-slide defense presentation.
+- Polish files are available under papers/new-concept-final/pl and papers/new-concept-updated/pl, with the English originals preserved.
+
+
+## [2026-11-28 08:46] Author-directed bilingual editorial revision
+
+- The author reviews the Polish manuscript and requires every substantive revision to be applied to both Polish and English versions.
+- The abstract must foreground biomechanics and explainability, omit optional extensions and document-status commentary, and refer to dataset samples rather than recruited participants.
+- The study will use recordings from existing datasets without collecting a new video dataset.
+- The introduction must cover motivation, the correction problem, the exact research question, scope and evaluation methods, and the planned thesis structure.
+- The architecture description should retain diagrams and concrete algorithms while avoiding lengthy prose and premature solver equations.
+
+
+## [2026-11-28 09:04] Guide-informed abstract and introduction
+
+- The author requested abstract and introduction revisions informed by https://www.thephdpeople.com/writing-your-phd/how-to-write-a-phd-abstract/.
+- The writing guide emphasizes a self-contained problem, research rationale, methods, findings and contribution, while its linked introduction guide recommends stating the research purpose early and limiting implementation detail.
+- Measured findings and empirical conclusions remain necessary for the eventual completed-thesis abstract and cannot be inferred from the current research design.
+
+
+## [2026-11-28 09:14] Full correction pipeline clarification
+
+- The author requires the variant without biomechanics to perform a complete movement-analysis, correction-generation and explanation process, with biomechanics providing additional support in the comparison variant.
+
+
+## [2026-11-28 10:19] Architecture comparison clarification
+
+- The current architecture gives the geometric variant a feature-target generator and the biomechanical variant local trajectory optimisation, so their main comparison measures the combined pipeline change rather than the isolated contribution of biomechanics.
+- The latest abstract-only revision did not redesign the correction backend; a stronger shared correction engine remains a design point for discussion under the author's full-baseline requirement.
+

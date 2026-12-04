@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1cm,y=-1cm]
+\node[wide] (r) at (0,0) {Accepted candidate and evidence\\Frames; effects; constraints; stability};
+\node[stage] (t) at (-3.8,1.8) {Deterministic text templates\\Region; phase; direction; reason};
+\node[stage] (f) at (3.8,1.8) {Deterministic renderer\\Observed versus modelled segments};
+\node[wide] (o) at (0,3.6) {FeedbackRecord and default display\\Always available without diffusion};
+\node[opt] (d) at (3.8,5.4) {Optional diffusion adapter\\Approved motion and edit mask};
+\node[opt] (c) at (-3.8,5.4) {Fidelity gate\\Accepted replacement or default retained};
+\draw[flow] (r) -- (t);
+\draw[flow] (r) -- (f);
+\draw[flow] (t) -- (o);
+\draw[flow] (f) -- (o);
+\draw[optional] (o) -- (d);
+\draw[optional] (d) -- (c);
+\draw[optional] (c.north) -- (o.south);
+\end{tikzpicture}

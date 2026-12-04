@@ -1,0 +1,40 @@
+\subsection{Restricted, implementable MVP model}
+The first implementation uses two planar articulated profiles embedded in 3D: a sagittal lower-body chain for squats and a frontal right-arm chain for arm abduction. This restriction avoids claiming that sparse joint centres identify a full anatomical model. A later 3D backend preserves the same contracts but requires separate observability and constraint validation. The two profiles are configurations of one FK/IK engine; they do not require separate trained networks.
+
+For each recording, a manually identified neutral interval defines an orthonormal body frame. The hip line supplies the leftward axis $e_y$, the pelvis-to-shoulder midpoint supplies $e_z$ after orthogonalisation, and $e_x=e_y\times e_z$. A recorded facing-direction check resolves the anterior sign. The axes remain fixed over the repetition. This is a neutral-body frame, not measured gravity. Absence of a usable neutral interval or excessive out-of-plane motion invalidates the model profile; it does not trigger a fabricated anatomical interpretation. The shared geometric arm uses the same frame and eligibility checks.
+
+Let $L$ be the median sum of thigh and shank lengths, averaged across sides. The equations use positions divided by $L$, so $L=1$ internally; a tolerance written as $0.02L$ denotes two percent of the original body scale. Segment lengths and hip/shoulder widths are robust medians from visible neutral and movement frames. For the squat profile, the observed ankle midpoint is subtracted framewise. This removes translation that root-relative lifting cannot identify. The fitted pelvis has coordinates $r=(x,0,z)$; no claim about its world trajectory follows. For the arm profile, the observed pelvis is the origin and the fitted rigid trunk carries the shoulder anchors.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{p{25mm}p{26mm}p{30mm}Y}
+\toprule Profile & Coordinates & Pilot search domain & Meaning and observations \\\midrule
+Squat & $x,z$ & $x\in[-1,1]$, $z\in[0.1,1.3]$ & Pelvis position in ankle-centred units; hips and ankles.\\
+Squat & $h_L,h_R$ & $[-20,150]$ degrees & Thigh flexion relative to the fixed downward axis; hips and knees.\\
+Squat & $k_L,k_R$ & $[-10,160]$ degrees & Signed knee flexion; hip, knee and ankle.\\
+Squat & $b$ & $[-30,90]$ degrees & Rigid-trunk sagittal inclination; pelvis and shoulders.\\
+Arm & $a_R$ & $[-20,190]$ degrees & Right upper-arm elevation in the frontal plane; shoulder and elbow.\\
+Arm & $e_R$ & $[-10,160]$ degrees & In-plane elbow bend; shoulder, elbow and wrist.\\
+Arm & $b$ & $[-30,30]$ degrees & Rigid-trunk frontal inclination.\\
+\bottomrule
+\end{tabularx}
+\caption{Engineering domains for a reproducible pilot. These numbers are proposed search bounds, not population anatomical limits or personal range-of-motion prescriptions.}
+\end{table}
+
+These broad domains make the optimisation finite and expose implausible configurations; they do not establish physiological validity. Their provenance is the proposed engineering configuration, not a clinical source. Qualified anatomical or individual limits require an identified external model and mapping before a stronger claim is made. Independent scalar domains also omit pose-dependent joint coupling discussed by Akhter and Black \cite{jointlimits}. The main experiment therefore evaluates an explicit constrained kinematic model, with bound sensitivity reported separately.
+
+Using right-handed rotation matrices and $s_L=1,s_R=-1$, the squat FK is
+\begin{align}
+H_i&=r+s_i(w_h/2)e_y, & K_i&=H_i+\ell_{ti}R_y(-h_i)(-e_z),\\
+A_i&=K_i+\ell_{si}R_y(k_i-h_i)(-e_z), & N&=r+\ell_T R_y(b)e_z,\\
+S_i&=N+s_i(w_s/2)e_y.&&
+\end{align}
+Here $H,K,A,N,S$ denote hips, knees, ankles, shoulder midpoint and shoulders. The thigh coordinate $h_i$ is deliberately not labelled an anatomical hip angle. For the arm profile, $R_T=R_x(b)$, $N=\ell_T R_Te_z$, $S_R=N-(w_s/2)R_Te_y$, and
+\begin{equation}
+E_R=S_R+\ell_U R_T R_x(-a_R)(-e_z),\qquad
+W_R=E_R+\ell_F R_T R_x(-a_R+e_R)(-e_z).
+\end{equation}
+The elbow sign is defined by this equation and qualified against observed bending direction. Significant fore-aft elbow displacement invalidates this planar profile. Unsupported joints remain observed context in the display, visually distinguished from modelled segments; the renderer does not imply a validated whole-body correction.
+
+Reconstruction uses only the modelled landmarks and retains deviations from the plane in its residual. The initial acceptance limits are RMS positional residual $0.04L$ and maximum residual $0.10L$, evaluated on non-imputed points. These limits are development settings, not established accuracy. Model coordinates outside the domain are not silently clipped into an accepted result.
+
+Correction preserves ankle endpoints for squats: $\max_{t,i}\|A'_i(t)-\hat A_i(t)\|\leq0.02L$. The origin convention alone does not enforce this condition. For arm abduction, the shoulder anchor remains within $0.01L$ unless trunk change is explicitly selected. Every unselected monitored feature satisfies $|f'_k(t)-\hat f_k(t)|\leq\tau_k$; non-target sides additionally retain their reconstructed endpoint positions within $0.02L$. These inequalities form $g(q')\leq0$. They preserve the reconstructed baseline, not an independently verified ground-contact state. No foot orientation, contact force, lumbar angle or axial rotation is inferred. Large baseline reconstruction error prevents issuing the corresponding instruction.
