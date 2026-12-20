@@ -450,3 +450,7 @@ This log tracks significant changes made to the project over time.
 ## [2026-12-21 00:15] Repository skill removal
 
 - Removed the repository-local agent instructions, AI-DLC workflow, LaTeX writing and thesis citation skills.
+
+## [2026-12-21 00:21] Earlier thesis history import
+
+- Created a backup branch and joined the complete ai-concept-masters history to master while preserving the current project tree.

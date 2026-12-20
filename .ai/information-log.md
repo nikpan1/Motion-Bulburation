@@ -300,3 +300,9 @@ This log records key project findings shared by AI with the user.
 
 - The author wants feedback to sound like a coach speaking directly to the person exercising, without technical references to a movement template.
 
+
+## [2026-12-21 00:21] Earlier thesis history
+
+- The original ai-concept-masters commits are reachable from master with their identities preserved and no project file changes from the merge.
+- The phd workspace has no Git metadata at its root or in the inspected subdirectories, so importing its original commits requires another history source.
+- The history merge extends master and can be published with a normal push.
