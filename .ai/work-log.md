@@ -418,3 +418,35 @@ This log tracks significant changes made to the project over time.
 ## [2026-11-29 15:03] Research hypotheses rewritten
 
 - Removed paragraph indentation and rewrote the three hypotheses in the Polish introduction PDF.
+
+## [2026-12-13 11:58] Concise thesis overview
+
+- Added the thesis title, intended user feedback and research comparison to `papers/essence/README.md`.
+
+## [2026-12-13 12:00] Polish working language
+
+- Translated the concise overview into Polish using the existing Polish thesis title.
+
+## [2026-12-13 12:01] Exercise feedback use case
+
+- Replaced the project name in the Polish overview with a description of how users check their exercise technique against a reference video.
+
+## [2026-12-13 12:02] Project overview structure
+
+- Organized the Polish overview into five sections covering the product goal, user workflow, feedback, research question and evaluation plan.
+
+## [2026-12-13 21:31] Product inputs and outputs
+
+- Linked the Polish overview to a concise specification of the two recordings, three possible outcomes and a worked example.
+
+## [2026-12-13 21:32] Conversational squat feedback
+
+- Aligned both Polish examples around a two-second squat pause and added guidance on conversational feedback.
+
+## [2026-12-13 21:34] Black-box acceptance scenarios
+
+- Added five Polish acceptance scenarios with paired video descriptions, sample feedback and observable pass criteria.
+
+## [2026-12-21 00:15] Repository skill removal
+
+- Removed the repository-local agent instructions, AI-DLC workflow, LaTeX writing and thesis citation skills.

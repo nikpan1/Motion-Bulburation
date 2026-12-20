@@ -284,3 +284,19 @@ This log records key project findings shared by AI with the user.
 - The current architecture gives the geometric variant a feature-target generator and the biomechanical variant local trajectory optimisation, so their main comparison measures the combined pipeline change rather than the isolated contribution of biomechanics.
 - The latest abstract-only revision did not redesign the correction backend; a stronger shared correction engine remains a design point for discussion under the author's full-baseline requirement.
 
+## [2026-12-13 11:58] Research focus
+
+- The study compares the quality and explainability of corrections generated with and without a biomechanical model on the same video pairs.
+
+## [2026-12-13 12:01] Reference video sources
+
+- Users can choose a reference recording provided by the platform or their physiotherapist.
+
+## [2026-12-13 21:31] Exercise comparison outcomes
+
+- The application distinguishes a suggested correction, no need for a correction within the assessed scope and insufficient evidence to assess the movement.
+
+## [2026-12-13 21:32] Feedback language
+
+- The author wants feedback to sound like a coach speaking directly to the person exercising, without technical references to a movement template.
+
