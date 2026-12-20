@@ -306,3 +306,9 @@ This log records key project findings shared by AI with the user.
 - The original ai-concept-masters commits are reachable from master with their identities preserved and no project file changes from the merge.
 - The phd workspace has no Git metadata at its root or in the inspected subdirectories, so importing its original commits requires another history source.
 - The history merge extends master and can be published with a normal push.
+
+## [2026-12-21 00:25] Reconstructed first thesis attempt
+
+- At the author's request, the phd snapshot is represented by twenty explicitly synthetic commits with assigned dates from May through July 2026 and randomized times.
+- The archive preserves eighty-seven source files while excluding ignored generated files and tool session data.
+- Both earlier attempts are reachable from master, and the original ai-concept-masters commits remain unchanged.

@@ -454,3 +454,8 @@ This log tracks significant changes made to the project over time.
 ## [2026-12-21 00:21] Earlier thesis history import
 
 - Created a backup branch and joined the complete ai-concept-masters history to master while preserving the current project tree.
+
+## [2026-12-21 00:25] First thesis attempt archive
+
+- Created a backup branch and a twenty-commit synthetic phd archive, then merged it into master without changing the current project tree.
+- Verified that the final archive matches every selected source file and that both earlier histories remain reachable.
