@@ -89,4 +89,4 @@ Do ustalenia pozostają wybór ćwiczeń i danych, szczegółowe kryteria oceny,
 
 ---
 
-Podstawą opracowania jest wersja `new-concept-updated`, w szczególności [opis projektu](../motion-bulbulation/papers/new-concept-updated/pl/overview.pdf), [sformułowanie problemu](../motion-bulbulation/papers/new-concept-updated/pl/problem-statement.pdf) i [plan oceny](../motion-bulbulation/papers/new-concept-updated/pl/evaluation.pdf).
+Podstawą opracowania była wersja `new-concept-updated`. Aktualne teksty znajdują się w [materiałach do pracy](../papers/README.md). Zobacz [opis projektu](../papers/01-opis/opis.md), [problem badawczy](../papers/04-problem/problem.md) i [plan oceny](../papers/06-ocena/ocena.md).
